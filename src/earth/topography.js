@@ -70,3 +70,17 @@ export function renderedHeight({heights},u,v){
  return s+t<=1?heights[a]*(1-s-t)+heights[a+1]*s+heights[b]*t:
   heights[b+1]*(s+t-1)+heights[b]*(1-s)+heights[a+1]*(1-t)
 }
+
+// Only needed along a partially loaded boundary. The source grid already
+// contains the geoid offset. Remap UVs, including the skirt, into its image.
+export function patchGrid(base,region,terrain){
+ const scale=2**(region.z-base.z)
+ const x=region.x-base.x*scale,y=region.y-base.y*scale
+ const n=Math.max(4,Math.round((Math.sqrt(terrain.heights.length)-1)/scale))
+ const grid=meshGrid(region,n,(u,v)=>renderedHeight(terrain,(x+u)/scale,(y+v)/scale),()=>0)
+ for(let i=0;i<grid.uv.length;i+=2){
+  grid.uv[i]=(x+grid.uv[i])/scale
+  grid.uv[i+1]=(y+grid.uv[i+1])/scale
+ }
+ return grid
+}

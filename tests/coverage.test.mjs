@@ -44,20 +44,43 @@ test('close zoom, cruise and high latitudes bound demand without gaps at screen 
  }
 })
 
-test('replacing a parent waits for all visible children and preserves coverage after a turn',()=>{
+test('a missing sibling fills from its parent without removing a sharper visible tile',()=>{
  const a={},b={},base={},c={}
  const plan={roots:[{tile:base,children:[{tile:a},{tile:b,children:[{tile:c}]}]}]}
  const loaded=new Set([base,a])
  const visible=()=>resolveCoverage(plan,t=>loaded.has(t))
- assert.deepEqual(visible().selection,[base])
+ assert.deepEqual(visible().selection,[a,base])
+ assert.deepEqual(visible().patches.get(base),[b])
  assert.equal(visible().covered,true)
  loaded.add(b)
  assert.deepEqual(visible().selection,[a,b])
+ assert.equal(visible().patches.size,0)
  loaded.add(c)
  assert.deepEqual(visible().selection,[a,c])
  loaded.delete(a);loaded.delete(base)
  assert.equal(visible().covered,false)
  assert.deepEqual(visible().selection,[c])
+})
+
+test('a held view partitions a partial hierarchy without overlap or empty quadrants',()=>{
+ const parent={x:0,y:0,z:0},child=(tile,i)=>({x:tile.x*2+i%2,y:tile.y*2+(i>>1),z:tile.z+1})
+ const branch=(tile,depth)=>depth?{tile,children:[0,1,2,3].map(i=>branch(child(tile,i),depth-1))}:{tile}
+ const root=branch(parent,3)
+ const leaves=root.children.flatMap(t=>t.children.flatMap(c=>c.children.map(n=>n.tile)))
+ const fine=new Set([parent,leaves[1],leaves[5],leaves[62]])
+ const {covered,selection,patches}=resolveCoverage({roots:[root]},tile=>fine.has(tile))
+ assert.ok(covered)
+ assert.deepEqual(new Set(selection),fine)
+ const regions=selection.flatMap(tile=>patches.get(tile)??[tile])
+ assert.equal(regions.reduce((sum,t)=>sum+4**-t.z,0),1)
+ for(const t of leaves){
+  const covers=regions.filter(r=>t.x>>(3-r.z)===r.x&&t.y>>(3-r.z)===r.y)
+  assert.equal(covers.length,1)
+  if(fine.has(t))assert.equal(covers[0],t)
+ }
+ // The other camera can still show the uncut parent.
+ assert.deepEqual(resolveCoverage({roots:[{tile:parent}]},()=>true).selection,[parent])
+ assert.equal(patches.get(parent).filter(t=>t.z===1).length,2)
 })
 
 const turn=()=>new Promise(resolve=>setImmediate(resolve))

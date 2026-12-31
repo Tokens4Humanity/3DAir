@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Vector3,PerspectiveCamera} from 'three'
 import {ecef,localFrame,project,unproject,viewInSpace} from '../src/earth/geodesy.js'
-import {elevation,terrarium,meshGrid,renderedHeight} from '../src/earth/topography.js'
+import {elevation,terrarium,meshGrid,renderedHeight,patchGrid} from '../src/earth/topography.js'
 
 const near=(a,b,epsilon=1e-6)=>assert.ok(Math.abs(a-b)<epsilon,a+' vs '+b)
 test('WGS84 axes and the local aircraft basis agree in metres',()=>{
@@ -70,4 +70,18 @@ test('wheel contact follows either rendered triangle, without interpolating the 
  near(renderedHeight(grid,.75,.8),30)
  near(renderedHeight(grid,1,1),75)
  assert.equal(renderedHeight(grid,-.01,1),undefined)
+})
+
+test('a temporary patch uses the parent height field and the exact partial image coordinates',()=>{
+ const base={x:500,y:702,z:10},slot={x:2003,y:2809,z:12}
+ const terrain=meshGrid(base,32,(u,v)=>100*u+420*v,()=>-26)
+ const patch=patchGrid(base,slot,terrain)
+ const expected=meshGrid(slot,8,(u,v)=>25*(u+3)+105*(v+1),()=>-26)
+ for(const i of [0,6,8,80,72]){
+  near(patch.heights[i],expected.heights[i])
+  near(patch.uv[i*2],.75+.25*expected.uv[i*2])
+  near(patch.uv[i*2+1],.25+.25*expected.uv[i*2+1])
+ }
+ assert.deepEqual(patch.center,expected.center)
+ assert.ok(patch.indices.length>8*8*6)
 })

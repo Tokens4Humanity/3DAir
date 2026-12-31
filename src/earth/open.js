@@ -2,6 +2,7 @@ import {Scene,Vector3} from 'three'
 import {project} from './geodesy.js'
 import {renderedHeight} from './topography.js'
 import {Coverage,resolveCoverage} from './coverage.js'
+import {GroundPatches} from './patches.js'
 import {imageryZoom} from './raster.js'
 import {TileStore} from './tile-store.js'
 import {Freight} from './instances.js'
@@ -59,6 +60,7 @@ export class OpenSurface{
   this.scene.matrixAutoUpdate=false
   this.service=service
   this.coverage=new Coverage()
+  this.partial=new GroundPatches()
   this.selection=[]
   this.globe=[]
   this.sources=new Set()
@@ -90,18 +92,23 @@ export class OpenSurface{
   this.trees=makeStore('canopy',2)
  }
  sample({lat,lon}){
+  let best=-1,result
   for(const layer of [this.selection,this.globe])for(const tile of layer){
    if(tile.base)continue
    const {x,y}=project(lat,lon,tile.z)
    const u=x-tile.x,v=y-tile.y
-   if(u>=0&&u<=1&&v>=0&&v<=1)return renderedHeight(this.land.get(tile),u,v)
+   if(u>=0&&u<=1&&v>=0&&v<=1&&tile.z>best){
+    best=tile.z
+    result=renderedHeight(this.land.get(tile),u,v)
+   }
   }
+  return result
  }
  get processing(){return Number(!!this.roofs.pending)+Number(!!this.shadows.pending)}
  get queued(){return this.land.queue.length+this.city.queue.length+this.trees.queue.length}
  get pending(){return this.land.pending+this.city.pending+this.trees.pending+this.processing}
  get failed(){return this.land.failed.size+this.city.failed.size+this.trees.failed.size}
- get memoryBytes(){return Math.round(this.land.bytes+this.city.bytes+this.trees.bytes+this.roofs.bytes+this.bridges.bytes+this.shadows.bytes)}
+ get memoryBytes(){return Math.round(this.partial.bytes+this.land.bytes+this.city.bytes+this.trees.bytes+this.roofs.bytes+this.bridges.bytes+this.shadows.bytes)}
  get received(){return this.service.received}
  get settled(){return !this.pending&&(this.covered||this.held)}
  plan(view,height,ground,agl,disk,threshold){
@@ -179,6 +186,7 @@ export class OpenSurface{
    return result
   }
   const primary=collect(main),secondary=collect(overhead)
+  this.partial.set(primary.patches,secondary.patches)
   this.lightPlan={frame,agl,height,now,casters:[...selected].filter(t=>t.base||this.land.get(t)?.cargo)}
   this.planRoofs=prepareRoofs(selected,t=>this.land.get(t))
   this.selection=primary.selection
@@ -189,7 +197,7 @@ export class OpenSurface{
   // Prefer dropping distant buildings to leaving a hole in either camera.
   for(const tile of [...main.detail,...overhead.detail,...buildings,...trees,...roofs])selected.add(tile)
   this.trees.trim(Math.min(64*2**20,budget*.05),selected)
-  const remaining=budget-this.trees.bytes-this.roofs.bytes-this.bridges.bytes-this.shadows.bytes
+  const remaining=budget-this.partial.bytes-this.trees.bytes-this.roofs.bytes-this.bridges.bytes-this.shadows.bytes
   this.city.trim(Math.max(remaining*.27,remaining-this.land.bytes),selected)
   this.land.trim(remaining-this.city.bytes,selected)
  }
@@ -239,7 +247,8 @@ export class OpenSurface{
    item.uniforms.citySettings.value=shadows.settings
    item.uniforms.logFar.value=logFar
    item.uniforms.sunEye.value.copy(sunEye)
-   scene.add(item.mesh)
+   if(tile.base)scene.add(item.mesh)
+   else this.partial.draw(scene,tile,item,overhead)
    if(item.cargo)scene.add(item.cargo.mesh)
   }
   const bridges=this.bridges.add(scene,view,overhead?896:this.height,sunEye)
@@ -256,6 +265,7 @@ export class OpenSurface{
     item.mesh?.geometry.dispose()
    }
   }
+  this.partial.dispose()
   this.forest.dispose()
   this.freight.dispose()
   this.shadows.dispose()
@@ -270,6 +280,7 @@ export class OpenSurface{
   this.trees.request([],true)
  }
  dispose(){
+  this.partial.dispose()
   this.forest.dispose()
   this.freight.dispose()
   this.shadows.dispose()

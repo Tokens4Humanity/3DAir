@@ -32,6 +32,7 @@ export class Coverage{
    const id=z+'/'+x+'/'+y
    let tile=this.tiles.get(id)
    if(!tile)this.tiles.set(id,tile=describe(x,y,z,parent))
+   tile.parent=parent
    tile.used=stamp
    const {center,width,normal,east,north}=tile
    // As the surface arrives tighten the vertical bounds. Before that
@@ -84,23 +85,35 @@ export class Coverage{
  }
 }
 
-// A partial set of children can leave holes or fight its parent in depth.
-// Swap the whole visible group, keeping the parent until coverage is complete.
+// Inherit the closest available source down each visible branch. Compress
+// adjacent regions using the same source into one draw. Never cover a
+// ready street with its entire coarse parent because a neighbour is late.
 export function resolveCoverage(plan,loaded){
- const selection=[]
- const resolve=node=>{
-  const begin=selection.length
+ const regions=[],patches=new Map(),selection=[]
+ const resolve=(node,ancestor)=>{
+  const source=loaded(node.tile)?node.tile:ancestor
   if(node.children){
-   let complete=true
-   for(const child of node.children)if(!resolve(child))complete=false
-   if(complete)return true
+   const start=regions.length
+   let whole=true
+   for(const child of node.children)if(resolve(child,source)!==source)whole=false
+   if(!whole)return false
+   regions.length=start
   }
-  if(!loaded(node.tile))return false
-  selection.length=begin
-  selection.push(node.tile)
-  return true
+  regions.push({source,region:node.tile})
+  return source
  }
+ for(const root of plan.roots)resolve(root,null)
  let covered=true
- for(const root of plan.roots)if(!resolve(root))covered=false
- return {selection,covered}
+ for(const {source,region} of regions){
+  if(!source){covered=false;continue}
+  if(source===region)selection.push(source)
+  else{
+   if(!patches.has(source)){
+    patches.set(source,[])
+    selection.push(source)
+   }
+   patches.get(source).push(region)
+  }
+ }
+ return {selection,patches,covered}
 }
