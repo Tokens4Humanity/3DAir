@@ -17,6 +17,7 @@ const poses={
  midtown:[40.74817,-73.9943,370,80,14],
  bridge:[40.70172,-74.002379,210,50,15],
  park:[40.764252,-73.978713,230,24,16],
+ sdu:[-22.925,-43.162,245,8,15],
  rio:[-22.919,-43.177,550,207,14],
  cgh:[-23.616,-46.661,985,164,14],
  paulista:[-23.5646,-46.6578,1110,122,18]
@@ -194,6 +195,7 @@ try{
    assert.equal(state.revisit.buildings,state.buildings)
    assert.deepEqual(state.revisit.reads,{buildings:0,canopy:0})
   }
+  if(name==='rio'||name==='sdu')assert.ok(state.credit.includes('PCRJ'))
   if(name==='cgh'||name==='paulista')assert.ok(state.credit.includes('GeoSampa'))
   if(timing){
    assert.equal(timing.requests,0)

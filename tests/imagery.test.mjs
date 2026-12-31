@@ -168,7 +168,7 @@ test('the city orthophoto uses bounded metric WMS windows inside central São Pa
  const next=imagerySources({...cg,x:cg.x+1})[0]
  assert.equal(+new URL(next.url).searchParams.get('bbox').split(',')[0],east)
  assert.equal(imagerySources(tile(-23.56,-46.63,13))[0].source,'mapterhorn')
- for(const [lat,lon] of [[-23.434,-46.478],[-23.46,-46.68],[-23.7,-46.62],[-22.9,-43.2]]){
+ for(const [lat,lon] of [[-23.434,-46.478],[-23.46,-46.68],[-23.7,-46.62],[-22.9,-43.09]]){
   const outside=tile(lat,lon,16)
   assert.equal(imageryZoom(outside),13)
   assert.deepEqual(mapImagery(outside),[])
@@ -224,4 +224,26 @@ test('a canceled elevation job neither requests a parent nor penalizes the retur
  await assert.rejects(job,{name:'AbortError'})
  assert.equal((await pool.get(t,new AbortController().signal)).z,12)
  assert.deepEqual(calls,[12,12])
+})
+
+test('Rio city and airport windows agree with the map and stop before Niterói',()=>{
+ for(const [lat,lon] of [[-22.91,-43.163],[-22.81,-43.25],[-22.99,-43.37]]){
+  const t=tile(lat,lon,16)
+  const [city,world]=imagerySources(t)
+  assert.equal(city.source,'rio')
+  assert.equal(city.z,16)
+  assert.equal(world.z,13)
+  assert.equal(mapImagery(t)[0].url,city.url)
+  const image=new URL(city.url),q=image.searchParams
+  assert.equal(image.hostname,'pgeo3.rio.rj.gov.br')
+  assert.match(image.pathname,/Mosaico_2024\/ImageServer\/exportImage$/)
+  assert.equal(q.get('imageSR'),'3857')
+  assert.equal(q.get('bboxSR'),'3857')
+  assert.equal(q.get('size'),'512,512')
+  const [west,south,east,north]=q.get('bbox').split(',').map(Number)
+  const x=lon*20037508.342789244/180,y=6378137*Math.asinh(Math.tan(lat*Math.PI/180))
+  assert.ok(west<x&&x<east&&south<y&&y<north)
+ }
+ assert.equal(imageryZoom(tile(-22.89,-43.095,16)),13)
+ assert.equal(imagerySources(tile(-22.919,-43.17,13))[0].source,'mapterhorn')
 })

@@ -1,5 +1,5 @@
 import {ancestor,tileId,unproject} from './geodesy.js'
-import {centralSaoPaulo,cityImage,rasterBlob} from './municipal.js'
+import {cityCoverage,cityImage,rasterBlob,surveyImage} from './municipal.js'
 import {terrarium} from './topography.js'
 
 const mapterhorn='https://tiles.mapterhorn.com/'
@@ -13,10 +13,9 @@ function region(t){
  if(lat>45.81&&lat<47.82&&lon>5.94&&lon<10.49)return 'swiss'
  if(lat>40.45&&lat<40.96&&lon>-74.64&&lon<-74.105)return 'nj'
  if(lat>24.5&&lat<49&&lon>-125&&lon<-66.9)return 'usgs'
- if(centralSaoPaulo(t))return 'geosampa'
- return 'global'
+ return cityCoverage(t)??'global'
 }
-const limits={swiss:18,nj:18,usgs:16,geosampa:16,global:13}
+const limits={swiss:18,nj:18,usgs:16,geosampa:16,rio:16,global:13}
 export function imageryZoom(t){return limits[region(t)]}
 export function imagerySources(t){
  const area=region(t),sources=[]
@@ -29,9 +28,9 @@ export function imagerySources(t){
  if(area==='nj'&&t.z>15)add('nj',18,jersey)
  // Keep one mosaic across the levels visible from cruise altitude.
  if((area==='usgs'||area==='nj')&&t.z>=9)add('usgs',16,national)
- if(area==='geosampa'&&t.z>13){
-  const tile=ancestor(t,Math.min(t.z,limits.geosampa))
-  sources.push({source:area,z:tile.z,url:cityImage(tile)})
+ if((area==='geosampa'||area==='rio')&&t.z>13){
+  const tile=ancestor(t,Math.min(t.z,limits[area]))
+  sources.push({source:area,z:tile.z,url:cityImage(tile,area)})
  }
  add('mapterhorn',13)
  return sources
@@ -45,7 +44,7 @@ export function mapImagery({x,y,z}){
 function transferred(bytes){
  if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope)self.postMessage({bytes})
 }
-async function bitmap(url,signal){
+async function bitmap(url,signal,source){
  const blob=await rasterBlob(url,signal)
  transferred(blob.size)
  signal.throwIfAborted()
@@ -54,6 +53,7 @@ async function bitmap(url,signal){
   image.close()
   throw Error('Invalid raster')
  }
+ if(source==='rio')return surveyImage(image)
  return {image,alpha:blob.type==='image/png'}
 }
 
@@ -73,7 +73,7 @@ export async function readImage(tile,signal,read=bitmap,compose=composite,source
    const {source,url,z}=sources[i]
    signal.throwIfAborted()
    let decoded
-   try{decoded=await read(url,signal)}catch{signal.throwIfAborted();continue}
+   try{decoded=await read(url,signal,source)}catch{signal.throwIfAborted();continue}
    const {image,alpha}=decoded,n=2**(tile.z-z)
    const crop=[tile.x%n/n,tile.y%n/n,1/n]
    if(signal.aborted){image.close();signal.throwIfAborted()}

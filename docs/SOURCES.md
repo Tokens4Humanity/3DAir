@@ -73,6 +73,12 @@ It does not ship a scenery archive.
   Keep this notice and the license with any shared adaptation.
   Level 14 through 16 windows cover part of central São Paulo and Congonhas.
   The viewer avoids the white border of the municipal mosaic and limits each active renderer to three concurrent image requests to this service.
+* Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro (IPP, PCRJ), publishes the [2024 true orthophoto mosaic](https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Imagens/Mosaico_2024/ImageServer) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  The [city's license and attribution](https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Imagens/Mosaico_2024/ImageServer/info/iteminfo) cover the 15 cm survey from the first half of 2024.
+  3DAir requests [512 px Web Mercator JPEG windows](https://developers.arcgis.com/rest/services-reference/enterprise/export-image/) at levels 14 to 16 for central and southern districts, Barra, Santos Dumont and Galeão.
+  It removes white margins along survey edges, drapes the images over terrain and roofs and changes their lighting.
+  White areas touching the boundary may be mistaken for an empty margin.
+  Each renderer limits the public service to three concurrent requests, respects cooldowns and uses a global parent where necessary.
 * [High Resolution Canopy Height Maps, version 2](https://registry.opendata.aws/dataforgood-fb-forestsv2/) by Meta and World Resources Institute (WRI), 2026.
   Source imagery for CHM © 2016 Vantor.
   Accessed 31 December 2026 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

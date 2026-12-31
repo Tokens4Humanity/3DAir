@@ -30,3 +30,24 @@ test('a city server cooldown also applies to already queued jobs and then expire
  now+=1
  assert.equal(await queue.run(signal,async()=>13),13)
 })
+
+test('white survey margins become transparent but an isolated white roof stays opaque',async()=>{
+ const {clearMargin}=await import('../src/earth/municipal.js')
+ const n=48,pixels=new Uint8ClampedArray(n*n*4)
+ const area=(x,y)=>4*(y*n+x)
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const margin=x<7||x<16&&y<14,roof=y>=22&&y<38&&x>14&&x<30
+  const light=roof||margin||x===n-1&&y===7
+  pixels.set(light?[254,255,253,255]:[79,83,95,255],area(x,y))
+ }
+ assert.equal(clearMargin(pixels,n),n*7+14*9)
+ assert.equal(pixels[area(13,13)+3],0)
+ assert.equal(pixels[area(27,31)+3],255)
+ assert.equal(pixels[area(n-1,7)+3],255)
+ // The JPEG edge can leave several rows of isolated bright pixels.
+ assert.equal(pixels[area(9,14)+3],0)
+ assert.ok(pixels[area(8,24)+3]<255)
+ assert.equal(pixels[area(40,32)+3],255)
+ assert.equal(clearMargin(pixels.fill(255),n),n*n)
+ assert.equal(clearMargin(pixels.fill(122),n),0)
+})

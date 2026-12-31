@@ -216,7 +216,7 @@
       if (this.settled && !this.flying) {
         for (const t of visible(v, z + 1)) {
           const source = this.candidates(t)[0]?.source;
-          if (source === "geosampa" || (source === "mapterhorn" && dpr <= 1.5))
+          if (source === "geosampa" || source === "rio" || (source === "mapterhorn" && dpr <= 1.5))
             continue;
           request(t, 3);
         }
