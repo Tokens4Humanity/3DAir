@@ -208,6 +208,15 @@ vec4 deckScatter(vec3 ray,float h,float limit,float height,float halfDepth,int k
  return vec4(base,clamp(density*fade*smoothstep(.01,.12,cover),0.,1.));
 }
 
+// The last visible ridge and the clear sky beside it receive the same
+// directional haze. Only the solar disc disappears behind solid ground.
+vec3 skyLight(vec3 horizon,vec3 zenith,vec3 sunTint,float elevation,float mu,float visibleSun){
+ float grad=1.-exp(-4.3*max(elevation,0.));
+ vec3 col=mix(horizon,zenith,pow(grad,.82));
+ float glow=.13*pow(mu,5.)+.39*pow(mu,92.);
+ return col+sunTint*glow*visibleSun*smoothstep(-.032,.003,elevation);
+}
+
 void main(){
  vec2 uv=v_textureCoordinates;
  #ifdef OVERHEAD
@@ -275,14 +284,15 @@ void main(){
   // Horizon rays spend a longer fraction in the dense lower atmosphere.
   float grazing=(1.-smoothstep(.012,.12,abs(z+dip)))*(1.-smoothstep(1.6,8.,h));
   float f=1.-exp(-range*optical*(1.+grazing*.59));
-  vec3 scatter=mix(mix(vec3(.034,.079,.153),mix(vec3(.466,.625,.794),vec3(.748,.565,.487),gold),day),horizon,smoothstep(.19,.984,f));
+  vec3 scatter=mix(vec3(.034,.079,.153),mix(vec3(.466,.625,.794),vec3(.748,.565,.487),gold),day);
+  if(f>.19)scatter=mix(scatter,skyLight(horizon,zenith,sunTint,z+dip,mu,visibleSun),smoothstep(.19,.984,f));
   col=mix(land,scatter,f);
   #endif
   if(nightCenter.z>.0&&day<.998&&range<235.)col+=nightEmission(eyeKm,relative,range,optical,z,angle)*pow(1.-day,1.38);
- }else if(z+dip>=-.003){
-  float grad=1.-exp(-4.3*max(z+dip,0.));
-  col=mix(horizon,zenith,pow(grad,.82));
-  col+=sunTint*(.13*pow(mu,5.)+.39*pow(mu,92.)+.61*pow(mu,4200.)+1.6*smoothstep(.999984,.999992,mu))*visibleSun;
+ }else{
+  col=skyLight(horizon,zenith,sunTint,z+dip,mu,visibleSun);
+  float disc=.61*pow(mu,4200.)+1.6*smoothstep(.999984,.999992,mu);
+  col+=sunTint*disc*visibleSun*smoothstep(-.006,.001,z+dip);
  }
  #ifndef OVERHEAD
  float maxRay=sky?300.:range;
