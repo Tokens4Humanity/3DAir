@@ -65,7 +65,7 @@ export function extrude(tile,layers,height){
  const center=ecef(mid.lat,mid.lon)
  const positions=[],uv=[],wall=[],color=[],indices=[]
  const p=new Vector3()
- let count=0,estimated=0,roofs=0,inferredRoofs=0,style=0
+ let count=0,estimated=0,roofs=0,inferredRoofs=0,style=0,reflective=false
  // Project a ring vertex once. Walls share the eave coordinates exactly.
  const project=(point,alt,drop=0)=>{
   const {lat,lon}=unproject({x:x+point.x,y:y+point.y,z})
@@ -104,6 +104,7 @@ export function extrude(tile,layers,height){
     const profile=facade(props,area,shape,props.building_id??props.id??i)
     const {color:front,roof}=profile
     style=profile.style
+    if(shape.top>35&&(profile.finish==='glass'||profile.finish==='tower'))reflective=true
     const pitched=!holes.length&&fitRoof(props,shape,outer,width,area)
     count++
     if(shape.estimated)estimated++
@@ -175,6 +176,6 @@ export function extrude(tile,layers,height){
    }
   }
  }
- return {center,count,estimated,roofs,inferredRoofs,positions:new Float32Array(positions),uv:new Float32Array(uv),
+ return {center,count,estimated,roofs,inferredRoofs,reflective,positions:new Float32Array(positions),uv:new Float32Array(uv),
   wall:new Float32Array(wall),color:new Uint8Array(color),indices:new Uint32Array(indices)}
 }

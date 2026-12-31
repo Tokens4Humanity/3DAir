@@ -35,13 +35,40 @@ varying vec2 tileUv;
 varying vec3 eyePoint;
 #ifdef STRUCTURES
  uniform vec3 sunEye;
+ uniform mat4 skylineMatrix;
+ uniform highp sampler2DShadow skylineDepth;
+ uniform float skylineWeight;
  varying vec2 wallPosition;
  varying vec4 buildingColor;
+
+// Sample the local height field along the reflected ray. The footprint
+// widens with distance, so a rough facade sees silhouettes rather than
+// isolated roof pixels. Stop at street level or the edge of the district.
+float obstruction(vec3 normal,vec3 ray){
+ vec3 start=(skylineMatrix*vec4(eyePoint+normal*4.8,1.)).xyz;
+ vec3 stepRay=mat3(skylineMatrix)*ray;
+ float t=10.,shade=0.;
+ for(int i=0;i<9;i++){
+  vec3 samplePoint=start+t*stepRay;
+  float border=max(abs(samplePoint.x-.5),abs(samplePoint.y-.5));
+  if(border>.5||samplePoint.z>.513)break;
+  float coverage=1.-texture(skylineDepth,samplePoint-vec3(0.,0.,.0016));
+  if(coverage>0.){
+   float spread=min(.0016,.00035+.000005*t);
+   float upper=1.-texture(skylineDepth,samplePoint-vec3(spread,-spread,.004+.000015*t));
+   float weight=(1.-smoothstep(.4,.5,border))*(1.-smoothstep(90.,520.,t));
+   shade=max(shade,(.55*coverage+.45*upper)*weight);
+   if(shade>.98)break;
+  }
+  t*=1.56;
+ }
+ return shade;
+}
 
 // The view matrix maps east, up and south into eye space. Reflect the
 // line of sight before choosing a sky colour. Diffuse shadowing belongs
 // to the opaque frame, not to the image of the sky in the glass.
-vec3 glazed(vec3 normal,float seed,float room,float noise,float resolved,bool curtain){
+vec3 glazed(vec3 normal,float seed,float room,float noise,float resolved,bool curtain,bool tower){
  vec3 incoming=normalize(eyePoint);
  vec3 ray=reflect(incoming,normal);
  float rise=dot(ray,viewMatrix[1].xyz);
@@ -51,6 +78,10 @@ vec3 glazed(vec3 normal,float seed,float room,float noise,float resolved,bool cu
  vec3 sky=mix(horizon,vec3(.22,.49,.78),smoothstep(.0,.75,rise));
  vec3 street=mix(vec3(.27,.30,.32),vec3(.51,.565,.61),smoothstep(-.64,.02,rise));
  vec3 env=mix(street,sky,smoothstep(-.19,.08,rise));
+ if(tower&&skylineWeight>0.&&-eyePoint.z<1850.){
+  float nearby=skylineWeight*obstruction(normal,ray)*(1.-smoothstep(1100.,1850.,-eyePoint.z));
+  env=mix(env,street*(.51+.24*seed),.68*nearby);
+ }
  float luminance=max(.12,dot(buildingColor.rgb,vec3(.213,.715,.072)));
  vec3 tint=clamp(buildingColor.rgb/luminance,vec3(.69),vec3(1.29));
  env*=mix(vec3(.98),tint,curtain?.65:.18);
@@ -114,7 +145,7 @@ void main(){
     plaster+=vec3(.11,.102,.085)*sill*pane.x*resolved;
     float band=fract(sin(dot(floor(cell*vec2(.19,1.)),vec2(7.2,29.3))+seed)*493.7);
     float room=mix(.29,.59*band+.41*noise,resolved);
-    paneColor=glazed(normal,seed,room,noise,resolved,kind==5);
+    paneColor=glazed(normal,seed,room,noise,resolved,kind==5,tower);
     if(kind==5)plaster=mix(plaster,paneColor,.61);
    }
    rgb=mix(plaster*(.69+.51*sun),paneColor*(industrial?.68+.51*sun:1.),glass);
@@ -162,6 +193,7 @@ export function makeTile(data,structures,freight){
  }
  const crop=new Vector3().fromArray(data.crop??[0,0,1])
  const uniforms={cityMatrix:{value:null},cityDepth:{value:null},citySettings:{value:null},
+  skylineMatrix:{value:null},skylineDepth:{value:null},skylineWeight:{value:0},
   ortho:{value:map},crop:{value:crop},logFar:{value:1},sunEye:{value:new Vector3()}}
  const material=new ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,uniforms,
   defines:structures?{STRUCTURES:1}:{},toneMapped:false})
@@ -174,7 +206,7 @@ export function makeTile(data,structures,freight){
  const arrays=Object.values(geometry.attributes).reduce((sum,a)=>sum+a.array.byteLength,indices.byteLength)
  const cargo=data.cargo?.count?freight.make(data.cargo):null
  const bytes=2*arrays+(cargo?.bytes??0)+(data.heights?.byteLength??0)+(map?Math.ceil(image.width*image.height*4*(1+4/3)):0)
- return {bytes,map,mesh,cargo,uniforms,crop,source,count,estimated,roofs:data.roofs,inferredRoofs:data.inferredRoofs,
+ return {bytes,map,mesh,cargo,uniforms,crop,source,count,estimated,reflective:data.reflective,roofs:data.roofs,inferredRoofs:data.inferredRoofs,
   low:data.low,high:data.high,heights:data.heights,
   dispose(){
    cargo?.dispose()

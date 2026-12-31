@@ -404,7 +404,7 @@ export class FlightWorld{
    layer.update({frame,view:this.globeOnly?null:view,inset:o?.active?o.view:null,
     height:this.height,ground:alt-above,agl:above,radius:o?.radius,detail:o?.detail,
     scale:o?.radiusScale,budget,progress,now,hold:crossing||!!this.activity?.hold,
-    quality:this.detail,burst:wantsBurst(layer,o,steady,dt)&&this.canBurst()})
+    quality:this.detail,high:this.quality,burst:wantsBurst(layer,o,steady,dt)&&this.canBurst()})
    this.activity?.begin(o?.active)
    this.entrance?.begin(view)
    for(const tile of layer.selection){

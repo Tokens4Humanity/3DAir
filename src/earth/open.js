@@ -7,6 +7,7 @@ import {imageryZoom} from './raster.js'
 import {TileStore} from './tile-store.js'
 import {Freight} from './instances.js'
 import {Forest} from './forest.js'
+import {Skyline} from './skyline.js'
 import {CityShadows} from './city-shadows.js'
 import {Bridges} from './bridges.js'
 import {makeTile} from './material.js'
@@ -54,6 +55,7 @@ export class OpenSurface{
   this.roofs=new RoofAtlas()
   this.bridges=new Bridges()
   this.shadows=new CityShadows()
+  this.skyline=new Skyline()
   this.forest=new Forest()
   this.freight=new Freight()
   this.scene=new Scene()
@@ -104,11 +106,11 @@ export class OpenSurface{
   }
   return result
  }
- get processing(){return Number(!!this.roofs.pending)+Number(!!this.shadows.pending)}
+ get processing(){return Number(!!this.roofs.pending)+Number(!!this.shadows.pending)+Number(!!this.skyline.pending)}
  get queued(){return this.land.queue.length+this.city.queue.length+this.trees.queue.length}
  get pending(){return this.land.pending+this.city.pending+this.trees.pending+this.processing}
  get failed(){return this.land.failed.size+this.city.failed.size+this.trees.failed.size}
- get memoryBytes(){return Math.round(this.partial.bytes+this.land.bytes+this.city.bytes+this.trees.bytes+this.roofs.bytes+this.bridges.bytes+this.shadows.bytes)}
+ get memoryBytes(){return Math.round(this.partial.bytes+this.land.bytes+this.city.bytes+this.trees.bytes+this.roofs.bytes+this.bridges.bytes+this.shadows.bytes+this.skyline.bytes)}
  get received(){return this.service.received}
  get settled(){return !this.pending&&(this.covered||this.held)}
  plan(view,height,ground,agl,disk,threshold){
@@ -126,7 +128,7 @@ export class OpenSurface{
    .slice(0,disk?5:10).map(({base})=>base.stand??={base,tree:true,boundingSphere:base.boundingSphere})
   return {terrain,buildings,trees,...prioritize(terrain,this.land,this.quality?.coverage)}
  }
- update({frame,view,inset,height,ground,agl,radius,budget,progress,now,hold=false,scale=1,quality,detail}){
+ update({frame,view,inset,height,ground,agl,radius,budget,progress,now,hold=false,scale=1,quality,detail,high=true}){
   this.height=height
   this.frame=frame
   this.held=hold
@@ -187,7 +189,9 @@ export class OpenSurface{
   }
   const primary=collect(main),secondary=collect(overhead)
   this.partial.set(primary.patches,secondary.patches)
-  this.lightPlan={frame,agl,height,now,casters:[...selected].filter(t=>t.base||this.land.get(t)?.cargo)}
+  const reflective=high&&agl<920&&!!view&&primary.selection.some(t=>t.base&&!t.tree&&this.city.get(t)?.reflective&&
+   view.eye.distanceTo(t.base.center)-t.base.boundingSphere.radius<2250)
+  this.lightPlan={frame,agl,height,now,reflective,high,casters:[...selected].filter(t=>t.base||this.land.get(t)?.cargo)}
   this.planRoofs=prepareRoofs(selected,t=>this.land.get(t))
   this.selection=primary.selection
   this.globe=secondary.selection
@@ -197,7 +201,7 @@ export class OpenSurface{
   // Prefer dropping distant buildings to leaving a hole in either camera.
   for(const tile of [...main.detail,...overhead.detail,...buildings,...trees,...roofs])selected.add(tile)
   this.trees.trim(Math.min(64*2**20,budget*.05),selected)
-  const remaining=budget-this.partial.bytes-this.trees.bytes-this.roofs.bytes-this.bridges.bytes-this.shadows.bytes
+  const remaining=budget-this.partial.bytes-this.trees.bytes-this.roofs.bytes-this.bridges.bytes-this.shadows.bytes-this.skyline.bytes
   this.city.trim(Math.max(remaining*.27,remaining-this.land.bytes),selected)
   this.land.trim(remaining-this.city.bytes,selected)
  }
@@ -210,13 +214,23 @@ export class OpenSurface{
   scene.clear()
   const logFar=Math.log2(1+view.camera.far)
   const sunEye=vector.set(sun.x,sun.z,-sun.y).transformDirection(view.camera.matrixWorldInverse)
-  const shadows=this.shadows
+  const shadows=this.shadows,skyline=this.skyline
   if(this.lightPlan){
    const plan=this.lightPlan
+   // Both depth passes share one list. Only the directional shadow
+   // includes trees, freight and bridges.
+   const limit=Math.min(10500,plan.agl*5+4000)
    for(const tile of plan.casters){
-    if((tile.base??tile).center.distanceTo(plan.frame.center)>Math.min(10500,plan.agl*5+4000))continue
-    if(tile.base)scene.add((tile.tree?this.trees:this.city).get(tile).mesh)
-    else scene.add(this.land.get(tile).cargo.mesh)
+    if(!tile.base||tile.tree||tile.base.center.distanceTo(plan.frame.center)>limit)continue
+    scene.add(this.city.get(tile).mesh)
+   }
+   const previous=skyline.captures
+   skyline.update(renderer,scene,{...plan,sun,streaming:this.city.pending>0})
+   if(skyline.captures!==previous)this.version++
+   this.qualityStats.skylinePasses=skyline.captures
+   for(const tile of plan.casters){
+    if(tile.base&&!tile.tree||(tile.base??tile).center.distanceTo(plan.frame.center)>limit)continue
+    scene.add(tile.tree?this.trees.get(tile).mesh:this.land.get(tile).cargo.mesh)
    }
    this.bridges.add(scene,view,overhead?896:this.height,sunEye)
    const last=shadows.captures
@@ -227,6 +241,7 @@ export class OpenSurface{
    scene.clear()
   }
   const matrix=shadows.forEye(this.frame,view.camera)
+  const skylineMatrix=skyline.forEye(this.frame,view.camera)
   for(const layer of [this.freight,this.forest]){
    layer.material.uniforms.sunEye.value.copy(sunEye)
    layer.material.uniforms.logFar.value=logFar
@@ -247,7 +262,12 @@ export class OpenSurface{
    item.uniforms.citySettings.value=shadows.settings
    item.uniforms.logFar.value=logFar
    item.uniforms.sunEye.value.copy(sunEye)
-   if(tile.base)scene.add(item.mesh)
+   if(tile.base){
+    item.uniforms.skylineDepth.value=skyline.target?.depthTexture??null
+    item.uniforms.skylineMatrix.value=skylineMatrix
+    item.uniforms.skylineWeight.value=skyline.target&&!overhead&&item.reflective?skyline.strength:0
+    scene.add(item.mesh)
+   }
    else this.partial.draw(scene,tile,item,overhead)
    if(item.cargo)scene.add(item.cargo.mesh)
   }
@@ -269,6 +289,7 @@ export class OpenSurface{
   this.forest.dispose()
   this.freight.dispose()
   this.shadows.dispose()
+  this.skyline.dispose()
   this.bridges.dispose()
   this.roofs.dispose()
   this.roofs=new RoofAtlas()
@@ -284,6 +305,7 @@ export class OpenSurface{
   this.forest.dispose()
   this.freight.dispose()
   this.shadows.dispose()
+  this.skyline.dispose()
   this.bridges.dispose()
   this.roofs.dispose()
   this.land.clear()

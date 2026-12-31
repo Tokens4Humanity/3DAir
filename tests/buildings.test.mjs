@@ -170,3 +170,11 @@ test('connected high-rise parts share a support and a storey pitch on sloping gr
  assert.ok(Math.max(...top)-Math.min(...top)<.02)
  assert.ok(rise.every(y=>Math.abs(y-(8+20*3.2))<.001))
 })
+
+test('only an upper glass or tower facade can activate a skyline capture',()=>{
+ const reflective=props=>extrude(tile,{building:layer([polygon(props,square)])},()=>0).reflective
+ assert.equal(reflective({height:210,facade_material:'glass'}),true)
+ assert.equal(reflective({height:115,facade_material:'brick'}),false)
+ assert.equal(reflective({height:15,facade_material:'glass'}),false)
+ assert.equal(reflective({class:'warehouse',height:40}),false)
+})
