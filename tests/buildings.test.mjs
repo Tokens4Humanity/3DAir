@@ -52,3 +52,55 @@ test('the remote reader requires an exact byte range and rejects whole archives'
  await assert.rejects(source.getBytes(0,128*1024**2))
  assert.equal(requested,'bytes=80-87')
 })
+
+test('mapped material, paint and floor count take priority over a regional facade',async()=>{
+ const {facade}=await import('../src/earth/architecture.js')
+ const tagged=facade({height:44,min_height:4,num_floors:10,facade_material:'brick',facade_color:'#7b4031'},900)
+ assert.equal(tagged.finish,'brick')
+ assert.equal(tagged.floor,4)
+ assert.deepEqual(tagged.color,[123,64,49])
+ assert.equal(facade({height:12,class:'warehouse'},400).finish,'industrial')
+ assert.equal(facade({height:12,facade_material:'glass'},400).finish,'glass')
+ assert.notDeepEqual(facade({id:'A',height:19},300).color,facade({id:'B',height:19},300).color)
+ assert.deepEqual(facade({id:'A',height:19},300),facade({id:'A',height:19},300))
+ assert.ok(Number.isFinite(facade({height:12,num_floors:0},90).floor))
+})
+test('a fitted gable ends at the reported ridge height, with two lower eaves and outward slopes',()=>{
+ const box=[[120,180],[168,180],[168,196],[120,196],[120,180]]
+ const result=extrude(tile,{building:layer([polygon({height:14,roof_shape:'gabled',roof_height:3},box)])},()=>0)
+ assert.equal(result.roofs,1)
+ assert.equal(result.inferredRoofs,0)
+ const point=i=>new Vector3().fromArray(result.positions,3*i).add(result.center)
+ const heights=[]
+ for(let i=0;i<result.indices.length;i+=3){
+  const [a,b,c]=result.indices.slice(i,i+3)
+  if(result.wall[2*a+1]!==-1)continue
+  const [p,q,r]=[a,b,c].map(point)
+  heights.push(...[p,q,r].map(v=>Math.round(v.length()-6378137)))
+  assert.ok(q.sub(p).cross(r.sub(p)).dot(p)>0)
+ }
+ assert.deepEqual(new Set(heights),new Set([11,14]))
+ assert.equal(heights.length,12)
+})
+test('only plausible, simple houses receive an inferred pitched roof',()=>{
+ const rect=[[0,0],[26,0],[26,12],[0,12],[0,0]]
+ const grid=extrude(tile,{building:layer([
+  polygon({class:'detached',height:8},rect),
+  polygon({class:'detached',height:8,roof_shape:'flat'},rect),
+  polygon({height:20,roof_shape:'hipped'},square,hole),
+  polygon({class:'warehouse',height:9},rect),
+  polygon({height:5,roof_shape:'gabled',roof_height:11},rect),
+  polygon({height:12,roof_shape:'pyramidal',roof_height:4},rect)
+ ])},()=>-8)
+ assert.equal(grid.count,6)
+ assert.equal(grid.roofs,2)
+ assert.equal(grid.inferredRoofs,1)
+ assert.ok(grid.positions.every(Number.isFinite))
+ assert.ok(grid.indices.every(i=>i<grid.positions.length/3))
+})
+test('buried walls keep the first occupied floor above street level',()=>{
+ const {wall}=extrude(tile,{building:layer([polygon({height:12,num_floors:3},square)])},()=>0)
+ const rises=Array.from(wall).filter((n,i)=>i%2&&n>=0)
+ assert.ok(Math.min(...rises)<8)
+ assert.ok(Math.abs(Math.max(...rises)-8-3*3.2)<.001)
+})

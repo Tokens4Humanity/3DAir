@@ -2,7 +2,9 @@ import {ShapeUtils,Vector2,Vector3} from 'three'
 import {classifyRings,VectorTile} from '@mapbox/vector-tile'
 import {PbfReader} from 'pbf'
 import {PMTiles} from 'pmtiles'
-import {ecef,unproject} from './geodesy.js'
+import {ecef,unproject,rad} from './geodesy.js'
+import {buildingShape,facade,fitRoof} from './architecture.js'
+export {buildingShape} from './architecture.js'
 
 const host='https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com'
 const fallback='2026-12-16.0'
@@ -44,30 +46,25 @@ export async function footprints({x,y,z},signal,transfer){
  return new VectorTile(new PbfReader(new Uint8Array(tile.data))).layers
 }
 
-export function buildingShape(p){
- if(p.is_underground)return null
- const top=p.height??(p.num_floors?3.2*p.num_floors:6.4)
- const bottom=p.min_height??(p.min_floor?3.2*p.min_floor:0)
- if(!Number.isFinite(top)||!Number.isFinite(bottom)||top<=bottom||top<=0||top>1200)return null
- return {top,bottom,estimated:p.height==null}
-}
-function tint(text,fallback){
- if(!/^#[\da-f]{6}$/i.test(text))return fallback
- const rgb=parseInt(text.slice(1),16)
- return [rgb>>16,rgb>>8&255,rgb&255]
-}
-
 export function extrude(tile,layers,height){
- const {x,y,z}=tile
+ const {x,y,z,width}=tile
  const mid=unproject({x:x+.5,y:y+.5,z})
  const center=ecef(mid.lat,mid.lon)
  const positions=[],uv=[],wall=[],color=[],indices=[]
  const p=new Vector3()
- let count=0,estimated=0,style=0
- const emit=(point,alt,edge,rise,paint)=>{
+ let count=0,estimated=0,roofs=0,inferredRoofs=0,style=0
+ // Project a ring vertex once. Walls share the eave coordinates exactly.
+ const project=(point,alt,drop=0)=>{
   const {lat,lon}=unproject({x:x+point.x,y:y+point.y,z})
   ecef(lat,lon,alt,p).sub(center)
-  positions.push(p.x,p.y,p.z)
+  point.eave=p.clone()
+  if(drop){
+   const cos=Math.cos(lat*rad)
+   point.base=p.clone().sub(new Vector3(cos*Math.cos(lon*rad),cos*Math.sin(lon*rad),Math.sin(lat*rad)).multiplyScalar(drop))
+  }
+ }
+ const emit=(point,edge,rise,paint,xyz=point.eave)=>{
+  positions.push(xyz.x,xyz.y,xyz.z)
   uv.push(point.x,point.y)
   wall.push(edge,rise)
   color.push(...paint,style)
@@ -81,47 +78,62 @@ export function extrude(tile,layers,height){
    if(f.type!==3||parts.has(props.id))continue
    const shape=buildingShape(props)
    if(!shape)continue
-   const roof=tint(props.roof_color,[165,163,157])
-   const front=tint(props.facade_color,shape.top>40?[161,171,177]:[190,179,164])
    for(const rings of classifyRings(f.loadGeometry())){
     const [outer,...holes]=rings.map(r=>r.map(v=>new Vector2(v.x/f.extent,v.y/f.extent)))
     if(outer.length<4)continue
     const triangles=ShapeUtils.triangulateShape(outer,holes)
     if(!triangles.length)continue
     if(props.building_id)parts.add(props.building_id)
-    const area=Math.abs(ShapeUtils.area(outer))*tile.width**2
-    const tall=shape.top>38
-    const warehouse=shape.top<22&&(area>1400||props.subtype==='industrial')
-    const kind=warehouse?1:tall?3:shape.top>14?2:0
-    // Keep window rhythm stable as a building crosses the tile edge.
-    let seed=0
-    for(const letter of String(props.id??i))seed=(seed*31+letter.charCodeAt(0))&63
-    style=kind*64+seed
+    const area=Math.abs(ShapeUtils.area(outer))*width**2
+    const profile=facade(props,area,shape,props.id??i)
+    const {color:front,roof}=profile
+    style=profile.style
+    const pitched=!holes.length&&fitRoof(props,shape,outer,width,area)
     count++
     if(shape.estimated)estimated++
-    // A flat roof, with the base slightly buried to meet a sloped DEM.
     const centroid=outer.reduce((sum,v)=>sum.add(v),new Vector2()).multiplyScalar(1/outer.length)
     const ground=height(centroid.x,centroid.y)
-    const top=ground+shape.top,bottom=ground+(shape.bottom>0?shape.bottom:-4)
+    const top=ground+shape.top,eave=top-(pitched?.rise||0)
+    const bottom=ground+(shape.bottom>0?shape.bottom:-4)
     const start=positions.length/3,paths=[outer,...holes]
-    for(const path of paths)for(const vertex of path)emit(vertex,top,0,-1,roof)
-    // XYZ y increases south, so reverse the planar roof winding.
-    for(const [a,b,c] of triangles)indices.push(start+a,start+c,start+b)
-    for(const path of paths){
-     for(let k=0;k<path.length;k++){
-      const a=path[k],b=path[(k+1)%path.length]
-      const first=positions.length/3
-      emit(a,top,0,top-bottom,front)
-      const distance=a.distanceTo(b)*tile.width
-      emit(b,top,distance,top-bottom,front)
-      emit(a,bottom,0,0,front)
-      emit(b,bottom,distance,0,front)
-      indices.push(first,first+1,first+2,first+2,first+1,first+3)
-     }
+    for(const path of paths)for(const vertex of path)project(vertex,eave,eave-bottom)
+    // XYZ y increases south, so reverse planar roof winding.
+    const face=(a,b,c)=>indices.push(start+a,start+c,start+b)
+    if(pitched){
+     roofs++
+     if(pitched.inferred)inferredRoofs++
+     project(pitched.start,top)
+     project(pitched.end,top)
+     for(const v of [...pitched.outline,pitched.start,pitched.end])emit(v,0,-1,roof)
+     face(0,1,5);face(2,3,4)
+     if(!pitched.peak){face(0,5,4);face(2,4,5)}
+     if(pitched.gable){
+      const [a,b,c,d]=pitched.outline
+      for(const v of [b,c,pitched.end,d,a,pitched.start])emit(v,0,-2,front)
+      face(6,7,8);face(9,10,11)
+     }else{face(1,2,5);face(3,0,4)}
+    }else{
+     for(const path of paths)for(const vertex of path)emit(vertex,0,-1,roof)
+     for(const [a,b,c] of triangles)face(a,b,c)
+    }
+    // Use a positive bias to reserve negative wall values for roof faces.
+    // The buried seam must not add a storey or raise the loading doors.
+    const floorScale=3.2/profile.floor
+    const upper=8+(eave-ground-shape.bottom)*floorScale
+    const lower=8+Math.max(-7,(bottom-ground-shape.bottom)*floorScale)
+    for(const path of paths)for(let k=0;k<path.length;k++){
+     const a=path[k],b=path[(k+1)%path.length]
+     const first=positions.length/3
+     const distance=a.distanceTo(b)*width
+     emit(a,0,upper,front)
+     emit(b,distance,upper,front)
+     emit(a,0,lower,front,a.base)
+     emit(b,distance,lower,front,b.base)
+     indices.push(first,first+1,first+2,first+2,first+1,first+3)
     }
    }
   }
  }
- return {center,count,estimated,positions:new Float32Array(positions),uv:new Float32Array(uv),
+ return {center,count,estimated,roofs,inferredRoofs,positions:new Float32Array(positions),uv:new Float32Array(uv),
   wall:new Float32Array(wall),color:new Uint8Array(color),indices:new Uint32Array(indices)}
 }

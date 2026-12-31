@@ -44,36 +44,57 @@ void main(){
   vec3 normal=normalize(cross(dFdx(eyePoint),dFdy(eyePoint)));
   float sun=max(0.,dot(normal,sunEye));
   if(wallPosition.y<0.){
-   rgb=mix(rgb,buildingColor.rgb,.08)*(.93+.14*sun);
+   // Keep the real roof image and shade measured slopes. A vertical
+   // gable closes the end with the facade finish, not the roof photo.
+   rgb=wallPosition.y< -1.5?buildingColor.rgb*(.62+.55*sun):
+    mix(rgb,buildingColor.rgb,.09)*(.8+.29*sun);
   }else{
-   float style=buildingColor.a*(255./64.);
+   float style=buildingColor.a*(255./32.);
    float seed=fract(style);
-   bool industrial=style>=1.&&style<2.;
-   bool tower=style>=3.;
-   vec2 period=industrial?vec2(6.2+1.6*seed,7.5):vec2(2.5+seed,3.25);
-   vec2 cell=wallPosition/period;
+   int kind=int(floor(style+.001));
+   bool industrial=kind==1;
+   bool tower=kind==3||kind==5;
+   vec2 meters=wallPosition-vec2(0.,8.);
+   vec2 period=vec2(industrial?5.+1.8*seed:tower?1.7+.63*seed:2.55+seed,3.2);
+   vec2 cell=meters/period;
    vec2 grid=abs(fract(cell)-.5);
-   vec2 stepSize=max(fwidth(cell),vec2(.01));
-   vec2 size=industrial?vec2(.28,.27):tower?vec2(.415,.36):vec2(.235,.26);
-   vec2 pane=1.-smoothstep(size-.5*stepSize,size+.5*stepSize,grid);
-   float glass=mix(pane.x*pane.y,4.*size.x*size.y,smoothstep(.4,1.2,max(stepSize.x,stepSize.y)));
-   float noise=fract(sin(dot(floor(cell),vec2(25.29,38.35))+seed)*8513.7);
-   vec3 plaster=mix(buildingColor.rgb,rgb,.14)*(.78+.36*seed);
-   vec3 glassColor=mix(vec3(.19,.25,.32),vec3(.44,.54,.65),seed)*(.84+noise*.23);
+   vec2 span=max(fwidth(cell),vec2(.005));
+   float footprint=max(span.x,span.y);
+   float resolved=1.-smoothstep(.25,1.1,footprint);
+   float noise=fract(sin(dot(floor(cell),vec2(25.29,38.35))+17.2*seed)*8513.7);
+   vec3 plaster=buildingColor.rgb*(.9+.17*seed);
+   vec3 sky=mix(vec3(.21,.28,.32),vec3(.49,.61,.71),seed);
+   float grazing=pow(max(0.,1.-dot(normal,normalize(-eyePoint))),4.);
+   vec3 paneColor=mix(sky,vec3(.68,.76,.83),grazing*.42);
+   paneColor*=.84+.34*(noise-.5)*resolved;
+   vec2 size=tower?vec2(.414,kind==5?.464:.35):vec2(.212,.264);
    if(industrial){
-    // Most low, broad footprints have sheet-metal walls. Give them
-    // occasional ground-level loading bays instead of office glazing.
-    float seam=1.-smoothstep(.005,.025+stepSize.x,grid.x);
-    plaster*=1.-.08*seam;
-    glass*=step(.55,noise)*(1.-smoothstep(6.,8.,wallPosition.y));
-    glassColor=plaster*(.48+.43*seed);
-   }else if(tower){
-    float band=fract(cell.y);
-    plaster*=.86+.14*smoothstep(.07,.2,band);
+    // Inferred corrugation, dock doors, seals and raised curb. Filter the
+    // ribs by their screen footprint rather than aliasing in a fly-by.
+    float rib=cos(meters.x*19.)*(1.-smoothstep(.08,.32,span.x*period.x));
+    plaster*=.97+.035*rib-.17*(1.-smoothstep(.004,.018+span.x,grid.x));
+    size=vec2(.278,.285);
+    grid.y=abs(cell.y-.315);
+    paneColor=plaster*(.56+.22*seed+.055*cos(meters.y*15.));
    }
-   rgb=mix(plaster,glassColor,glass)*(.64+.48*sun);
-   rgb*=.68+.32*smoothstep(1.,10.,wallPosition.y);
-   light=glass*step(.78,noise)*(1.-smoothstep(1200.,5700.,-eyePoint.z));
+   vec2 pane=1.-smoothstep(size-.5*span,size+.5*span,grid);
+   vec2 rim=1.-smoothstep(size+.014-.5*span,size+.045+.5*span,grid);
+   float glass=mix(4.*size.x*size.y,pane.x*pane.y,resolved);
+   float reveal=max(0.,rim.x*rim.y-pane.x*pane.y)*resolved;
+   if(industrial){
+    float dock=step(.38,noise)*(1.-smoothstep(.65,.76,cell.y));
+    glass*=dock;
+    reveal*=dock*1.6;
+   }else{
+    // The sun-facing jamb and sill catch light, even on dark façades.
+    float sill=1.-smoothstep(.005,.04+span.y,abs(fract(cell.y)-.212));
+    plaster+=vec3(.11,.102,.085)*sill*pane.x*resolved;
+    if(kind==5)plaster=mix(plaster,sky,.54);
+   }
+   rgb=mix(plaster,paneColor,glass)*(.63+.58*sun);
+   rgb*=1.-.43*reveal;
+   rgb*=.63+.37*smoothstep(-.5,industrial?1.45:6.,meters.y);
+   light=glass*step(industrial?.96:.78,noise)*(1.-smoothstep(1200.,5700.,-eyePoint.z));
   }
  #endif
  gl_FragDepth=log2(1.-eyePoint.z)/logFar;
@@ -110,7 +131,7 @@ export function makeTile(data,structures){
  mesh.frustumCulled=false
  const arrays=Object.values(geometry.attributes).reduce((sum,a)=>sum+a.array.byteLength,indices.byteLength)
  const bytes=2*arrays+(data.heights?.byteLength??0)+(map?Math.ceil(image.width*image.height*4*(1+4/3)):0)
- return {bytes,map,mesh,uniforms,crop,source,count,estimated,
+ return {bytes,map,mesh,uniforms,crop,source,count,estimated,roofs:data.roofs,inferredRoofs:data.inferredRoofs,
   low:data.low,high:data.high,heights:data.heights,
   dispose(){
    mesh.removeFromParent()
