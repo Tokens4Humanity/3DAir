@@ -37,6 +37,29 @@ varying vec3 eyePoint;
  uniform vec3 sunEye;
  varying vec2 wallPosition;
  varying vec4 buildingColor;
+
+// The view matrix maps east, up and south into eye space. Reflect the
+// line of sight before choosing a sky colour. Diffuse shadowing belongs
+// to the opaque frame, not to the image of the sky in the glass.
+vec3 glazed(vec3 normal,float seed,float room,float noise,float resolved,bool curtain){
+ vec3 incoming=normalize(eyePoint);
+ vec3 ray=reflect(incoming,normal);
+ float rise=dot(ray,viewMatrix[1].xyz);
+ float grazing=pow(clamp(1.+dot(incoming,normal),0.,1.),5.);
+ float solar=max(0.,dot(ray,sunEye));
+ vec3 horizon=mix(vec3(.74,.85,.92),vec3(1.,.925,.79),pow(solar,5.)*.66);
+ vec3 sky=mix(horizon,vec3(.22,.49,.78),smoothstep(.0,.75,rise));
+ vec3 street=mix(vec3(.27,.30,.32),vec3(.51,.565,.61),smoothstep(-.64,.02,rise));
+ vec3 env=mix(street,sky,smoothstep(-.19,.08,rise));
+ float luminance=max(.12,dot(buildingColor.rgb,vec3(.213,.715,.072)));
+ vec3 tint=clamp(buildingColor.rgb/luminance,vec3(.69),vec3(1.29));
+ env*=mix(vec3(.98),tint,curtain?.65:.18);
+ vec3 roomColor=mix(vec3(.122,.15,.16),vec3(.47,.49,.46),room);
+ roomColor+=vec3(.12,.10,.075)*smoothstep(.69,.73,noise)*resolved;
+ float reflectivity=mix(curtain?.66+.17*seed:.38+.19*seed,1.,grazing);
+ float glint=pow(solar,205.)*(.23+.30*seed)*max(0.,dot(normal,sunEye));
+ return mix(roomColor,env,reflectivity)+glint*vec3(1.,.92,.76);
+}
 #endif
 void main(){
  vec3 rgb=texture2D(ortho,crop.xy+tileUv*crop.z).rgb;
@@ -66,10 +89,7 @@ void main(){
    float resolved=1.-smoothstep(.25,1.1,footprint);
    float noise=fract(sin(dot(floor(cell),vec2(25.29,38.35))+17.2*seed)*8513.7);
    vec3 plaster=buildingColor.rgb*(.9+.17*seed);
-   vec3 sky=mix(vec3(.21,.28,.32),vec3(.49,.61,.71),seed);
-   float grazing=pow(max(0.,1.-dot(normal,normalize(-eyePoint))),4.);
-   vec3 paneColor=mix(sky,vec3(.68,.76,.83),grazing*.42);
-   paneColor*=.84+.34*(noise-.5)*resolved;
+   vec3 paneColor;
    vec2 size=tower?vec2(.414,kind==5?.464:.35):vec2(.212,.264);
    if(industrial){
     // Inferred corrugation, dock doors, seals and raised curb. Filter the
@@ -92,9 +112,12 @@ void main(){
     // The sun-facing jamb and sill catch light, even on dark façades.
     float sill=1.-smoothstep(.005,.04+span.y,abs(fract(cell.y)-.212));
     plaster+=vec3(.11,.102,.085)*sill*pane.x*resolved;
-    if(kind==5)plaster=mix(plaster,sky,.54);
+    float band=fract(sin(dot(floor(cell*vec2(.19,1.)),vec2(7.2,29.3))+seed)*493.7);
+    float room=mix(.29,.59*band+.41*noise,resolved);
+    paneColor=glazed(normal,seed,room,noise,resolved,kind==5);
+    if(kind==5)plaster=mix(plaster,paneColor,.61);
    }
-   rgb=mix(plaster,paneColor,glass)*(.63+.58*sun);
+   rgb=mix(plaster*(.69+.51*sun),paneColor*(industrial?.68+.51*sun:1.),glass);
    rgb*=1.-.43*reveal;
    rgb*=.63+.37*smoothstep(-.5,industrial?1.45:6.,meters.y);
    light=glass*step(industrial?.96:.78,noise)*(1.-smoothstep(1200.,5700.,-eyePoint.z));
