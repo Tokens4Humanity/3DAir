@@ -468,7 +468,11 @@ function updatePicker(){
   const main=!variant.original&&current.variants.find(v=>v.plain&&!v.original)
   if(!main&&!terms.length)add('Base finish','',()=>{
    closePicker(true)
-   if(!base)switchCoat()
+   // This finish uses the same file. Apply the choice when it arrives.
+   if(loading&&canvas.getAttribute('aria-busy')==='true'){
+    base=true
+    $('airline').textContent='Base finish'
+   }else if(!base)switchCoat()
   },base)
   for(const v of opts){
    if(v.plain&&!v.original&&v!==main)continue

@@ -209,6 +209,29 @@ try{
  await ready('a320/DAL')
  assert.equal((await state()).earlyQueries,0,'Sun depth must be ready with the night lamps')
  assert.deepEqual(errors,[])
+ // The A339 has no separate neutral file. Choosing Base finish while the
+ // exterior downloads should affect the first draw without another request.
+ let resume,requests=0
+ const pendingFile=new Promise(resolve=>{resume=resolve})
+ const started=page.waitForRequest('**/fleet/**/*.gltf')
+ await page.route('**/fleet/**/*.gltf',async route=>{
+  requests++
+  await pendingFile
+  await route.continue()
+ })
+ await page.goto(new URL('/fleet.html?model=a339-dal-rb',page.url()).href,{waitUntil:'domcontentloaded'})
+ await started
+ await release()
+ try{
+  await press('l')
+  await page.getByRole('option',{name:'Base finish',exact:true}).click()
+  assert.equal((await state()).focus,'coat')
+ }finally{resume()}
+ await ready('a339-dal-rb')
+ assert.equal(requests,1)
+ assert.equal(await page.locator('#airline').textContent(),'Base finish')
+ assert.equal(await page.locator('#paint').getAttribute('aria-pressed'),'false')
+ assert.deepEqual(errors,[])
  await writeFile(dir+'/observed.json',JSON.stringify({browser:browser.version(),observed,errors},null,2))
  console.log('PASS delayed programs, selection, focus, paint, light and context restoration')
 }finally{sendFinish();await browser.close()}
