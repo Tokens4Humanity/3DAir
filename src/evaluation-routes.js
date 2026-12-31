@@ -40,7 +40,7 @@ export const groups=[
     ['British Airways 6RB · A350-1000','Philadelphia. Watch the Delaware River as the plane descends.',['Approach',replay('BAW6RB',348)],['River',replay('BAW6RB',373,'sun=day')]],
     ['Delta 1226 · 717-200','Atlanta. Check the runway, landing gear and ground clearance.',['Final',replay('DAL1226',453)]],
     ['Delta 1420 · A321neo','Colorado Rockies. Compare labels and distant terrain.',['Names',replay('DAL1420',86,'names=1')],['Wing',replay('DAL1420',86,photo+'&bearing=81&elevation=24&zoom=.42')]],
-    ['Republic 5753 · E170','Manhattan. Press Play in the lower view to watch the gear extend.',['City',replay('RPA5753',132,photo)],['Gear',replay('RPA5753',350,'sun=day&pause=1&bearing=-52&elevation=-9&zoom=.89&weather=off')]],
+    ['Republic 5753 · E170','Manhattan. Press Play in the lower view to watch the gear extend.',['City',replay('RPA5753',132,photo)],['README view',replay('RPA5753',179,photo+'&bearing=-42&elevation=14&zoom=0.735&focus=0,-1.6,1.3&power=1')],['Gear',replay('RPA5753',350,'sun=day&pause=1&bearing=-52&elevation=-9&zoom=.89&weather=off')]],
     ['United 441 · 767-300','Newark. The recording ends at the last airborne report.',['Approach',replay('UAL441',348,'bearing=0&elevation=8&sun=day')],['Last report',replay('UAL441',394.7,'pause=1&bearing=0&elevation=9')]],
    ]},
   {id:'layers',title:'Scenery and cameras',

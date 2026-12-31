@@ -34,7 +34,7 @@ test('the public export accepts only the reviewed README images and website page
  for(const path of ['docs/delta-new-york.jpg','docs/experimental.svg','docs/exterior.png','aircraft-credits.html']){
   assert.ok(publicFile(path),path)
  }
- for(const path of ['docs/private.jpg','docs/other.svg','aircraft-credits-backup.html']){
+ for(const path of ['docs/private.jpg','docs/other.svg','aircraft-credits-backup.html','license.html']){
   assert.equal(publicFile(path),false,path)
  }
 })

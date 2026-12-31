@@ -66,7 +66,7 @@ All eight tracks run from saved positions. Ground scenery still streams. Pause b
 | British Airways 6RB · A350-1000 | [Approach](http://127.0.0.1:5183/?replay=BAW6RB&t=348) · [River](http://127.0.0.1:5183/?replay=BAW6RB&t=373&sun=day) | Philadelphia. Watch the Delaware River as the plane descends. |
 | Delta 1226 · 717-200 | [Final](http://127.0.0.1:5183/?replay=DAL1226&t=453) | Atlanta. Check the runway, landing gear and ground clearance. |
 | Delta 1420 · A321neo | [Names](http://127.0.0.1:5183/?replay=DAL1420&t=86&names=1) · [Wing](http://127.0.0.1:5183/?replay=DAL1420&t=86&pause=1&sun=day&bearing=81&elevation=24&zoom=.42) | Colorado Rockies. Compare labels and distant terrain. |
-| Republic 5753 · E170 | [City](http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day) · [Gear](http://127.0.0.1:5183/?replay=RPA5753&t=350&sun=day&pause=1&bearing=-52&elevation=-9&zoom=.89&weather=off) | Manhattan. Press Play in the lower view to watch the gear extend. |
+| Republic 5753 · E170 | [City](http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day) · [README view](http://127.0.0.1:5183/?replay=RPA5753&t=179&pause=1&sun=day&bearing=-42&elevation=14&zoom=0.735&focus=0,-1.6,1.3&power=1) · [Gear](http://127.0.0.1:5183/?replay=RPA5753&t=350&sun=day&pause=1&bearing=-52&elevation=-9&zoom=.89&weather=off) | Manhattan. Press Play in the lower view to watch the gear extend. |
 | United 441 · 767-300 | [Approach](http://127.0.0.1:5183/?replay=UAL441&t=348&bearing=0&elevation=8&sun=day) · [Last report](http://127.0.0.1:5183/?replay=UAL441&t=394.7&pause=1&bearing=0&elevation=9) | Newark. The recording ends at the last airborne report. |
 
 ### Scenery and cameras
