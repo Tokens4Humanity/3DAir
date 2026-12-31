@@ -38,7 +38,7 @@ test('every saved flight has a reachable link and each time is within the record
   if(q.has('tiles')){
    assert.ok(['globe','1'].includes(q.get('tiles')))
    const parsed=readView(q)
-   assert.equal(parsed.scenery,'photo')
+   assert.equal(parsed.scenery,'terrain')
    assert.equal(parsed.paused,true)
    assert.equal(parsed.globeScale,q.get('globeRadius')==='2'?2:1)
   }
@@ -72,4 +72,14 @@ test('lab examples resolve to the requested livery or the stated substitute',()=
    assert.equal(fromParams(frames,q).variant.id,q.get('model'),path)
   }
  }
+})
+
+test('only the optional photography comparison requests the direct provider',()=>{
+ const scenes=groups.find(g=>g.id==='layers').rows.find(row=>row[0]==='Manhattan ground')
+ const pairs=scenes.slice(2).map(([name,path])=>[name,readView(new URL(path,'http://localhost').searchParams)])
+ const modes=new Map(pairs)
+ assert.equal(modes.get('Google 3D')?.scenery,'photo')
+ assert.equal(modes.get('Terrain')?.scenery,'terrain')
+ assert.deepEqual({...modes.get('Google 3D'),scenery:'terrain'},modes.get('Terrain'))
+ assert.equal(links.filter(path=>new URL(path,'http://localhost').searchParams.get('terrain')==='photo').length,1)
 })

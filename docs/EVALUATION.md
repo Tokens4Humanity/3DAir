@@ -6,8 +6,8 @@ Open **[Flight tests online](https://3dair.org/evaluation)** or **[locally](http
 | --- | --- |
 | [`/evaluation.html`](http://127.0.0.1:5183/evaluation.html) | Public code only. The directory makes no scenery or flight calls until a view opens. Share a section using `#render`, `#globe`, `#turn`, `#replay`, `#layers`, `#lab` or `#live`. |
 | [`/`](http://127.0.0.1:5183/) | The satellite map uses the local API and internet access. Anonymous traffic works without a key. |
-| `/?replay=…` or `/?flight=…` | Air mode needs WebGL 2. The public site and the standard local URLs supply separate, read-only Cesium browser tokens. Recorded flights do not need a live ADS-B key. |
-| [`/fleet.html`](http://127.0.0.1:5183/fleet.html) | Aircraft Lab uses the full fleet included on GitHub. No Blender session, private login or Cesium key is needed. |
+| `/?replay=…` or `/?flight=…` | Air mode needs WebGL 2. Terrain, aerial imagery and buildings work without a key. Recorded flights do not need a live ADS-B key. |
+| [`/fleet.html`](http://127.0.0.1:5183/fleet.html) | Aircraft Lab uses the full fleet included on GitHub. No Blender session or private login is needed. |
 | [`/license.html`](http://127.0.0.1:5183/license.html) | Look up a model and its artwork. Use [`?model=a320%2FDAL`](http://127.0.0.1:5183/license.html?model=a320%2FDAL) for an exact configuration, `?q=United` to search or `?filter=brand` for project marks. Filters include `v2`, `v3`, `photo`, `brand`, `editable` and `review`. |
 | [`/requests.html`](http://127.0.0.1:5183/requests.html) | Local model and paint gap history, including CSV export. A fresh checkout starts empty. |
 
@@ -71,11 +71,11 @@ All eight tracks run from saved positions. Ground scenery still streams. Pause b
 
 ### Scenery and cameras
 
-Change one variable at a time. Use the layer menu to compare the same view. Tile activity is available in Google 3D only.
+Open terrain works without a key. Google 3D requires a configured Google Maps browser key. Tile activity works in both views.
 
 | Scene | Open locally | What to check |
 | --- | --- | --- |
-| Manhattan ground | [Google 3D](http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day&bearing=-52&elevation=8) · [Terrain](http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day&bearing=-52&elevation=8&terrain=terrain) | Compare photogrammetry with terrain, imagery and buildings. |
+| Manhattan ground | [Terrain](http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day&bearing=-52&elevation=8) · [Google 3D](http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day&bearing=-52&elevation=8&terrain=photo) | Compare photogrammetry with terrain, imagery and buildings. |
 | JFK water | [On](http://127.0.0.1:5183/?replay=DAL2702&t=170&pause=1&sun=day) · [Off](http://127.0.0.1:5183/?replay=DAL2702&t=170&pause=1&sun=day&water=off) | Compare water reflections with the captured imagery. |
 | Blue Ridge light | [Day](http://127.0.0.1:5183/?replay=DAL988&t=180&pause=1&sun=day) · [Golden](http://127.0.0.1:5183/?replay=DAL988&t=180&pause=1&sun=golden) · [Night](http://127.0.0.1:5183/?replay=DAL988&t=180&pause=1&sun=night) | Compare the same exterior in three lighting conditions. |
 | Newark camera | [Front](http://127.0.0.1:5183/?replay=UAL441&t=348&pause=1&sun=day&view=front) · [Side](http://127.0.0.1:5183/?replay=UAL441&t=348&pause=1&sun=day&view=side) · [Tail](http://127.0.0.1:5183/?replay=UAL441&t=348&pause=1&sun=day&view=tail) · [Above](http://127.0.0.1:5183/?replay=UAL441&t=348&pause=1&sun=day&view=above) | Check the saved framing from each direction. |
@@ -130,9 +130,10 @@ Example — `/?replay=RPA5753&t=132&pause=1&sun=day&tiles=globe&globeRadius=2`. 
 | `names=1` | Show geographic names and distances. |
 | `traffic=off` | Hide nearby live traffic. Replays use a single aircraft. |
 | `weather=off`, `water=off`, `paint=off` | Disable the weather layer, water reflections or the airline finish individually where available. |
-| `terrain=terrain` | Request terrain, imagery and buildings in place of the default photorealistic scene. |
-| `tiles=1` | Open Tile activity with the normal flight camera in Google 3D. |
-| `tiles=globe` | Start with only the overhead view in Google 3D. In a paused replay, reveal the flight view before allowing more detail to load. |
+| `terrain=terrain` | Open terrain, imagery and buildings. This is the default. |
+| `terrain=photo` | Request Google Photorealistic 3D Tiles with a configured browser key. Missing credentials leave open terrain active. |
+| `tiles=1` | Open Tile activity with the normal flight camera. |
+| `tiles=globe` | Start with only the overhead view. In a paused replay, reveal the flight view before allowing more detail to load. |
 | `globeRadius=2` | Use twice the normal overhead radius on this view. Omit or set to 1 for the default. It leaves the aircraft camera and traffic radius unchanged. |
 
 | Recording | Last second | Track data |
@@ -170,12 +171,11 @@ Vite development builds also accept [`reflection=fixed`](http://127.0.0.1:5183/?
 
 ## API routes
 
-These are same-origin requests made by the viewer, not a hosted third-party API. A direct navigation from another site may be rejected. Use your own running app's origin. Never append credentials or post the configuration response. Live examples consume provider quota. The [site Worker](../cloudflare/site.mjs) and [local server](../server/traffic.mjs) handle the viewer routes below. Only the Worker provides the extra preview endpoint.
+These are same-origin requests made by the viewer, not a hosted third-party API. A direct navigation from another site may be rejected. Use your own running app's origin. Never append credentials or post the configuration response. Live examples consume provider quota. The [site Worker](../cloudflare/site.mjs) and [local server](../server/traffic.mjs) handle the viewer routes below.
 
 | Method and example | Purpose and constraints |
 | --- | --- |
-| `GET /api/config` | Browser Cesium setting and regional refresh interval in milliseconds. The traffic key stays server-side. |
-| `GET /api/cesium-preview` | The local server requests a dedicated localhost browser token from 3dair.org if no personal Cesium token is set. This endpoint provides no flight credentials. |
+| `GET /api/config` | Optional Google Maps browser key and regional refresh interval in milliseconds. The traffic key stays server-side. |
 | `GET /api/traffic?lat=40.71&lon=-74.01&r=24` | Latitude −90…90, longitude −180…180, radius 1…250 nautical miles. Optional `follow=A9178D` requires `r=24`. |
 | `GET /api/find?by=call&q=UAL441` | `by=call`, `by=reg` or `by=hex`. For a tracked aircraft use `by=hex&q=A9178D&follow=A9178D`. A transponder address is six hexadecimal characters, optionally prefixed with `~` for a non-ICAO identifier in traffic and lookup. |
 | `GET /api/trace?q=A9178D` | Recent observations for a six-digit hexadecimal address. |

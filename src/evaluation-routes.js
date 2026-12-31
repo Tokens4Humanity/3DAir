@@ -2,7 +2,7 @@
 // No test runs until a reader explicitly opens a link.
 const replay = (call,t,query='') => '/?replay='+call+'&t='+t+(query?'&'+query:'')
 const lab = query => '/fleet.html?'+query
-const photo = 'pause=1&sun=day'
+const daylight = 'pause=1&sun=day'
 const render = (call,t,a,e) => replay(call,t,'elevation='+e+'&bearing='+a+'&sun=day&weather=off&pause=1&tiles=1')
 const places = [
   ['Manhattan','RPA5753',132,-52,'Look across the Hudson toward the city.'],
@@ -15,7 +15,7 @@ const places = [
   ['Atlanta','DAL1226',0,-52,'Start at the first saved position.'],
 ]
 const tile = (kind,radius) => ([place,call,t,a]) =>
-  [radius+'×',replay(call,t,photo+'&bearing='+a+'&elevation=8&tiles='+kind+(radius===2?'&globeRadius=2':''))]
+  [radius+'×',replay(call,t,daylight+'&bearing='+a+'&elevation=8&tiles='+kind+(radius===2?'&globeRadius=2':''))]
 const globe = (kind,count) => places.slice(0,count).map(p=>[p[0]+' · '+p[1],p[4],tile(kind,1)(p),tile(kind,2)(p)])
 export const groups=[
   {id:'render',title:'Rendering performance',
@@ -34,23 +34,23 @@ export const groups=[
   {id:'replay',title:'Recorded flights',
    note:'All eight tracks run from saved positions. Ground scenery still streams. Pause before copying the camera link to share the same instant.',
    rows:[
-    ['Delta 988 · A320','Blue Ridge Mountains. Move between the inlet and the cockpit.',['Day',replay('DAL988',180,'sun=day')],['Engine',replay('DAL988',180,photo+'&bearing=-23&elevation=-5&zoom=0.41&focus=-5.736,-2.567,-7.502&power=4.8')],['Glass',replay('DAL988',180,photo+'&bearing=-51&elevation=8&zoom=0.60&focus=-1.05,-0.5,-16.46&power=6.2')]],
+    ['Delta 988 · A320','Blue Ridge Mountains. Move between the inlet and the cockpit.',['Day',replay('DAL988',180,'sun=day')],['Engine',replay('DAL988',180,daylight+'&bearing=-23&elevation=-5&zoom=0.41&focus=-5.736,-2.567,-7.502&power=4.8')],['Glass',replay('DAL988',180,daylight+'&bearing=-51&elevation=8&zoom=0.60&focus=-1.05,-0.5,-16.46&power=6.2')]],
     ['Delta 2702 · A321neo','JFK approach. Inspect lighting and the coastline.',['Day',replay('DAL2702',170,'sun=day')],['Night',replay('DAL2702',247,'sun=night')]],
     ['United 1558 · 777-300ER','Climb out of San Francisco into a cloud deck.',['Climb',replay('UAL1558',63)],['Clear',replay('UAL1558',63,'weather=off')]],
     ['British Airways 6RB · A350-1000','Philadelphia. Watch the Delaware River as the plane descends.',['Approach',replay('BAW6RB',348)],['River',replay('BAW6RB',373,'sun=day')]],
     ['Delta 1226 · 717-200','Atlanta. Check the runway, landing gear and ground clearance.',['Final',replay('DAL1226',453)]],
-    ['Delta 1420 · A321neo','Colorado Rockies. Compare labels and distant terrain.',['Names',replay('DAL1420',86,'names=1')],['Wing',replay('DAL1420',86,photo+'&bearing=81&elevation=24&zoom=.42')]],
-    ['Republic 5753 · E170','Manhattan. Press Play in the lower view to watch the gear extend.',['City',replay('RPA5753',132,photo)],['README view',replay('RPA5753',179,photo+'&bearing=-42&elevation=14&zoom=0.735&focus=0,-1.6,1.3&power=1')],['Gear',replay('RPA5753',350,'sun=day&pause=1&bearing=-52&elevation=-9&zoom=.89&weather=off')]],
+    ['Delta 1420 · A321neo','Colorado Rockies. Compare labels and distant terrain.',['Names',replay('DAL1420',86,'names=1')],['Wing',replay('DAL1420',86,daylight+'&bearing=81&elevation=24&zoom=.42')]],
+    ['Republic 5753 · E170','Manhattan. Press Play in the lower view to watch the gear extend.',['City',replay('RPA5753',132,daylight)],['README view',replay('RPA5753',179,daylight+'&bearing=-42&elevation=14&zoom=0.735&focus=0,-1.6,1.3&power=1')],['Gear',replay('RPA5753',350,'sun=day&pause=1&bearing=-52&elevation=-9&zoom=.89&weather=off')]],
     ['United 441 · 767-300','Newark. The recording ends at the last airborne report.',['Approach',replay('UAL441',348,'bearing=0&elevation=8&sun=day')],['Last report',replay('UAL441',394.7,'pause=1&bearing=0&elevation=9')]],
    ]},
   {id:'layers',title:'Scenery and cameras',
-   note:'Change one variable at a time. Use the layer menu to compare the same view. Tile activity is available in Google 3D only.',
+   note:'Open terrain works without a key. Google 3D requires a configured Google Maps browser key. Tile activity works in both views.',
    rows:[
-    ['Manhattan ground','Compare photogrammetry with terrain, imagery and buildings.',['Google 3D',replay('RPA5753',132,photo+'&bearing=-52&elevation=8')],['Terrain',replay('RPA5753',132,photo+'&bearing=-52&elevation=8&terrain=terrain')]],
-    ['JFK water','Compare water reflections with the captured imagery.',['On',replay('DAL2702',170,photo)],['Off',replay('DAL2702',170,photo+'&water=off')]],
-    ['Blue Ridge light','Compare the same exterior in three lighting conditions.',['Day',replay('DAL988',180,photo)],['Golden',replay('DAL988',180,'pause=1&sun=golden')],['Night',replay('DAL988',180,'pause=1&sun=night')]],
-    ['Newark camera','Check the saved framing from each direction.',['Front',replay('UAL441',348,photo+'&view=front')],['Side',replay('UAL441',348,photo+'&view=side')],['Tail',replay('UAL441',348,photo+'&view=tail')],['Above',replay('UAL441',348,photo+'&view=above')]],
-    ['Delta A320 paint','Compare the airline finish with the neutral exterior.',['Paint',replay('DAL988',180,photo+'&view=side')],['Base',replay('DAL988',180,photo+'&view=side&paint=off')]],
+    ['Manhattan ground','Compare photogrammetry with terrain, imagery and buildings.',['Terrain',replay('RPA5753',132,daylight+'&bearing=-52&elevation=8')],['Google 3D',replay('RPA5753',132,daylight+'&bearing=-52&elevation=8&terrain=photo')]],
+    ['JFK water','Compare water reflections with the captured imagery.',['On',replay('DAL2702',170,daylight)],['Off',replay('DAL2702',170,daylight+'&water=off')]],
+    ['Blue Ridge light','Compare the same exterior in three lighting conditions.',['Day',replay('DAL988',180,daylight)],['Golden',replay('DAL988',180,'pause=1&sun=golden')],['Night',replay('DAL988',180,'pause=1&sun=night')]],
+    ['Newark camera','Check the saved framing from each direction.',['Front',replay('UAL441',348,daylight+'&view=front')],['Side',replay('UAL441',348,daylight+'&view=side')],['Tail',replay('UAL441',348,daylight+'&view=tail')],['Above',replay('UAL441',348,daylight+'&view=above')]],
+    ['Delta A320 paint','Compare the airline finish with the neutral exterior.',['Paint',replay('DAL988',180,daylight+'&view=side')],['Base',replay('DAL988',180,daylight+'&view=side&paint=off')]],
    ]},
   {id:'lab',title:'Aircraft Lab',
    note:'These checks need the relevant installed aircraft. They run without map services. Use G for gear, D for lighting and the controls for partial motion where supported.',
