@@ -37,9 +37,13 @@ export function studioShadow(air){
   return {sigma,opacity,shear,out,mesh}
  })
  let height
- const prepareMasks=shadowPasses(mask)
+ const {silhouette,depth}=shadowPasses(mask)
+ function prepareDepth(){
+  compileTarget(renderer,src,depth,ortho,scene)
+ }
  function prepare(){
-  prepareMasks(air,src,ortho,false)
+  compileTarget(renderer,src,silhouette,ortho,scene,false)
+  prepareDepth()
   compileTarget(renderer,src,blitScene,camera,blitScene,false)
  }
  function capture(){
@@ -96,5 +100,5 @@ export function studioShadow(air){
   floor.visible=k>0
   for(const {mesh,opacity} of layers)mesh.material.opacity=opacity*k*(dark?2.45:1)
  }
- return {prepare,capture,update}
+ return {prepare,prepareDepth,capture,update}
 }

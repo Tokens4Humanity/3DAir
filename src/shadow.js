@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {clamp} from './motion.js'
-import {shadowPasses} from './aircraft-programs.js'
+import {compileTarget,shadowPasses} from './aircraft-programs.js'
 
 // Reuse a sun-facing silhouette while the aircraft translates. The two
 // WebGL contexts only exchange this small monochrome aircraft mask. Neither
@@ -17,8 +17,11 @@ export class AirframeShadow{
   this.camera.up.set(0,0,-1)
   this.target=new T.WebGLRenderTarget(size,size,{depthBuffer:true,stencilBuffer:false})
   this.coat=new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide,toneMapped:false})
-  const masks=shadowPasses(this.coat)
-  this.prepare=plane=>masks(plane,this.target,this.camera,true)
+  const {silhouette,depth}=shadowPasses(this.coat)
+  this.prepare=({renderer,scene})=>{
+   compileTarget(renderer,this.target,silhouette,this.camera,scene,true)
+   compileTarget(renderer,this.target,depth,this.camera,scene)
+  }
   this.color=new T.Color()
   this.origin=new C.Cartesian3()
   this.x=new C.Cartesian3()

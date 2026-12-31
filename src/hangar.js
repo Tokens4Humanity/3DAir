@@ -10,7 +10,7 @@ import {createIcons,Download,ArrowUpRight,ArrowLeft,ChevronDown,ChevronLeft,Chev
 import * as T from 'three'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {Aircraft} from './aircraft.js'
-import {planEnvironment,yieldToBrowser} from './aircraft-programs.js'
+import {planEnvironment,primeStudio,yieldToBrowser} from './aircraft-programs.js'
 import {hangarIndex,lookup,fromParams,cleanName,assemblyFor,suggestedExterior} from './hangar-index.js'
 import {loadExterior,requestType,sendSelection} from './model-options.js'
 import {studioShadow} from './studio-shadow.js'
@@ -58,9 +58,8 @@ function waitForPicture(){
  canvas.setAttribute('aria-busy','true')
  opening=setTimeout(()=>message('Opening exterior…',0),220)
 }
-function progress(ready,total){
- // The last step is the complete frame, including the enamel texture.
- $('status').style.setProperty('--prepared',ready/(total+1))
+function progress(fraction){
+ $('status').style.setProperty('--prepared',fraction)
 }
 function withoutLamps(action){
  // Match the lighting of the studio mask, including after context loss.
@@ -74,17 +73,25 @@ function prepareRoom(){
  roomPlan={room,filter}
  withoutLamps(shadow.prepare)
 }
+async function prepareDraws(current){
+ const first=!!roomPlan
+ if(first){
+  const {room,filter}=roomPlan
+  air.environment(filter.fromScene(room,.04))
+  filter.dispose();room.dispose();roomPlan=null
+ }
+ await primeStudio(air,current,{room:first,progress:(done,total)=>progress(.5+.5*done/(total+1))})
+}
 async function preparePicture(){
- if(loading)return
+ if(loading||air.renderer.getContext().isContextLost())return
  waitForPicture()
  const seq=selection
  try{
-  if(!await air.prepare({progress}))return
-  if(roomPlan){
-   const {room,filter}=roomPlan
-   air.environment(filter.fromScene(room,.04))
-   filter.dispose();room.dispose();roomPlan=null
-  }
+  // A view from below can skip the floor mask. The first sun shadow
+  // then uses the night lamp count in its program key.
+  if(dark&&shadowGear==null)shadow.prepareDepth()
+  // Count links and paint first, then the GPU draws and complete frame.
+  if(!await air.prepare({progress:(done,total)=>progress(.5*done/(total+1)),finalize:prepareDraws}))return
   redraw()
  }catch(err){
   if(seq!==selection)return

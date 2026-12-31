@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Texture} from 'three'
-import {readyPrograms,compileTarget} from '../src/aircraft-programs.js'
+import {PerspectiveCamera,Texture} from 'three'
+import {readyPrograms,compileTarget,primeStudio} from '../src/aircraft-programs.js'
 import {OverheadAircraft} from '../src/overhead-aircraft.js'
 
 // Simulate driver completion independently of frame timing and the GPU cache.
@@ -204,4 +204,105 @@ test('a pending paint must not draw or publish an old overhead marker',async()=>
  await read
  assert.equal(marker.captures,0)
  marker.destroy()
+})
+
+// Some drivers prepare the graphics pipeline on the first draw, even
+// when the program was already linked. Model GPU completion separately.
+function studio(t){
+ const original={},targets=new Set()
+ let time=0,target=original
+ t.mock.method(performance,'now',()=>time)
+ const programs=[0,1,2].map(()=>({program:{},done:true,isReady(){return this.done},getUniforms(){}}))
+ const materials=[0,0,1,2,2].map(i=>({visible:true,currentProgram:programs[i]}))
+ const hidden={visible:false,currentProgram:{}}
+ const scene={traverseVisible(fn){for(const material of [...materials,hidden])fn({material})}}
+ const check=()=>{
+  assert.ok(materials.every(m=>m.visible))
+  assert.equal(hidden.visible,false)
+  assert.equal(target,original)
+  assert.ok(renderer.shadowMap.autoUpdate)
+ }
+ const draws=[],pending=new Set()
+ const gl={
+  TIMEOUT_EXPIRED:1,CONDITION_SATISFIED:2,isContextLost:()=>false,flush(){},
+  fenceSync(){const s={done:false};pending.add(s);return s},
+  clientWaitSync(s,flags,timeout){
+   assert.equal(timeout,0)
+   return s.done?this.CONDITION_SATISFIED:this.TIMEOUT_EXPIRED
+  },
+  deleteSync(s){assert.ok(pending.delete(s))}
+ }
+ const renderer={
+  info:{programs},getContext:()=>gl,properties:{get:m=>m},
+  capabilities:{samples:4},outputColorSpace:'srgb',extensions:{has:()=>true},shadowMap:{autoUpdate:true},
+  getRenderTarget:()=>target,setRenderTarget:v=>{target=v},
+  render(){
+   assert.notEqual(target,original,'No partial aircraft can reach the displayed buffer')
+   assert.equal(target.samples,4)
+   assert.equal(target.texture.colorSpace,this.outputColorSpace)
+   assert.equal(this.shadowMap.autoUpdate,false,'A partial pose must not replace the sun depth map')
+   if(!targets.has(target)){
+    targets.add(target)
+    target.addEventListener('dispose',e=>targets.delete(e.target))
+   }
+   draws.push([...new Set(materials.filter(m=>m.visible).map(m=>m.currentProgram))])
+  }
+ }
+ function advance(ms){
+  check()
+  time+=ms
+  for(const s of pending)s.done=true
+ }
+ return {air:{renderer,scene,camera:new PerspectiveCamera(),span:40},check,pending,programs,draws,advance,targets}
+}
+
+test('a fast studio reflection goes straight to the complete draw',async t=>{
+ const s=studio(t)
+ await primeStudio(s.air,()=>true,{room:true,frame:()=>s.advance(16)})
+ assert.deepEqual(s.draws,[])
+ assert.equal(s.pending.size,0)
+ assert.equal(s.targets.size,0)
+})
+
+test('slow first draws leave turns for input and restore visibility before every yield',async t=>{
+ const s=studio(t)
+ await primeStudio(s.air,()=>true,{room:true,frame:()=>s.advance(220)})
+ assert.equal(s.draws.length,s.programs.length)
+ assert.deepEqual(s.draws.flat(),s.programs)
+ assert.equal(s.pending.size,0)
+ assert.equal(s.targets.size,0)
+ s.check()
+})
+
+test('a superseded or failed studio draw leaves the next choice a clean renderer',async t=>{
+ const s=studio(t)
+ let current=true
+ await primeStudio(s.air,()=>current,{room:true,frame(){
+  s.advance(220)
+  if(s.draws.length)current=false
+ }})
+ assert.equal(s.draws.length,1)
+ assert.equal(s.pending.size,0)
+ assert.equal(s.targets.size,0)
+ s.air.renderer.render=()=>{throw Error('No draw')}
+ await assert.rejects(primeStudio(s.air,()=>true,{room:true,frame:()=>s.advance(220)}),/No draw/)
+ s.check()
+})
+
+test('a new night program can stall even when the room has already drawn',async t=>{
+ const s=studio(t)
+ const night=s.programs[1]
+ night.done=false
+ let polls=0
+ await readyPrograms(s.air.renderer,()=>true,{yieldFrame(){
+  s.advance(80)
+  if(++polls===4)night.done=true
+ }})
+ const prepare=()=>primeStudio(s.air,()=>true,{room:false,frame:()=>s.advance(16)})
+ await prepare()
+ await prepare()
+ assert.deepEqual(s.draws,[[night]],'Draw only the delayed variant, once')
+ assert.equal(s.pending.size,0)
+ assert.equal(s.targets.size,0)
+ s.check()
 })

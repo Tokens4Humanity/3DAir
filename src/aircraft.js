@@ -120,7 +120,7 @@ export class Aircraft {
    this.environment(this.skyReflections.prepare())
   }
  }
- async prepare({compile,progress}={}){
+ async prepare({compile,progress,finalize}={}){
   const {renderer,scene,camera}=this.host||this
   const job=this.preparing={}
   const current=()=>this.preparing===job
@@ -132,6 +132,7 @@ export class Aircraft {
    if(compile)compile()
    else renderer.compile(scene,camera)
    const [ready]=await Promise.all([readyPrograms(renderer,current,{progress,materials:this.materials}),finishReady()])
+   if(ready&&current()&&!gl.isContextLost()&&finalize)await finalize(current)
    return ready&&current()&&!gl.isContextLost()
   }finally{if(current())this.preparing=null}
  }

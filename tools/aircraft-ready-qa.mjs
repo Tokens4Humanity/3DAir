@@ -18,7 +18,17 @@ try{
   const gl=WebGL2RenderingContext.prototype
   const query=gl.getProgramParameter
   // The driver can finish normally. Only postpone the readiness signal.
-  window.gate={hold:true,polls:0,shown:[],earlyQueries:0,bands:0,whole:0}
+  window.gate={hold:true,polls:0,shown:[],earlyQueries:0,bands:0,whole:0,gpuPolls:0}
+  const wait=gl.clientWaitSync
+  gl.clientWaitSync=function(sync,flags,timeout){
+   if(gate.holdGPU&&this.canvas.id==='aircraft'){
+    if(timeout!==0)throw Error('Blocking GPU wait')
+    gate.waitStart??=performance.now()
+    gate.gpuPolls++
+    return this.TIMEOUT_EXPIRED
+   }
+   return wait.call(this,sync,flags,timeout)
+  }
   const upload=gl.texSubImage2D
   gl.texSubImage2D=function(...args){
    const image=args.at(-1)
@@ -59,6 +69,7 @@ try{
  const pending=()=>page.waitForFunction(()=>gate.polls>0||document.querySelector('#aircraft').dataset.ready)
  const ready=id=>page.waitForFunction(id=>{
   const canvas=document.querySelector('#aircraft')
+  if(canvas.ariaBusy==='false'&&!canvas.dataset.ready)throw Error(document.querySelector('#status').textContent)
   return canvas.dataset.ready===id&&canvas.ariaBusy==='false'
  },id)
  const press=key=>page.keyboard.press(key)
@@ -85,8 +96,32 @@ try{
  await page.waitForFunction(()=>hangarQA.air.body&&hangarQA.air.renderer.info.programs.every(p=>p.isReady()))
  assert.equal((await state()).busy,'true')
  assert.ok(await page.locator('#info').isDisabled())
+ await page.evaluate(()=>{
+  gate.holdGPU=true
+  gate.offscreen=0
+  gate.partial=0
+  const {scene,renderer}=hangarQA.air,draw=renderer.render
+  renderer.render=function(model,camera){
+   if(model===scene&&camera.isPerspectiveCamera&&hangarQA.air.preparing){
+    const target=this.getRenderTarget()
+    if(!target||target.samples!==this.capabilities.samples)gate.partial++
+    else gate.offscreen++
+   }
+   return draw.call(this,model,camera)
+  }
+ })
  sendFinish()
+ await page.waitForFunction(()=>gate.gpuPolls>0||document.querySelector('#aircraft').dataset.ready)
+ assert.ok((await state()).gpuPolls,'A slow reflection pass must leave input and progress active')
+ await page.locator('#filter').fill('B77W')
+ assert.equal((await state()).busy,'true')
+ assert.equal((await state()).ready,undefined)
+ await page.waitForFunction(()=>gate.gpuPolls>=8&&performance.now()-gate.waitStart>150)
+ await page.evaluate(()=>{gate.holdGPU=false})
  await ready('b77w-united')
+ assert.ok((await state()).offscreen>0)
+ assert.equal((await state()).partial,0)
+ assert.ok(await page.evaluate(()=>!hangarQA.air.renderer.getRenderTarget()))
  assert.equal((await state()).earlyQueries,0,'All shadow and material programs must finish before lookup')
  assert.ok((await state()).bands>1,'Large paint maps must transfer in parts')
  assert.equal((await state()).whole,0)
@@ -117,6 +152,7 @@ try{
  await page.waitForFunction(()=>!document.querySelector('#aircraft').getContext('webgl2').isContextLost())
  await ready('b77w-united')
  const observed=await state()
+ assert.equal(observed.partial,0)
  assert.equal(observed.earlyQueries,0,'Restore must include the studio mask and sun depth pass')
  assert.deepEqual(observed.shown,['b77w-united'])
  assert.equal(await page.evaluate(()=>hangarQA.air.pivot.children.length),1)
@@ -165,6 +201,13 @@ try{
  await page.locator('#filter').fill('a320 dal')
  await press('Enter')
  await ready('a320/DAL')
+ assert.deepEqual(errors,[])
+ // Looking up from underneath skips the floor mask. The first sun
+ // shadow then sees the night lamps, unlike the view from above.
+ await page.goto(new URL('/fleet.html?model=a320%2FDAL&dark=1&e=-35',page.url()).href)
+ await release()
+ await ready('a320/DAL')
+ assert.equal((await state()).earlyQueries,0,'Sun depth must be ready with the night lamps')
  assert.deepEqual(errors,[])
  await writeFile(dir+'/observed.json',JSON.stringify({browser:browser.version(),observed,errors},null,2))
  console.log('PASS delayed programs, selection, focus, paint, light and context restoration')
