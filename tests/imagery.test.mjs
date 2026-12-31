@@ -82,3 +82,9 @@ test('only a tile entirely in the ocean mask can use mean sea level without a DE
  assert.equal(oceanTile(rows,tile(40.51,-74.4,7)),false)
  assert.equal(oceanTile([],nearLand),false)
 })
+
+test('an inland cruise does not switch between national and global mosaics at a refinement edge',()=>{
+ const sources=new Set([10,11,12,13,14,15,16].map(z=>imagerySources(tile(39.89,-106.4,z))[0].source))
+ assert.deepEqual([...sources],['usgs'])
+ assert.equal(imagerySources(tile(41,-30,11))[0].source,'mapterhorn')
+})

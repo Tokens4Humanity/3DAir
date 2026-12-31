@@ -20,7 +20,8 @@ export function imagerySources(t){
   sources.push({url,source,z})
  }
  if(zoom===18&&t.z>15)add('nj',18,jersey)
- if(zoom>=16&&t.z>=13)add('usgs',16,national)
+ // Keep one mosaic across the levels visible from cruise altitude.
+ if(zoom>=16&&t.z>=9)add('usgs',16,national)
  add('mapterhorn',13)
  return sources
 }
