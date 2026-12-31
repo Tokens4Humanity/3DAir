@@ -5,7 +5,7 @@ const exact = new Set([
  'index.html','aircraft-credits.html','evaluation.html','requests.html','fleet.html','package.json','package-lock.json','vite.config.js',
  'assets/profiles/b712.json','assets/profiles/c68a.json','assets/aircraft-sources.json','assets/inputs.lock.json','assets/reference-index.json','assets/library.lock.json','assets/web.lock.json',
  'docs/model-gaps.csv','docs/exterior.png','docs/delta-new-york.jpg','docs/experimental.svg',
- 'tests/inspect.html','src/type-data.json','src/editable-types.json','BLENDER-LICENSE.md','server/runways.json','tools/landing-gear-spec.json',
+ 'tests/inspect.html','src/type-data.json','src/editable-types.json','server/runways.json','tools/landing-gear-spec.json',
  'cloudflare/wrangler.jsonc','public/mark.svg','public/brand/globe.webp','public/brand/tokens.webp',
  'public/fleet/credits.json','public/marks/credits.json','public/sound/sources.json',
  'public/models/GPL-2.0.txt','public/models/GPL-3.0.txt','public/models/amvlab-LICENSE.txt',

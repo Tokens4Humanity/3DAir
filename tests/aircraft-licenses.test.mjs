@@ -68,7 +68,10 @@ test('a project mark stays separate from the model and a missing notice stays vi
  assert.throws(()=>licenseIndex(...fake),/Unmapped aircraft/)
 })
 test('GitHub has one license document and the viewer links to the searchable page',()=>{
- assert.deepEqual(readdirSync('.').filter(path=>/^licen[cs]e(?:$|[.-])/i.test(path)),['LICENSE.md'])
+ assert.deepEqual(readdirSync('.').filter(path=>/(?:^|[.-])licen[cs]e(?:$|[.-])/i.test(path)),['LICENSE.md'])
+ for(const page of ['LICENSE.md','README.md','fleet.html','aircraft-credits.html']){
+  assert.ok(readFileSync(page,'utf8').includes('docs/BLENDER-TERMS.md'),page)
+ }
  for(const page of ['fleet.html','index.html','evaluation.html']){
   assert.match(readFileSync(page,'utf8'),/license\.html/,page)
  }

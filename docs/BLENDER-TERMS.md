@@ -8,7 +8,7 @@ Copyright © 2026 Tokens4Humanity and the respective rights holders. All rights 
 
 This license covers original Blender scenes, authoring layers, custom project organization and other independently protectable work owned or controlled by Tokens4Humanity in the private 3DAir library. It applies only to portions that may legally be licensed on these terms. The file extension and the storage location do not determine ownership.
 
-The browser client, public web exports, third-party aircraft, liveries, marks, software, datasets, and material subject to the GPL or other existing licenses keep their own terms. This document does not impose restrictions on those licenses, on the corresponding source of GPL-covered work, or on uses allowed by law. See the [license map](LICENSE.md) and [third-party notices](THIRD_PARTY.md).
+The browser client, public web exports, third-party aircraft, liveries, marks, software, datasets, and material subject to the GPL or other existing licenses keep their own terms. This document does not impose restrictions on those licenses, on the corresponding source of GPL-covered work, or on uses allowed by law. See the [license map](../LICENSE.md) and [third-party notices](../THIRD_PARTY.md).
 
 ## Permission required
 

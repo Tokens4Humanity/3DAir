@@ -1,6 +1,6 @@
 # 3DAir [![Experimental](docs/experimental.svg)](#why-this-is-experimental)
 
-Pick a plane on the live satellite map and fly alongside it in 3D. Orbit the aircraft, look down at the city or follow it to the runway.
+Pick a flight on the live satellite map and fly alongside it in 3D, from cruise to final approach.
 
 [![A Delta Connection Embraer 170 over New York City, with Central Park and the Hudson River in view](docs/delta-new-york.jpg)](docs/FLYING.md#replay-the-new-york-view)
 
@@ -32,7 +32,7 @@ The full library represents **121 ICAO types and 1,036 selectable combinations**
 
 **[Request Hugging Face access](https://tokens4humanity.com/datasets)** through Tokens4Humanity. The dataset is private and can look missing until you have access. Preview [what’s inside](docs/STORAGE.md) or [browse all 104 supported types](http://127.0.0.1:5183/license.html?filter=editable) without signing in.
 
-In **Aircraft Lab**, click **Download** to see whether the selected type has private working files. The dialog links to the [private Blender license](BLENDER-LICENSE.md) and the request form. Ask Tokens4Humanity for written permission before downloading, copying, modifying or sharing its proprietary scenes. This process applies to private work. [Public build sources](docs/AIRCRAFT-RIGHTS.md) require no approval.
+In **Aircraft Lab**, click **Download** to see whether the selected type has private working files. The dialog links to the [private Blender license](docs/BLENDER-TERMS.md) and the request form. Ask Tokens4Humanity for written permission before downloading, copying, modifying or sharing its proprietary scenes. This process applies to private work. [Public build sources](docs/AIRCRAFT-RIGHTS.md) require no approval.
 
 1. Create a personal [Hugging Face account](https://huggingface.co/join) and read [AGENTS.md](AGENTS.md).
 2. Sign in with GitHub on [Datasets](https://tokens4humanity.com/datasets). Choose a verified email, enter your Hugging Face username and tell us what you want to test or improve. Your request is private. We check the existing list of merged contributions automatically. You can apply even if we find no match.

@@ -16,7 +16,7 @@ The browser files include the entire fleet. The [aircraft source guide](https://
 
 ## Private Blender work
 
-The [private Blender files license](BLENDER-LICENSE.md) requires written permission for independent proprietary Blender work. The public browser assets can be viewed without a Hugging Face account. Applicable upstream and corresponding-source rights remain intact.
+The [private Blender files license](docs/BLENDER-TERMS.md) requires written permission for independent proprietary Blender work. The public browser assets can be viewed without a Hugging Face account. Applicable upstream and corresponding-source rights remain intact.
 
 ## 3DAir Evaluation and Contribution License 1.0
 
