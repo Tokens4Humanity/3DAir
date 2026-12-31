@@ -30,6 +30,14 @@ test('new strategies require the changed section and dated history',()=>{
  assert.ok(check(ordinary,[{filename:'.github/workflows/contribution.yml'}]).length)
  assert.ok(check(ordinary,[{filename:'AGENTS.md',status:'removed'}]).length)
 })
+test('the public export accepts only the reviewed README images and website pages',()=>{
+ for(const path of ['docs/delta-new-york.jpg','docs/experimental.svg','docs/exterior.png','aircraft-credits.html']){
+  assert.ok(publicFile(path),path)
+ }
+ for(const path of ['docs/private.jpg','docs/other.svg','aircraft-credits-backup.html']){
+  assert.equal(publicFile(path),false,path)
+ }
+})
 test('private library paths, archives, authoring formats and local files are excluded',()=>{
  for(const path of ['.env.local','file.blend','docs/surprise.blend1','assets/source/test.blend',
  'public/fleet/a/122.gltf','public/models/test.blend','public/models/scene.blend.glb',
