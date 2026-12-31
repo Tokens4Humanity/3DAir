@@ -1,19 +1,31 @@
 import {preview} from 'vite'
-import {chromium} from 'playwright'
+import {trafficFixture} from './flight-fixtures.mjs'
+import {flightBrowser,qaFolder,sceneryRequest} from './flight-browser.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
-const app=await preview({preview:{host:'::1',port:5183,strictPort:true}})
+const port=Number(process.env.PREVIEW_PORT||5185)
+const app=await preview({preview:{host:'::1',port,strictPort:true}})
 let browser
 try {
- browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
+ browser=await flightBrowser(true)
  const page=await browser.newPage({viewport:{width:1630,height:950},reducedMotion:'reduce'})
+ await page.route('**/api/traffic*',route=>route.fulfill({json:trafficFixture()}))
  const issues=[]
  const responses=new Set()
- page.on('pageerror',err=>issues.push(err.message.split('?')[0].slice(0,125)))
- page.on('console',m=>{if(m.type()==='error')issues.push(m.text().split('?')[0].slice(0,125))})
- page.on('response',r=>{if(r.status()===200){const u=new URL(r.url());responses.add(u.hostname==='localhost'?u.pathname:u.hostname)}})
- const base='http://localhost:5183/'
- const out='.local/qa/release'
+ const clean=s=>s.replace(/https?:\/\/\S+/g,'[resource]').split('?')[0].slice(0,125)
+ page.on('pageerror',err=>issues.push(clean(err.message)))
+ page.on('console',m=>{
+  if(m.type()!=='error')return
+  if(m.text().startsWith('Failed to load resource:'))return // Account for these by response below.
+  issues.push(clean(m.text()))
+ })
+ page.context().on('response',r=>{
+  const u=new URL(r.url()),name=u.hostname==='localhost'?u.pathname:u.hostname
+  if(r.status()===200||r.status()===206)responses.add(name)
+  else if(r.status()>=400&&!(r.status()===404&&sceneryRequest(r.request())))issues.push([name,r.status()])
+ })
+ const base='http://localhost:'+port+'/'
+ const out=qaFolder+'/release'
  await fs.mkdir(out,{recursive:true})
  const snap=label=>page.screenshot({path:out+'/'+label+'.png'})
  await page.goto(base+'fleet.html?model=a320%2FDAL&gear=1')
@@ -82,10 +94,10 @@ try {
  await page.locator('#back').click()
  await page.locator('#mapButtons').waitFor()
  assert.equal(await page.locator('#brand').innerText(),'3DAir')
- assert.equal(await page.locator('#creator').innerText(),'Created by Tokens4Humanity')
+ assert.equal((await page.locator('#creator').innerText()).replace(/\s+/g,' '),'Created by Tokens4Humanity')
  await page.waitForTimeout(2200)
  await snap('return')
- console.log((await page.locator('#feed').innerText()).slice(0,55))
+ console.log('Map restored with simulated traffic')
  await page.goto(base+'?replay=RPA5753&t=132&pause=1&sun=day&tiles=globe',{waitUntil:'domcontentloaded'})
  assert.ok(await page.locator('script[src^="/assets/"]').count())
  const ready=page.locator('#globeStatus').filter({hasText:'0 flight tiles · Ready'})
@@ -93,7 +105,7 @@ try {
  assert.match(await ready.innerText(),/5\.4 km radius/)
  await snap('globe')
  let requests=0
- page.on('request',req=>{if(req.url().startsWith('https://tile.googleapis.com/'))requests++})
+ page.context().on('request',req=>{if(sceneryRequest(req))requests++})
  await page.locator('#revealFlight').click()
  const panel=page.locator('#tileActivity'),change=page.locator('#tileTest')
  await panel.filter({hasText:'Load full detail'}).waitFor()
@@ -125,9 +137,10 @@ try {
  await panel.filter({hasText:'Load full detail'}).waitFor()
  assert.equal(new URL(page.url()).searchParams.get('globeRadius'),'2')
  assert.equal(new URL(await page.locator('#globeTest').getAttribute('href'),base).searchParams.get('globeRadius'),'2')
- for (const resource of ['/cesium/Widgets/widgets.css','/cesium/Cesium.js','/models/a320.glb','/api/config','tile.googleapis.com']){
+ for (const resource of ['/models/a320.glb','/api/config','tiles.mapterhorn.com','basemap.nationalmap.gov']){
   assert.ok(responses.has(resource),resource)
  }
+ assert.ok(!responses.has('tile.googleapis.com'))
  assert.deepEqual(issues,[])
  console.log('Production preview verified')
 }finally{
