@@ -1,3 +1,4 @@
+import {brazilian,correctedType,equipment} from './equipment.mjs'
 import fs from 'node:fs'
 // This is an optional local projection of FAA technical fields. An absent
 // index must never interrupt the traffic feed or force a remote lookup.
@@ -90,14 +91,11 @@ export function lookupRegistration(id,reg,call='',db=load()?.db){
  return {reg,manufacturer,model,code:aircraftCode(manufacturer,model),year:row[3],asOf:db.date,
   engine:equipment,...(approved?{ship:approved[0],listedEngine:approved[1],museum:approved[2],page:approved[3]}:{})}
 }
-const siblings=[['A319','A19N'],['A320','A20N'],['A321','A21N'],['B737','B37M','B738','B38M','B739','B39M','B3XM'],['B772','B77L'],['B773','B77W'],['A332','A333','A339'],['B762','B763','B764'],['B788','B789','B78X'],['BCS1','BCS3']]
 export function reconcileFlight(f){
  const brazil=lookupBrazil(f)
  if(brazil)return {...f,equipment:brazil}
  const info=lookupRegistration(f.id,f.reg,f.call)
- const type=info?.code
- if(!type||f.type===type||f.type&&!siblings.some(set=>set.includes(f.type)&&set.includes(type)))return f
- return {...f,reportedType:f.type,type}
+ return correctedType(f,info?.reg,info?.code)
 }
 
 // ANAC publishes a type and registration, without individual Mode S codes.
@@ -115,10 +113,7 @@ function brazilRegistry(){
  return brCache?.db
 }
 export function lookupBrazil(f){
- if(!/^E[4-7][A-F0-9]{4}$/.test(f.id)||!/^P[PRSTU]-[A-Z]{3}$/.test(f.reg)||!f.type)return null
+ if(!brazilian(f))return null
  const db=brazilRegistry()
- const row=db?.fleet?.[f.reg]
- if(!row||row[0]!==f.type)return null
- const [code,manufacturer,model,year]=row
- return {reg:f.reg,manufacturer,model,year,code,asOf:db.date,agency:'ANAC'}
+ return equipment(f,db?.fleet?.[f.reg],db?.date)
 }

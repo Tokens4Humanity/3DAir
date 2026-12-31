@@ -1,12 +1,12 @@
 # Flight tests and shareable links
 
-Open **[Flight tests](http://127.0.0.1:5183/evaluation.html)** from **Map options** to search and copy a link. The page uses the host you opened. The links below use your own machine after [local setup](../README.md#run-locally). GitHub publishes the guide and the results. It does not host a running flight simulator. On a running installation, append the same path and query to that site's origin.
+Open **[Flight tests online](https://3dair.org/evaluation)** or **[locally](http://127.0.0.1:5183/evaluation.html)** from **Map options** to search and copy a link. The directory uses the host you opened. The links below use your own machine after [local setup](../README.md#run-locally). To run a case on the public site, keep its path and query and replace the origin with `https://3dair.org`.
 
 | Page | What you need |
 | --- | --- |
 | [`/evaluation.html`](http://127.0.0.1:5183/evaluation.html) | Public code only. The directory makes no scenery or flight calls until a view opens. Share a section using `#render`, `#globe`, `#turn`, `#replay`, `#layers`, `#lab` or `#live`. |
 | [`/`](http://127.0.0.1:5183/) | The satellite map uses the local API and internet access. Anonymous traffic works without a key. |
-| `/?replay=…` or `/?flight=…` | Air mode uses the included aircraft, WebGL 2 and a read-only Cesium ion browser token enabled for this origin. Recorded flights do not need a live ADS-B key. |
+| `/?replay=…` or `/?flight=…` | Air mode needs WebGL 2. The public site and the standard local URLs supply separate, read-only Cesium browser tokens. Recorded flights do not need a live ADS-B key. |
 | [`/fleet.html`](http://127.0.0.1:5183/fleet.html) | Aircraft Lab uses the full fleet included on GitHub. No Blender session, private login or Cesium key is needed. |
 | [`/license.html`](http://127.0.0.1:5183/license.html) | Look up a model and its artwork. Use [`?model=a320%2FDAL`](http://127.0.0.1:5183/license.html?model=a320%2FDAL) for an exact configuration, `?q=United` to search or `?filter=brand` for project marks. Filters include `v2`, `v3`, `photo`, `brand`, `editable` and `review`. |
 | [`/requests.html`](http://127.0.0.1:5183/requests.html) | Local model and paint gap history, including CSV export. A fresh checkout starts empty. |
@@ -170,19 +170,20 @@ Vite development builds also accept [`reflection=fixed`](http://127.0.0.1:5183/?
 
 ## API routes
 
-These are same-origin requests made by the viewer, not a hosted third-party API. A direct navigation from another site may be rejected. Use your own running app's origin. Never append credentials or post the configuration response. Live examples consume provider quota. The [Worker adapter](../cloudflare/traffic.mjs) currently handles only the first five routes. The [local server](../server/traffic.mjs) handles all nine paths.
+These are same-origin requests made by the viewer, not a hosted third-party API. A direct navigation from another site may be rejected. Use your own running app's origin. Never append credentials or post the configuration response. Live examples consume provider quota. The [site Worker](../cloudflare/site.mjs) and [local server](../server/traffic.mjs) handle the viewer routes below. Only the Worker provides the extra preview endpoint.
 
 | Method and example | Purpose and constraints |
 | --- | --- |
 | `GET /api/config` | Browser Cesium setting and regional refresh interval in milliseconds. The traffic key stays server-side. |
+| `GET /api/cesium-preview` | The local server requests a dedicated localhost browser token from 3dair.org if no personal Cesium token is set. This endpoint provides no flight credentials. |
 | `GET /api/traffic?lat=40.71&lon=-74.01&r=24` | Latitude −90…90, longitude −180…180, radius 1…250 nautical miles. Optional `follow=A9178D` requires `r=24`. |
 | `GET /api/find?by=call&q=UAL441` | `by=call`, `by=reg` or `by=hex`. For a tracked aircraft use `by=hex&q=A9178D&follow=A9178D`. A transponder address is six hexadecimal characters, optionally prefixed with `~` for a non-ICAO identifier in traffic and lookup. |
 | `GET /api/trace?q=A9178D` | Recent observations for a six-digit hexadecimal address. |
 | `GET /api/details?q=A9178D&call=UAL441` | Aircraft details and an optional callsign-based route estimate. No live position guarantee. |
-| `GET /api/airframe?q=A9178D&reg=N685UA&call=UAL441` | Local US registry cross-check. Supply the actual matching A-prefixed hex and N-number. A mismatch can return no plane. Callsign is optional. |
+| `GET /api/airframe?q=A9178D&reg=N685UA&call=UAL441` | US registry cross-check when the technical index is installed. Supply the actual matching A-prefixed hex and N-number. A mismatch can return no plane. Callsign is optional. |
 | `GET /api/stations?lat=40.71&lon=-74.01` | Nearby weather observations. |
 | `GET /api/roads?x=603&y=770` | Compressed road cell, integer x and y in 0…2047. |
-| `GET /api/model-requests` | Local aggregate counts without individual flight identifiers. |
-| `POST /api/model-requests` | Same-origin JSON, up to 256 bytes. Fields are `kind` (model, unknown, load or paint), `type`, `shown` and `brand`. Brand is a three-letter code only for paint and empty otherwise. This writes to the local history. Use the tests for synthetic entries. |
+| `GET /api/model-requests` | Aggregate counts without individual flight identifiers, local SQLite or production D1. |
+| `POST /api/model-requests` | Same-origin JSON, up to 256 bytes. Fields are `kind` (model, unknown, load or paint), `type`, `shown` and `brand`. Brand is a three-letter code only for paint and empty otherwise. This writes to the current host’s history. Use the local tests for synthetic entries. |
 
 To add a view, update [the route list](../src/evaluation-routes.js), run `npm run docs:evaluation` and `npm run test:code`, then open the link from a fresh page. Check attribution and compare the same point in the recording. Keep [AGENTS.md](../AGENTS.md) current if behavior changes.

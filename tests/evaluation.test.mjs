@@ -53,7 +53,8 @@ test('the README image leads to the same New York view in the guide and the app'
  const path=matches[0][1]
  assert.equal(new URL(path,'http://localhost').searchParams.get('replay'),'RPA5753')
  assert.ok(read('docs/FLYING.md').includes('http://127.0.0.1:5183'+path+')'))
- assert.ok(read('README.md').includes('(docs/delta-new-york.jpg)](docs/FLYING.md#replay-the-new-york-view)'))
+ assert.ok(read('docs/FLYING.md').includes('https://3dair.org'+path+')'))
+ assert.ok(read('README.md').includes('(docs/delta-new-york.jpg)](https://3dair.org'+path+')'))
 })
 test('globe comparisons vary only the radius',()=>{
  for(const g of groups.filter(g=>['globe','turn'].includes(g.id))){

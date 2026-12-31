@@ -46,7 +46,7 @@ for(const mode of ['configureServer','configurePreviewServer','Worker']){
    assert.equal(sent[1].headers['x-api-key'],undefined)
    for(const request of sent){
     assert.equal(request.headers.authorization,undefined)
-    assert.equal(request.redirect,'error')
+    assert.equal(request.redirect,mode==='Worker'?'manual':'error')
     assert.ok(!request.url.href.includes(secret))
     assert.ok(!request.url.href.includes('fromquery'))
    }

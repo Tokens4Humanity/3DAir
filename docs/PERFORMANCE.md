@@ -4,7 +4,7 @@ We want to know when the ground becomes useful, how much arrives over the networ
 
 ## Start with one turn
 
-1. Follow the [GitHub setup](../README.md#run-locally) and add a read-only Cesium browser token. No private download is needed. Use a current hardware-accelerated WebGL 2 browser. Start at 1920 × 1080 or the display's normal resolution. Increase to 4K only if comfortable. Keep the computer on its usual power setting.
+1. Use the [online flight tests](https://3dair.org/evaluation#render) or follow the [GitHub setup](../README.md#run-locally) for the local links below. Both include Cesium access for testing. Use a current hardware-accelerated WebGL 2 browser. Start at 1920 × 1080 or the display's normal resolution. Increase to 4K only if comfortable. Keep the computer on its usual power setting.
 2. In a fresh browser session open [Newark at 348 seconds](http://127.0.0.1:5183/?replay=UAL441&t=348&elevation=8&bearing=0&sun=day&weather=off&pause=1&tiles=1). Use Google 3D, daylight, weather off, automatic edges and the **visible 1× globe**. If hidden, restore it with **360°**. Keep the page in the foreground.
 3. Record when the aircraft appears, the nearest runway looks sharp and both views settle. Note data transferred in the browser's Network panel. If possible separate imagery, 3D tiles, aircraft, decoding, GPU upload and draw time. State which figures you cannot measure.
 4. Choose **Turn 180°**, wait for the other side, then **Return**. Record time to sharp ground, requests, bytes and tile reuse for each step. Leave the settled scene paused for four seconds. Play for eight seconds. [The 356-second view](http://127.0.0.1:5183/?replay=UAL441&t=356&elevation=8&bearing=0&sun=day&weather=off&pause=1&tiles=1) is a separate endpoint comparison.
