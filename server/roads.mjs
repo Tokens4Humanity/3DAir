@@ -61,12 +61,22 @@ export function encodeRoads(tile){
  for(let i=0;i<out.length;i++)bytes.writeInt16LE(out[i],i*2)
  return bytes
 }
-export async function roadCell(x,y){
+// Only resolved bytes can be shared across Worker request contexts. A PMTiles
+// reader caches live requests internally, so the Worker owns one per lookup.
+let edgeRelease,edgeUntil=0
+async function selectEdge(){
+ if(!edgeRelease||Date.now()>edgeUntil){
+  try{edgeRelease=await selectRelease();edgeUntil=Date.now()+ttl}
+  catch{edgeRelease=edgeRelease||fallback;edgeUntil=Date.now()+3600000}
+ }
+ return remote(edgeRelease)
+}
+export async function roadCell(x,y,{isolated=false}={}){
  if(![x,y].every(v=>Number.isSafeInteger(v)&&v>=0&&v<2048))throw Error('Invalid road cell')
- const {pm,release}=await select()
+ const {pm,release}=await (isolated?selectEdge():select())
  const k=release+'/'+x+'/'+y
  if(ready.has(k))return ready.get(k)
- if(waiting.has(k))return waiting.get(k)
+ if(!isolated&&waiting.has(k))return waiting.get(k)
  if(waiting.size>=24)throw Error('Too many tiles')
  const work=(async()=>{
   const tile=await pm.getZxy(11,x,y)
@@ -76,6 +86,7 @@ export async function roadCell(x,y){
   ready.set(k,result)
   return result
  })()
+ if(isolated)return work
  waiting.set(k,work)
  try{return await work}finally{waiting.delete(k)}
 }

@@ -1,6 +1,6 @@
 # What the aircraft download contains
 
-The GitHub checkout includes the full browser fleet. The private release has **2,351,629,992 bytes** (2.35 GB, 2.19 GiB) in 2,111 files. The development folder measured **30.77 GiB** before preparing this release. Its largest directories were testing artifacts, local tools, sources and intermediate builds. A contributor can run all eight recorded flights with the public checkout and a Cesium browser token.
+The GitHub checkout includes the full browser fleet. The private release has **2,351,629,992 bytes** (2.35 GB, 2.19 GiB) in 2,111 files. The development folder measured **30.77 GiB** before preparing this release. Its largest directories were testing artifacts, local tools, sources and intermediate builds. A contributor can run all eight recorded flights with the public checkout and the shared Cesium preview on port 5183.
 
 [Request access](../CONTRIBUTING.md#request-the-aircraft-library) · [Choose a download](../CONTRIBUTING.md#choose-a-download) · [Pinned revision](../assets/library.lock.json) · [Source notices](SOURCES.md)
 

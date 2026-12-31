@@ -1,6 +1,6 @@
 // Traffic routes only. Keep the paid secret on this side of the HTTP API.
-// Bind this entry point behind the site's quota and access controls.
 import {createFeed} from '../server/feed.mjs'
+import {registry} from './registry.mjs'
 
 const routes = new Set(['/api/config','/api/traffic','/api/find','/api/details','/api/trace'])
 const handlers = new WeakMap()
@@ -20,7 +20,9 @@ export default {
   // or outstanding I/O between credentials or between active Worker requests.
   let handle=handlers.get(env)
   if(!handle){
-   handle=createFeed(env,{coalesce:false})
+   // Workers accepts manual redirects. A 3xx is rejected by the feed before
+   // a second request can carry credentials to a different host.
+   handle=createFeed(env,{coalesce:false,redirect:'manual',reconcile:registry(env.REQUESTS)})
    handlers.set(env,handle)
   }
   return handle(url.pathname.slice(4),url.searchParams,send)

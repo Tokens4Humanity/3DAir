@@ -17,7 +17,7 @@ This is an observation tool. Delayed reports and visual estimates make it unsuit
 
 ## Application layout
 
-The browser runs JavaScript modules and renders each frame locally. A Node.js server handles traffic and other data requests. Because hundreds of liveries reuse geometry, the build prepares the heavy meshes and textures once. A click only needs the selected exterior and its compatible assets.
+The browser runs JavaScript modules and renders each frame locally. A Node.js server handles data requests locally. The [3dair.org Worker](CLOUDFLARE.md) serves the same viewer API in production. Because hundreds of liveries reuse geometry, the build prepares the heavy meshes and textures once. A click only needs the selected exterior and its compatible assets.
 
 | Component | Responsibility and reason |
 | --- | --- |
@@ -26,7 +26,9 @@ The browser runs JavaScript modules and renders each frame locally. A Node.js se
 | `src/world.js` and `src/aircraft.js` | CesiumJS 1.148.1 places scenery on Earth. Three.js 0.188.0 draws the selected exterior at close range. The split preserves geographic scale and fine mechanical detail. |
 | `fleet.html` and `src/hangar.js` | The aircraft library uses the same exterior loader, materials and moving parts as Air mode. A finish can be examined under controlled light without using live traffic requests. |
 | `requests.html` and `src/requests.js` | Show missing types, missing paint and loading failures, with counts and a CSV export. The catalog gives the next aircraft build a measurable priority. |
-| `vite.config.js` and `server/traffic.mjs` | Vite serves three page entries and the local API in development and preview. It also copies Cesium’s script, workers, assets, widgets and supporting files under `/cesium/` so they remain version matched. |
+| `vite.config.js` and `server/traffic.mjs` | Vite serves five page entries and the local API in development and preview. It also copies Cesium’s script, workers, assets, widgets and supporting files under `/cesium/` so they remain version matched. |
+
+The public deployment uses Workers Static Assets for pages, scripts, textures, detailed aircraft and Cesium’s runtime files. A Worker delivers the base models and gear GLBs from a release-specific prefix in a private R2 bucket. D1 holds aggregate model requests and indexed technical data. A code deployment never needs the private Blender workspace.
 
 The map has two independent drawing layers. The satellite canvas loads tiles nearest the viewport center first, fills gaps with an available parent tile and limits decoded images in memory. A second canvas draws moving aircraft with spacing and pointer hit testing. This lets aircraft move without repainting the map underneath. Longitude wrapping keeps navigation continuous across the date line.
 
@@ -38,14 +40,14 @@ The interface uses Inter for labels and Lucide for icons. The default region is 
 
 The local server validates inputs, combines identical requests already in progress and briefly reuses results. It keeps provider credentials and rate-limit handling in one place. Scenery and imagery have their own network paths.
 
-| Local API | Source and purpose |
+| Viewer API | Source and purpose |
 | --- | --- |
 | `/api/traffic` and `/api/find` | Regional adsb.lol positions and targeted identifier lookups. A follow request can include a confirmed surface report for the selected aircraft. |
 | `/api/trace` | Recent adsb.lol track history for the trail. Gaps remain separate so a long silence does not become an invented straight segment. |
 | `/api/details` | adsbdb aircraft metadata and plausible airports for a callsign. A route label provides context. Only the track supplies position. |
-| `/api/airframe` | A technical lookup against the local FAA registration index. The server also reconciles eligible Brazilian records with the local ANAC data. |
+| `/api/airframe` | A technical lookup against FAA registration records. The server also reconciles eligible Brazilian records with ANAC data. Local indexes are optional. Production uses batched D1 lookups and keeps the original flight if a lookup fails. |
 | `/api/stations` and `/api/roads` | Nearby NOAA observations and compact road geometry for the illuminated night scene. |
-| `/api/config` and `/api/model-requests` | Browser-safe scene configuration and the local history of model and paint requests. |
+| `/api/config` and `/api/model-requests` | Browser scene configuration and aggregate counts of model and paint requests. Local SQLite and production D1 keep separate histories. |
 
 ### Why updates have different speeds
 
@@ -326,9 +328,9 @@ npm run assets:verify
 npm run dev
 ```
 
-Open the [test directory](http://127.0.0.1:5183/evaluation.html), [aircraft licenses](http://127.0.0.1:5183/license.html), [map](http://127.0.0.1:5183/), [aircraft library](http://127.0.0.1:5183/fleet.html) or [request catalog](http://127.0.0.1:5183/requests.html). The port is fixed because the browser token is origin-restricted. On a new installation, use `.env.example` as a template for `.env.local` and preserve any existing local settings.
+Open the [test directory](http://127.0.0.1:5183/evaluation.html), [aircraft licenses](http://127.0.0.1:5183/license.html), [map](http://127.0.0.1:5183/), [aircraft library](http://127.0.0.1:5183/fleet.html) or [request catalog](http://127.0.0.1:5183/requests.html). The port is fixed because the browser token is origin-restricted. A fresh checkout works without an environment file. Use `.env.example` as a template only for overrides. Keep existing settings.
 
-- **`CESIUM_ION_TOKEN`** reaches the browser through `/api/config`. Use an asset-read token restricted to the local origins on port 5183, with access to Google Photorealistic 3D Tiles, Cesium World Terrain and OSM Buildings.
+- **`CESIUM_ION_TOKEN`** reaches the browser through `/api/config`. A personal value takes priority. If blank on the standard local URLs, Vite requests a separate shared token from `https://3dair.org/api/cesium-preview`. The token grants asset-read access to Google Photorealistic 3D Tiles, Cesium World Terrain and OSM Buildings. Set `CESIUM_PREVIEW=off` to skip this fallback. The production site has its own origin-restricted browser token.
 - **`ADSB_LOL_KEY`** is optional and server-only. Keep it out of browser-exposed variables. Use **`ADSB_LOL_PLAN=clearance`** with the corresponding key. The regional setup also runs anonymously.
 - **`MODEL_REQUESTS_DB`** can direct the local SQLite catalog to a separate file for isolated testing. Keep local credentials, technical indexes, private source files and model weights outside `public/`.
 

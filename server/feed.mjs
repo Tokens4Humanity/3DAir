@@ -48,7 +48,7 @@ export function tracePoints(raw){
 }
 // Keys are chosen by a trusted server binding, never by request headers or URLs.
 // Local Vite and the production traffic Worker share parsing and quota rules.
-export function createFeed(env, {reconcileFlight=f=>f, coalesce=true}={}){
+export function createFeed(env,{reconcile=flights=>flights,coalesce=true,redirect='error'}={}){
  const cache=new Map(),pending=new Map()
  let waitUntil=0,remaining
  const apiKey=env.ADSB_LOL_KEY?.trim()||''
@@ -65,7 +65,7 @@ export function createFeed(env, {reconcileFlight=f=>f, coalesce=true}={}){
   if(!remote&&Date.now()<waitUntil)throw Error('Quota')
   const task=(async()=>{
    const base=remote?'https://api.adsbdb.com/v0/':'https://api.adsb.lol/'
-   const r=await fetch(base+url,{headers:{'user-agent':'3DAir/0.1 (noncommercial flight viewer)',...(!remote&&apiKey?{'x-api-key':apiKey}:{})},redirect:'error',signal:AbortSignal.timeout(remote?4500:10500)})
+   const r=await fetch(base+url,{headers:{'user-agent':'3DAir/0.1 (noncommercial flight viewer)',...(!remote&&apiKey?{'x-api-key':apiKey}:{})},redirect,signal:AbortSignal.timeout(remote?4500:10500)})
    if(!remote){
     // A published limit takes precedence over the configured budget.
     // The presence of a key alone does not establish a paid tier.
@@ -85,7 +85,7 @@ export function createFeed(env, {reconcileFlight=f=>f, coalesce=true}={}){
    const value=remote?normalizeDetails(raw,id):url.startsWith('1/trace/')?{points:tracePoints(raw)}:normalizedFeed(raw)
    if(cache.size>=100)cache.delete(cache.keys().next().value)
    if(value.flights){
-    value.flights=value.flights.map(reconcileFlight)
+    value.flights=await reconcile(value.flights)
     // Keep only the surface reports from the same response. Never put
     // ground vehicles or parked aircraft on the airborne map. Resolve an
     // individual landing only for the target of an active follow request.

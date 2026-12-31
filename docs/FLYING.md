@@ -1,12 +1,12 @@
 # Flying in 3DAir
 
-Follow the [setup guide](../README.md#run-locally) first. The GitHub checkout includes all web aircraft. Air mode also requires a Cesium ion browser token for the Earth.
+Open [3DAir](https://3dair.org/) or follow the [local setup guide](../README.md#run-locally). A fresh checkout includes all web aircraft and uses shared Cesium preview access on the standard local URLs.
 
 For the complete set of test URLs, shareable parameters and same-origin API endpoints, see [Flight tests](EVALUATION.md). Open the [interactive directory](http://127.0.0.1:5183/evaluation.html) from Map options.
 
 ## Replay the New York view
 
-With [3DAir running locally](../README.md#run-locally), [open the view from the README](http://127.0.0.1:5183/?replay=RPA5753&t=179&pause=1&sun=day&bearing=-42&elevation=14&zoom=0.735&focus=0,-1.6,1.3&power=1). The replay pauses at 2:59 as Republic Airways flight RPA5753 flies along the Hudson River. The Embraer 170 wears Delta Connection colors. Central Park is on the left and Lower Manhattan is in the distance.
+[Open the view from the README](https://3dair.org/?replay=RPA5753&t=179&pause=1&sun=day&bearing=-42&elevation=14&zoom=0.735&focus=0,-1.6,1.3&power=1) or [replay it locally](http://127.0.0.1:5183/?replay=RPA5753&t=179&pause=1&sun=day&bearing=-42&elevation=14&zoom=0.735&focus=0,-1.6,1.3&power=1). The replay pauses at 2:59 as Republic Airways flight RPA5753 flies along the Hudson River. The Embraer 170 wears Delta Connection colors. Central Park is on the left and Lower Manhattan is in the distance.
 
 Press **H** to hide the controls, keeping the map credits visible. The screenshot uses daylight and a 2:1 window. Press **H** again to show the controls and choose **Play** to follow the approach.
 

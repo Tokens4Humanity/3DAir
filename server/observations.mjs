@@ -1,7 +1,7 @@
 // NOAA Aviation Weather Center. Keep a new report per station, with the
 // observation time (rather than the file retrieval time) and explicit units.
 import {meanSeaLevel} from 'egm96-universal'
-const ua='3Dair/0.1 (local noncommercial flight viewer)'
+const ua='3Dair/0.1 (noncommercial flight viewer)'
 const finite=Number.isFinite
 export function station(m){
  if(!finite(m.lat)||!finite(m.lon)||!finite(m.obsTime)||!m.icaoId?.match(/^[A-Z0-9]{3,5}$/))return null
@@ -34,7 +34,7 @@ export async function localStations(la,lo){
  if(prev&&now-prev.at<600000)return prev.data
  if(now-lastQuery<1500)return prev?.data||{observations:[]}
  lastQuery=now
- const data=metars([Math.max(-90,lat-.69),Math.max(-180,lon-dx),Math.min(90,lat+.69),Math.min(180,lon+dx)])
+ const data=await metars([Math.max(-90,lat-.69),Math.max(-180,lon-dx),Math.min(90,lat+.69),Math.min(180,lon+dx)])
     .then(({observations})=>({observations})).catch(()=>({observations:[]}))
  if(live.size>36)live.delete(live.keys().next().value)
  live.set(key,{at:now,data})

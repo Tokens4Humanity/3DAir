@@ -4,7 +4,7 @@ Read [AGENTS.md](../AGENTS.md) first. The [local app](../README.md#run-locally) 
 
 ## Layout and prerequisites
 
-Use `~/Projects/3Dair` as the working directory. Several Blender commands resolve that path directly. The project was built with Blender 5.2.6 LTS, the Blender MCP add-on, the Codex CLI, Node 25.9.0, Git, Python, uv, and the dependencies installed by `npm ci`. Keep the working files in `.local/`. They include the pinned source trees, licensed archives, measurement files and test captures. The Cesium token is separate in `.env.local`.
+Use `~/Projects/3Dair` as the working directory. Several Blender commands resolve that path directly. The project was built with Blender 5.2.6 LTS, the Blender MCP add-on, the Codex CLI, Node 25.9.0, Git, Python, uv, and the dependencies installed by `npm ci`. Keep the working files in `.local/`. They include the pinned source trees, licensed archives, measurement files and test captures. An optional personal Cesium browser token in `.env.local` overrides the shared localhost preview.
 
 * The approved download places portable source copies in `assets/editable/`. Maintainer builds write originals to `assets/source/` and the local LiveSFO library. Keep these trees distinct. The browser does not need the Blender working trees.
 * The app reads `public/models/`, `public/fleet/`, `public/paint/`, `public/marks/`, `public/materials/`, `public/mechanisms/`, `public/sound/` and `public/data/`. Files generated under these paths can be replaced during a rebuild. Preserve any manual edits separately.

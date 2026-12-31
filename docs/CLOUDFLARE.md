@@ -1,41 +1,75 @@
 # Running 3DAir on Cloudflare
 
-The planned site is `3dair.org`. This repository includes a traffic Worker and a browser build. Publishing the repository does not deploy a site, configure DNS, provision R2 or transfer the maintainer’s credentials. Review the [permissions for independent components](../LICENSE.md) before hosting.
+[3dair.org](https://3dair.org/) serves the tracker. Use the [flight tests](https://3dair.org/evaluation) to reproduce an approach or camera turn. GitHub changes and Cloudflare deployments are separate. The [local setup](../README.md#run-locally) needs no Cloudflare access. Review the [permissions for independent components](../LICENSE.md) before hosting elsewhere.
 
-## Public web files
+## What runs where
 
-1. From a clean checkout, run `npm ci`, `npm run assets:verify`, `FULL_TEXTURE_TEST=1 npm test` and `npm run build`. The Vite output includes the complete aircraft viewer, the map, Aircraft Lab, License, test directory, credits and all web aircraft. Verify the [asset inventory](../assets/web.lock.json) and links before release.
-2. Serve the reviewed `dist/` output. The browser requests files from the same origin. If using [R2 with a Worker binding](https://developers.cloudflare.com/r2/api/workers/workers-api-usage/), restrict the binding to the public distribution and route the existing paths with their correct MIME types. Return an explicit 404 for absent GLB, glTF, texture or binary files. Preserve relative glTF buffer and image paths. Serve `/license.html` and the clean `/license` route. Keep the download dialog’s private access link independent of asset delivery.
-3. Version the deploy as a unit. Upload static files before switching the HTML. Immutable caching fits content-addressed paths like `/fleet/a/`, `/fleet/t/` and `/fleet/g/`. Revalidate stable names, including model, kit, catalog and HTML URLs. Preserve notices, the [source guide](AIRCRAFT-RIGHTS.md) and credit links. Check changes to quotas, allowed origins and source access before switching traffic.
-4. Never publish `.env.local`, `.local/`, Git history, private registry files, private authoring inputs or `.blend` scenes. Keep developer assets in the [private dataset](STORAGE.md). No Hugging Face credential belongs on the site. Stream the Earth directly under the applicable service terms. Keep map credits visible. Exclude third-party imagery and terrain from R2 storage.
+- Workers Static Assets delivers the five pages, scripts, textures, detailed aircraft, credits and Cesium runtime. Missing files return 404. Keep the existing paths, query strings, relative glTF dependencies, `/license` and `/license.html`.
+- The [site Worker](../cloudflare/site.mjs) handles the [viewer API](EVALUATION.md#api-routes). It reads only `/models/*.glb` and `/mechanisms/gear/*.glb` from the private `AIRCRAFT` R2 binding. The production bucket has no public listing. GLBs use a release-specific cache key at the edge and revalidate by ETag in the browser. Fingerprinted files under `/assets/`, `/fleet/a/`, `/fleet/t/` and `/fleet/g/` can be cached for a year.
+- D1 binding `REQUESTS` stores aggregate model and paint requests and technical equipment fields. A request records kind, type, brand, displayed alternative, count and dates. It accepts no individual flight or user identifiers. FAA lookups require matching registration and transponder address. Brazilian records also require a matching national address block and reported type. A failed registry lookup leaves the flight intact.
+- Google and Cesium scenery streams to the viewer. Keep credits visible. Exclude third-party Earth tiles, Hugging Face credentials, original art, registry downloads, Blender files, private archives and local environment files from the site and bucket. Browser models are public and can be copied. See the [source guide](AIRCRAFT-RIGHTS.md).
 
-People can keep, inspect or import any mesh they receive. A short-lived URL can discourage hotlinking but cannot make a rendered file confidential. The public GitHub checkout already includes these web files. A separate origin bucket, narrow routes and rate limits protect infrastructure costs and private data. They cannot revoke someone’s license to an upstream work.
+## Credentials and local preview
 
-## Traffic credentials
+| Binding | Use |
+| --- | --- |
+| `ADSB_LOL_KEY` | Server only. The production Worker uses the Clearance key. A local checkout uses its own nonblank key from `.env.local` or anonymous adsb.lol access. |
+| `CESIUM_ION_TOKEN` | Browser-visible read token. Production allows `https://3dair.org/`. A personal value in `.env.local` takes priority on that machine. |
+| `CESIUM_PREVIEW_TOKEN` | Separate public browser token limited to `http://localhost:5183/` and `http://127.0.0.1:5183/`. The Worker makes it available for local testing. |
 
-The [same feed code](../server/feed.mjs) chooses the key on both hosts. A nonblank `ADSB_LOL_KEY` uses authenticated requests to adsb.lol. An absent, empty or whitespace-only value uses anonymous requests. A rejected key and an exhausted allowance produce provider errors or backoff. The code does not switch identities to evade a quota. A contributor’s clone starts without the maintainer’s key.
+Use [Cesium asset-read permissions](https://cesium.com/learn/ion/cesium-ion-access-tokens/) only for World Terrain (1), OSM Buildings (96188) and Google Photorealistic 3D Tiles (2275207). Browser credentials are inspectable. Origin restrictions limit their normal use. Project and preview traffic share the account allowance.
 
-- **Local development** reads `.env.local` at server startup. Copy only the names from [.env.example](../.env.example). Set `ADSB_LOL_PLAN=clearance` for a corresponding active key. Restart after changing variables. Keep the key server-side.
-- **Production** reads [Worker bindings](../cloudflare/traffic.mjs). Provision `ADSB_LOL_KEY` separately as a [Worker secret](https://developers.cloudflare.com/workers/configuration/secrets/) on the production Worker. The example [configuration](../cloudflare/wrangler.jsonc) declares the plan only. The secret never belongs in `vars`, client code, a query parameter or an issue.
-- **Scenery** uses a separate `CESIUM_ION_TOKEN`. The viewer receives it through `/api/config`. Use a minimal asset-read token restricted to the production origin and required assets. Use a different token for local development.
+The [Vite adapter](../server/preview.mjs) requests the preview from `https://3dair.org/api/cesium-preview` only for the two local hosts when no personal token is configured. It passes no local keys or cookies. A stale negative DNS result permits one retry through the machine’s configured resolver, using the same HTTPS hostname and three-second deadline. A successful response is reused for five minutes in server memory. After a failure, requests can retry after 15 seconds. Refresh the viewer to request the configuration again. Set `CESIUM_PREVIEW=off` to skip this lookup. The map and Aircraft Lab remain usable without Cesium access.
 
-With Wrangler installed, check the bundle without deploying it.
-
-```sh
-wrangler deploy --dry-run --env production --config cloudflare/wrangler.jsonc
-```
-
-When the production Worker is ready, an authorized operator can use the interactive secret prompt for that environment. Setting a Worker secret may publish a new version. Review the target account and deployment first.
+Only authorized maintainers should set [Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/). Use the interactive prompts below when provisioning or rotating. Never put values into Git, command arguments, workflow logs, reports or URLs. A secret update may publish a new version.
 
 ```sh
 wrangler secret put ADSB_LOL_KEY --env production --config cloudflare/wrangler.jsonc
 wrangler secret put CESIUM_ION_TOKEN --env production --config cloudflare/wrangler.jsonc
+wrangler secret put CESIUM_PREVIEW_TOKEN --env production --config cloudflare/wrangler.jsonc
 ```
 
-## Before opening traffic
+The [shared feed implementation](../server/feed.mjs) validates the requested region, sends the ADS-B key only to the position provider, rejects redirects and respects provider cooldowns. Set `ADSB_LOL_PLAN=clearance` only with that plan. A rejected or exhausted key never triggers an anonymous retry. The Worker reuses completed responses in each active instance. Provider limits apply across visitors and local use of the same key. There is no separate global rate limiter. Same-origin browser checks alone do not prevent direct requests. Track shared capacity in [issue 11](https://github.com/Tokens4Humanity/3DAir/issues/11).
 
-The Worker handles GET requests for `/api/config`, `/api/traffic`, `/api/find`, `/api/details` and `/api/trace`. It does not host the static site. The local [server adapter](../server/traffic.mjs) also handles roads, stations, airframe lookups and model requests. Supply production implementations or explicitly handle unavailable services before switching DNS. Plan durable request counts with no public access to private indexes or administration. Verify the [complete API](EVALUATION.md#api-routes).
+## Release the site
 
-A Worker instance’s memory cannot enforce a global quota. Coordinate shared regional traffic results, request merging, a daily budget and upstream cooldowns across instances. Check the [current provider plan](https://www.adsb.lol/sponsor) and its redistribution terms. Clearance currently lists 6,000 requests and 2 GB per day. Repeated map polls, searches and following individual aircraft all share the account. Implement [rate limits](https://developers.cloudflare.com/waf/rate-limiting-rules/) and abuse controls before exposing the paid key through a public relay. Origin checks alone cannot stop direct requests. Avoid writing keys, authenticated URLs, private user data or exact flight selections to logs. Track the rollout in [issue 11](https://github.com/Tokens4Humanity/3DAir/issues/11).
+Use an authenticated Wrangler installation and the reviewed public checkout. Verify the Cloudflare account, R2 bucket, D1 binding and domain in [the production environment](../cloudflare/wrangler.jsonc). The top-level environment is a traffic-only development adapter. The live site requires `--env production`.
 
-Test anonymous, keyed and throttled behavior, same-origin policy, transient provider failures, missing meshes, deep links, mobile layout and the [1× globe baseline](PERFORMANCE.md). Monitor bytes served, average and tail latency, errors and remaining allowance. Keep the prior complete release ready for rollback.
+```sh
+npm ci
+npm run assets:verify
+npm run test:code
+FULL_TEXTURE_TEST=1 npm test
+npm run build
+node cloudflare/prepare.mjs
+wrangler deploy --dry-run --env production --config cloudflare/wrangler.jsonc
+```
+
+Run preparation after **every build**. It compares all web assets against [the inventory](../assets/web.lock.json), checks the Cesium runtime, writes the headers and upload exclusions, and checks the GLB release prefix. If GLB contents change, update `AIRCRAFT_RELEASE` to the reported prefix and run `node cloudflare/prepare.mjs --upload` before deployment. This sends only the selected browser GLBs to R2 and reads each back to verify its digest. Set `WRANGLER` or `WRANGLER_PROFILE` when needed. A release with an unchanged prefix needs no new R2 transfer. Retain the previous prefix for rollback.
+
+For the existing production bindings, deploy after checking the dry run.
+
+```sh
+wrangler deploy --env production --config cloudflare/wrangler.jsonc --keep-vars
+```
+
+Check map traffic and the selected aircraft, [Newark](https://3dair.org/?replay=UAL441&t=348&elevation=8&bearing=0&sun=day&weather=off&pause=1&tiles=1), [Aircraft Lab](https://3dair.org/fleet), [licenses](https://3dair.org/license), [requests](https://3dair.org/requests) and [flight tests](https://3dair.org/evaluation). Verify one GLB against its digest, an absent GLB returns 404, a repeated request revalidates, and the subscriber replay can turn and return. Test both a fresh clone and one with local overrides. Use isolated tests for synthetic model requests.
+
+## Initialize or refresh D1
+
+Production already has the schema. For a new database, check its binding first. The following commands create tables without resetting the request history.
+
+```sh
+mkdir -p .cloudflare
+node cloudflare/database.mjs schema > .cloudflare/schema.sql
+wrangler d1 execute 3dair-model-requests --remote --env production --config cloudflare/wrangler.jsonc --file .cloudflare/schema.sql
+```
+
+For an approved registry refresh use the matching [technical indexes](SOURCES.md) locally. The generator accepts an optional directory containing `lookup.json` and `br.json`. Inspect the SQL locally, compare counts against the published manifests and check for removals before importing. The generated statements insert or update rows and preserve other records. Never publish the SQL, raw registry files, owner information or original archives.
+
+```sh
+node cloudflare/database.mjs faa > .cloudflare/faa.sql
+node cloudflare/database.mjs anac > .cloudflare/anac.sql
+wrangler d1 execute 3dair-model-requests --remote --env production --config cloudflare/wrangler.jsonc --file .cloudflare/faa.sql
+wrangler d1 execute 3dair-model-requests --remote --env production --config cloudflare/wrangler.jsonc --file .cloudflare/anac.sql
+```
