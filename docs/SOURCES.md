@@ -43,6 +43,15 @@ It does not ship a scenery archive.
 * [New Jersey Office of Information Technology, Office of GIS](https://nj.gov/njgin/edata/imagery/) provides [2020 natural color photography](https://maps.nj.gov/arcgis/rest/services/Basemap/Orthos_Natural_2020_NJ_WM/MapServer) around Newark.
   NJOGIS permits public and commercial reuse and requests credit.
   The perspective, draping, lighting and compositing are 3DAir modifications.
+* [High Resolution Canopy Height Maps, version 2](https://registry.opendata.aws/dataforgood-fb-forestsv2/) by Meta and World Resources Institute (WRI), 2026.
+  Source imagery for CHM © 2016 Vantor.
+  Accessed 31 December 2026 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  The server reads an overview of the published height estimates in the global CHMv2 collection on AWS Open Data.
+  It reads a bounded directory and one compressed height block per requested level 14 cell.
+  It keeps directory entries in memory and never saves the height rasters.
+  The [model paper](https://arxiv.org/abs/2603.06382) describes how these estimates were made.
+  Individual crowns, colours and trunks in the viewer are illustrative.
+  This layer can miss isolated trees or disagree with the age of the aerial photograph.
 * [Overture Maps building tiles](https://docs.overturemaps.org/examples/overture-tiles/) supply visible footprints and parts at level 14.
   [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [Overture Maps Foundation and sources](https://docs.overturemaps.org/attribution/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
   3DAir reads ranges from one published release per session, with 2026-12-16.0 as the catalog fallback.
