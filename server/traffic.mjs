@@ -3,12 +3,10 @@ import {roadCell} from './roads.mjs'
 import {localStations} from './observations.mjs'
 import {modelRequests} from './model-requests.mjs'
 import {createFeed} from './feed.mjs'
-import {localScenery} from './preview.mjs'
 export {normalize,normalizedFeed,normalizeDetails,tracePoints} from './feed.mjs'
 
 export function trafficPlugin(env){
  const handle=createFeed(env,{reconcile:flights=>flights.map(reconcileFlight)})
- const browserToken=localScenery(env)
  function install(server){
   const requests=modelRequests(env.MODEL_REQUESTS_DB||undefined)
   server.httpServer?.once('close',requests.close)
@@ -21,10 +19,6 @@ export function trafficPlugin(env){
    if(pathname==='/model-requests')return requests.handle(req,send)
    if(req.method!=='GET')return send({error:'Local browser only'},403)
    try{
-    if(pathname==='/config'){
-     const ion=await browserToken(req.headers.host)
-     return handle(pathname,q,data=>send({...data,ion}))
-    }
     if(pathname==='/roads'){
      const x=q.get('x'),y=q.get('y')
      if(![x,y].every(v=>/^\d{1,4}$/.test(v)&&+v<2048))return send({error:'Invalid cell'},400)

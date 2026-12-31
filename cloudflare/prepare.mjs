@@ -20,8 +20,6 @@ const headers=`/*
   Cache-Control: public, max-age=31536000, immutable
 /fleet/g/*
   Cache-Control: public, max-age=31536000, immutable
-/cesium/*
-  Cache-Control: public, max-age=86400
 `
 const ignore='models/*.glb\nmechanisms/gear/*.glb\n'
 const check=(condition,message)=>{if(!condition)throw Error(message)}
@@ -47,8 +45,9 @@ function verifyDist(meta){
     if(row)check(row[0]===data.length&&row[1]===sha(data),'Web export changed '+path)
     else check(data.includes('<html'),'Invalid page '+path)
     expected.delete(path)
-   }else if(/^cesium\/(Cesium\.js|(Assets|ThirdParty|Workers|Widgets)\/.+)$/.test(path)){
-    check(data.equals(readFileSync('node_modules/cesium/Build/Cesium/'+path.slice(7))),'Unexpected Cesium content '+path)
+   }else if(/^assets\/draco_decoder-[\w-]{8}\.wasm$/.test(path)){
+    const dir='node_modules/three/examples/jsm/libs/draco/'
+    check(['','gltf/'].some(sub=>data.equals(readFileSync(dir+sub+'draco_decoder.wasm'))),'Unexpected mesh decoder')
    }else check(/^assets\/[\w-]+-[\w-]{8}\.(css|js)$/.test(path),'Unexpected build file '+path)
   }
  }

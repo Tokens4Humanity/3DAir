@@ -108,7 +108,7 @@ test('solar azimuth and altitude use UTC, hemisphere, date and longitude',()=>{
 })
 test('server filters arguments and never forwards keys in a config response',async()=>{
  let middleware
- const plugin=trafficPlugin({ADSB_LOL_KEY:'private',CESIUM_ION_TOKEN:'browser'})
+ const plugin=trafficPlugin({ADSB_LOL_KEY:'private',GOOGLE_MAPS_API_KEY:'browser'})
  plugin.configureServer({middlewares:{use:(prefix,h)=>middleware=h}})
  async function call(url,method='GET',origin='same-origin'){
   const r={setHeader(){},end(s){this.body=JSON.parse(s)}}
@@ -117,6 +117,6 @@ test('server filters arguments and never forwards keys in a config response',asy
  }
  assert.equal((await call('/config','GET','cross-site')).statusCode,403)
  assert.equal((await call('/config','POST')).statusCode,403)
- assert.deepEqual((await call('/config')).body,{ion:'browser',refresh:8000})
+ assert.deepEqual((await call('/config')).body,{googleKey:'browser',refresh:8000})
  for(const url of ['/traffic?r=100','/traffic?lat=30&lon=72&r=251','/find?by=__proto__&q=DAL988','/find?by=hex&q=BAD','/trace?q=x'])assert.equal((await call(url)).statusCode,400)
 })

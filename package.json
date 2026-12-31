@@ -23,7 +23,6 @@
   "dependencies": {
     "@mapbox/vector-tile": "^3.0.0",
     "3d-tiles-renderer": "0.5.5",
-    "cesium": "^1.148.1",
     "egm96-universal": "^1.2.1",
     "leaflet": "^1.9.4",
     "lucide": "^1.96.0",
@@ -38,7 +37,6 @@
     "meshoptimizer": "^1.1.1",
     "playwright": "^1.66.1",
     "sharp": "^0.35.6",
-    "vite": "^8.4.6",
-    "vite-plugin-static-copy": "^4.1.1"
+    "vite": "^8.4.6"
   }
 }

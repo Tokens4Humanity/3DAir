@@ -73,12 +73,6 @@ async function api(request,env,url){
  if((from&&from!==origin)||request.headers.get('sec-fetch-site')==='cross-site')return error('Same origin required',403)
  if(pathname==='/api/model-requests')return requests(request,env.REQUESTS)
  if(request.method!=='GET')return error('GET required',405)
- if(pathname==='/api/cesium-preview'){
-  // Public by design. Only the contributor token is authorized on loopback.
-  const key=env.CESIUM_PREVIEW_TOKEN?.trim()
-  if(!key||key===env.ADSB_LOL_KEY?.trim()||key===env.CESIUM_ION_TOKEN?.trim())return error('Preview unavailable',503)
-  return json({ion:key})
- }
  if(pathname==='/api/roads'){
   const x=q.get('x'),y=q.get('y')
   if(![x,y].every(v=>/^\d{1,4}$/.test(v)&&+v<2048))return error('Invalid cell',400)

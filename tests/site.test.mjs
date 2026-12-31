@@ -2,88 +2,32 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
 import {readFileSync} from 'node:fs'
-import {localScenery} from '../server/preview.mjs'
 import site from '../cloudflare/site.mjs'
 import {schema,statements} from '../cloudflare/database.mjs'
 import {registry} from '../cloudflare/registry.mjs'
 import {glbRelease} from '../cloudflare/prepare.mjs'
 
 const origin='https://3dair.org'
-const preview='eyJpreview.test.example'
-const secrets={ADSB_LOL_KEY:'private-flight-test',CESIUM_ION_TOKEN:'official-view',CESIUM_PREVIEW_TOKEN:preview}
+const secrets={ADSB_LOL_KEY:'private-flight-test',GOOGLE_MAPS_API_KEY:'official-view'}
 const visit=(env,path,init)=>site.fetch(new Request(origin+path,init),env)
 
-test('a fresh clone resolves only the loopback preview once, even with concurrent requests',async t=>{
+test('a keyless checkout obtains its configuration without an upstream request',async t=>{
  let requests=0
- t.mock.method(globalThis,'fetch',async(url,init)=>{
-  requests++
-  assert.equal(url,origin+'/api/cesium-preview')
-  assert.equal(init.credentials,'omit')
-  assert.equal(init.redirect,'error')
-  assert.equal(init.headers,undefined)
-  return site.fetch(new Request(url,init),secrets)
- })
- const token=localScenery({CESIUM_ION_TOKEN:'  ',ADSB_LOL_KEY:'local-flights'})
- for(const host of ['localhost','localhost:5173','localhost:5183.example.org','127.0.0.1:80','3dair.org',undefined]){
-  assert.equal(await token(host),'')
- }
+ t.mock.method(globalThis,'fetch',async()=>{requests++;throw Error('No configuration service')})
+ assert.deepEqual(await (await visit({},'/api/config')).json(),{googleKey:'',refresh:20000})
  assert.equal(requests,0)
- const hosts=['localhost:5183','127.0.0.1:5183']
- assert.deepEqual(await Promise.all(hosts.map(token)),[preview,preview])
- assert.equal(await token(hosts[0]),preview)
- assert.equal(await token('example.com:5183'),'')
- assert.equal(requests,1)
 })
 
-test('personal token wins, opt-out works, failed previews do not affect anonymous traffic',async t=>{
- let calls=0
- t.mock.method(globalThis,'fetch',async()=>{calls++;return Response.json({ion:'invalid'})})
- const get=env=>localScenery(env)('localhost:5183')
- assert.equal(await get({CESIUM_ION_TOKEN:'  personal  '}),'personal')
- assert.equal(await get({CESIUM_PREVIEW:'off',CESIUM_ION_TOKEN:'mine'}),'mine')
- assert.equal(await get({CESIUM_PREVIEW:'off'}),'')
- assert.equal(await get({CESIUM_ION_TOKEN:'same',ADSB_LOL_KEY:'same'}),'')
- assert.equal(calls,0)
- const cold=localScenery({})
- assert.equal(await cold('localhost:5183'),'')
- assert.equal(await cold('localhost:5183'),'')
- assert.equal(calls,1)
- assert.deepEqual(await (await visit({},'/api/config')).json(),{ion:'',refresh:20000})
-})
-
-test('local preview rotates after five minutes and backs off briefly on service failure',async t=>{
- let now=1000,calls=0
- t.mock.method(Date,'now',()=>now)
- t.mock.method(globalThis,'fetch',async()=>{
-  if(++calls===1)throw Error('offline')
-  return Response.json({ion:preview+calls})
- })
- const get=localScenery({})
- assert.equal(await get('localhost:5183'),'')
- now+=14999
- assert.equal(await get('localhost:5183'),'')
- now+=1
- assert.equal(await get('localhost:5183'),preview+'2')
- now+=299999
- assert.equal(await get('localhost:5183'),preview+'2')
- now+=1
- assert.equal(await get('localhost:5183'),preview+'3')
-})
-
-test('production and preview bindings stay separate, including missing and misbound tokens',async()=>{
- for(const [path,expected] of [['/api/config',{ion:'official-view',refresh:8000}],['/api/cesium-preview',{ion:preview}]]){
-  const res=await visit(secrets,path)
+test('only an explicitly configured browser key reaches the same-origin client',async()=>{
+ const path='/api/config'
+ for(const [value,key] of [[undefined,''],['  ',''],[secrets.ADSB_LOL_KEY,''],['  official-view  ','official-view']]){
+  const res=await visit({...secrets,GOOGLE_MAPS_API_KEY:value},path)
   assert.match(res.headers.get('cache-control'),/no-store/)
   assert.equal(res.headers.get('access-control-allow-origin'),null)
-  assert.deepEqual(await res.json(),expected)
-  assert.equal((await visit(secrets,path,{method:'POST'})).status,405)
-  assert.equal((await visit(secrets,path,{headers:{origin:'https://example.org'}})).status,403)
+  assert.deepEqual(await res.json(),{googleKey:key,refresh:8000})
  }
- for(const value of [undefined,' ',secrets.ADSB_LOL_KEY,secrets.CESIUM_ION_TOKEN]){
-  const res=await visit({...secrets,CESIUM_PREVIEW_TOKEN:value},'/api/cesium-preview')
-  assert.equal(res.status,503)
-  assert.deepEqual(await res.json(),{error:'Preview unavailable'})
- }
+ assert.equal((await visit(secrets,path,{method:'POST'})).status,405)
+ assert.equal((await visit(secrets,path,{headers:{origin:'https://example.org'}})).status,403)
 })
 
 test('the Worker refuses upstream redirects and honors provider cooldown without an identity switch',async t=>{

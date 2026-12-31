@@ -52,7 +52,7 @@ export function createFeed(env,{reconcile=flights=>flights,coalesce=true,redirec
  const cache=new Map(),pending=new Map()
  let waitUntil=0,remaining
  const apiKey=env.ADSB_LOL_KEY?.trim()||''
- const ion=env.CESIUM_ION_TOKEN?.trim()||''
+ const googleKey=env.GOOGLE_MAPS_API_KEY?.trim()||''
  // Some authenticated responses omit quota headers. A declared plan is
  // a polling budget, never an estimate of requests left in the account.
  let dailyLimit=apiKey?(env.ADSB_LOL_PLAN==='clearance'?6000:undefined):500
@@ -105,7 +105,7 @@ export function createFeed(env,{reconcile=flights=>flights,coalesce=true,redirec
    return send({now,flights,ground,remaining,dailyLimit})
   }
   try{
-   if(pathname==='/config')return send({ion:ion===apiKey?'':ion,refresh:apiKey?8000:20000})
+   if(pathname==='/config')return send({googleKey:googleKey===apiKey?'':googleKey,refresh:apiKey?8000:20000})
    const follow=q.get('follow')
    if(follow!=null&&!ident(follow))return send({error:'Invalid tracked aircraft'},400)
    if(pathname==='/traffic'){
