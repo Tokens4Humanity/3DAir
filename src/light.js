@@ -1,7 +1,7 @@
 import {clamp,ease} from './motion.js'
 const rad=Math.PI/180
 // NOAA Global Monitoring Laboratory, General Solar Position Calculations.
-// Unit vector in the same east/north/up frame as Cesium. UTC throughout.
+// Unit vector in the local east/north/up frame. UTC throughout.
 export function solarVector(lat,lon,time){
  const year=new Date(time).getUTCFullYear(),jan=Date.UTC(year,0,1)
  const count=(Date.UTC(year+1,0,1)-jan)/86400000

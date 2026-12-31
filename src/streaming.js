@@ -1,3 +1,4 @@
+import {Vector3} from 'three'
 import {clamp,diff,ease} from './motion.js'
 
 // At 2.5× scale each CSS pixel already has 6.25 colour samples, plus
@@ -29,7 +30,7 @@ export class Approach{
  }
 }
 
-// Cesium divides tile error by pixelRatio. A 2160 CSS-pixel viewport can
+// Detail is measured in CSS pixels. A 2160 CSS-pixel viewport can
 // therefore request far more detail than a laptop with the same UHD buffer.
 // While descending, ask for a continuous first layer, then refine at full
 // screen height. The canvas, sky and aircraft resolution are unchanged.
@@ -39,7 +40,7 @@ export function updateDetail(tiles,clearance,cssHeight,progress,moving=false,age
  const scale=1+extra*(1-ease(clamp((progress-.65)/.33,0,1)))
  const overview=1+2.6*(1-ease(clamp(progress*2,0,1)))
  // At runway height the nearest visible street is only a few hundred
- // metres away. Tighten its error budget during the tilt. Cesium's
+ // metres away. Tighten its error budget during the tilt. The
  // distance-dependent relaxation can then postpone the far tiles without
  // also making that street coarser. Ease out once, even on a moving flight.
  // A large camera change exposes an entire new skyline. Rebalance the
@@ -56,55 +57,46 @@ export function updateDetail(tiles,clearance,cssHeight,progress,moving=false,age
  // changing the tileset's replacement policy or its final detail target.
  const lateral=Math.max(moving&&progress>=.94?ease(clamp((cssHeight-1200)/840,0,1)):0,turning*.95)*
   (1-ease(clamp((clearance-820)/900,0,1)))
- tiles.progressiveResolutionHeightFraction=blend(.48-.17*lateral,.44-.12*turning)
- tiles.foveatedConeSize=blend(.58+.31*lateral,.94)
- // Even a redundant assignment resets Cesium's memory-adaptive error.
+ tiles.coverage=blend(.48-.17*lateral,.44-.12*turning)
  // Ignore tiny changes in the height probe while tracking a moving plane.
- if(Math.abs(tiles.maximumScreenSpaceError-target)>.0125||
-  (target===5.75||target===7.5)&&tiles.maximumScreenSpaceError!==target){
-  tiles.maximumScreenSpaceError=target
+ if(!Number.isFinite(tiles.error)||Math.abs(tiles.error-target)>.0125||
+  (target===5.75||target===7.5)&&tiles.error!==target){
+  tiles.error=target
  }
- tiles.dynamicScreenSpaceErrorDensity=blend(.00034-.00014*cruise,Math.min(.0027,.6/(2.15*clearance+40)))
- tiles.dynamicScreenSpaceErrorFactor=blend(74-57*cruise,100)
+ tiles.density=blend(.00034-.00014*cruise,Math.min(.0027,.6/(2.15*clearance+40)))
+ tiles.falloff=blend(74-57*cruise,100)
 }
 
 // A point at altitude zero is a poor proxy for a visible street in a city
-// above sea level, or for the ground ahead of a low, oblique camera. Use a
-// few angular samples of Cesium's *visible* tile bounds during the handoff.
+// above sea level, or for the ground ahead of a low, oblique camera. Use
+// six angular samples of visible tile bounds during the handoff.
 // These are approximate coverage checks, not height or collision samples.
 const samples=[[.5,.51],[.23,.32],[.77,.32],[.22,.81],[.5,.88],[.78,.81]]
 export class GroundView{
- constructor(C){
-  this.C=C
+ constructor(){
   this.rays=[]
-  this.pixel=new C.Cartesian2()
-  this.offset=new C.Cartesian3()
-  this.up=new C.Cartesian3()
-  this.best=Infinity
+  this.offset=new Vector3()
  }
- begin(camera,width,height){
-  const {C}=this,V=C.Cartesian3
-  this.eye=camera.positionWC
+ begin({eye,direction,right,up,fovy,aspect}){
+  this.eye=eye
   this.best=Infinity
   this.visible=0
   this.rays.length=0
-  this.fovScale=2*Math.tan(camera.frustum.fovy*.5)
-  C.Ellipsoid.WGS84.geodeticSurfaceNormal(this.eye,this.up)
+  this.fovScale=2*Math.tan(fovy*.5)
   for(const [x,y] of samples){
-   this.pixel.x=x*width;this.pixel.y=y*height
-   const ray=camera.getPickRay(this.pixel)
-   if(ray&&V.dot(this.up,ray.direction)<0)this.rays.push({dir:ray.direction,error:Infinity})
+   const dir=direction.clone().addScaledVector(right,(x-.5)*this.fovScale*aspect)
+    .addScaledVector(up,(.5-y)*this.fovScale).normalize()
+   if(eye.dot(dir)<0)this.rays.push({dir,error:Infinity})
   }
  }
  observe(tile){
   const sphere=tile.boundingSphere,error=tile.geometricError
   if(!this.eye||!sphere||!Number.isFinite(error))return
   this.visible++
-  const V=this.C.Cartesian3
-  const delta=V.subtract(sphere.center,this.eye,this.offset)
-  const distance2=V.magnitudeSquared(delta)
+  const delta=this.offset.subVectors(sphere.center,this.eye)
+  const distance2=delta.lengthSq()
   for(const ray of this.rays){
-   const d=V.dot(delta,ray.dir)
+   const d=delta.dot(ray.dir)
    if(d<=0||distance2-d*d>sphere.radius*sphere.radius)continue
    this.best=Math.min(this.best,error)
    ray.error=Math.min(ray.error,error/(this.fovScale*d))

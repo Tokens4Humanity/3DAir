@@ -10,6 +10,7 @@ function describe(x,y,z,parent){
  const center=ecef(lat,lon)
  const tile={x,y,z,width,lat,lon,parent,normal,east,north,center}
  tile.id=tileId(tile)
+ tile.geometricError=width/256
  tile.boundingSphere=new Sphere(center,.78*width)
  return tile
 }

@@ -113,8 +113,8 @@ export class TerrainLabels{
   const show=this.enabled&&flight.progress>=1&&!w.focusPoint&&w.magnification<1.17
   if(!show){this.hide();return}
   if(!this.focus||!this.pending&&greatCircle(this.focus,f).km>7)this.load(f)
-  const {C,width,height,scene}=w,cam=scene.camera
-  const mat=C.Matrix4.multiply(cam.frustum.projectionMatrix,cam.viewMatrix,new C.Matrix4())
+  const {width,height,view}=w
+  const mat=view.clip.elements
   const limit=width<660?2:width<1480?4:6
   const horizon=Math.sqrt(12.742*Math.max(0,flight.cameraHeight))
   const candidates=[]

@@ -1,34 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {GlobePass,TileActivity,TileTraffic,drawFromMemory} from '../src/tile-activity.js'
+import {TileActivity,TileTraffic} from '../src/tile-activity.js'
 
-test('the globe-only layer processes real tile jobs without a main-camera traversal',()=>{
- const calls=[],layer={update(){calls.push('main')},updateForPass(){calls.push('hidden')},
-  prePassesUpdate(frame){calls.push('before'+frame.id)},postPassesUpdate(frame){calls.push('after'+frame.id)}}
- const pass=new GlobePass(layer)
- const frame={id:7}
- pass.prePassesUpdate(frame);pass.update(frame);pass.updateForPass?.(frame);pass.postPassesUpdate(frame)
- assert.deepEqual(calls,['before7','after7'])
- assert.equal(pass.isDestroyed(),false)
- pass.destroy()
- assert.equal(pass.isDestroyed(),true)
- assert.equal(layer.update instanceof Function,true)
-})
-test('holding the first view always restores the server cap even on a render error',()=>{
- const key='tile.googleapis.com:443',servers={other:4,[key]:44}
- const scheduler={requestsByServer:servers}
- const widget={render(){
-  assert.deepEqual(servers,{other:4,[key]:0})
-  throw Error('failed frame')
- }}
- assert.throws(()=>drawFromMemory(scheduler,widget),/failed frame/)
- assert.deepEqual(servers,{other:4,[key]:44})
- delete servers[key]
- drawFromMemory(scheduler,{render(){assert.equal(servers[key],0)}})
- assert.deepEqual(servers,{other:4})
-})
 const tile=(x=0,h=0)=>({boundingSphere:{center:{x,y:0,z:h}}})
-const camera={positionWC:{x:0,y:0,z:165},directionWC:{x:0,y:0,z:-1}}
+const camera={eye:{x:0,y:0,z:165},direction:{x:0,y:0,z:-1}}
 test('the globe test separates initially loaded parents, exact visible matches and finer children',()=>{
  const a=new TileActivity(true)
  const [parent,body,unseen,far,fine]=[tile(1),tile(30,850),tile(42),tile(50.01),tile(7)]
@@ -123,4 +98,16 @@ test('browser traffic excludes old, foreign, and unavailable timing data',()=>{
  t.reset()
  t.count([{...sample,startTime:t.since+1,transferSize:9301}])
  assert.equal(t.label,'10 kB')
+})
+
+test('the open inspector reads worker byte deltas even without browser Resource Timing',()=>{
+ let count=1350000
+ const t=new TileTraffic(()=>count)
+ assert.equal(t.label,'0 B')
+ count+=1328000
+ assert.equal(t.label,'1.3 MB')
+ t.reset()
+ count+=5000
+ assert.equal(t.label,'5 kB')
+ t.dispose()
 })

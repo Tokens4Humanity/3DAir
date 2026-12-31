@@ -10,7 +10,7 @@ import {interpolateElevation} from './clearance.js'
 import {identity,displayCall,flightTerm,displayedFlight,matchesMetadata} from './catalog.js'
 import {makeMap} from './map.js'
 import {resolveModel,modelNotice,sendSelection} from './model-options.js'
-import {FlightWorld,prepareCesium} from './world.js'
+import {FlightWorld} from './world.js'
 import {TilePanel} from './tile-panel.js'
 const $=id=>document.getElementById(id)
 const icons={Search,SlidersHorizontal,Plus,Minus,Earth,Info,History,Camera,Layers,Maximize,ArrowLeft,RotateCcw,MoveHorizontal,Plane,ArrowDown,EyeOff,ChevronDown,Pause,Play,X,MapPin,Navigation,Link,Scan,Box,Globe,Maximize2,Minimize2,ArrowUpRight}
@@ -266,15 +266,15 @@ $('nearby').onchange=e=>{
 }
 $('quality').onchange=e=>{world.quality=e.target.checked;world.size()}
 $('scenery').onchange=async e=>{
- const newMode=e.target.value,old=world.mode
+ const newMode=e.target.checked?'photo':'terrain',old=world.mode
+ if(world.activity)tiles.setOpen(false)
  toast('Loading scenery…',0)
- try{await world.scenery(newMode);toast('')}catch{world.mode=old;e.target.value=old;toast('Could not load that layer. Keeping the current scenery.')}
- $('activityChoice').hidden=world.mode!=='photo'
+ try{await world.scenery(newMode);toast('')}catch{e.target.checked=old==='photo';toast('Could not load that layer. Keeping the current scenery.')}
 }
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.drop,#searchBox,#flightTools,#regions'))closeMenus()})
 $('orbit').addEventListener('click',()=>{if(root.classList.contains('hiddenUI')){root.classList.remove('hiddenUI');toast('')}})
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){clearTimeout(timer);if(active)active.framesAt=null}
+ if(document.hidden){clearTimeout(timer);if(active){world.suspend();active.framesAt=null}}
  else if(!active?.replay)schedule(180)
 })
 document.addEventListener('keydown',e=>{
@@ -290,8 +290,7 @@ document.addEventListener('keydown',e=>{
  else if(active?.flying&&['t','o'].includes(e.key.toLowerCase())&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.target.closest('input:not([type=range],[type=checkbox]),select,textarea,[contenteditable]')){
   e.preventDefault();closeMenus();root.classList.remove('hiddenUI')
   if(e.key.toLowerCase()==='o')world.overview?.setOpen(!world.overview.active)
-  else if(world.mode==='photo')$('showActivity').click()
-  else toast('Tile activity is available with Google 3D scenery.')
+  else $('showActivity').click()
  }
  else if(!active&&e.key==='/'&&document.activeElement!==query){e.preventDefault();query.focus()}
 })
@@ -414,8 +413,8 @@ async function select(f,points=null,startMs=0){
  const same=points?null:atlas.track(f.id)
  if(same)same.update(f)
  const initial=initialView;initialView=null
- const trial=initial?.scenery==='photo'&&params.get('tiles')==='globe'
- if(trial||initial?.scenery==='photo'&&params.get('tiles')==='1')tiles.setOpen(true,trial)
+ const trial=initial&&params.get('tiles')==='globe'
+ if(trial||initial&&params.get('tiles')==='1')tiles.setOpen(true,trial)
  // Restoring an existing Air tab, including a local development refresh,
  // should resume directly at aircraft level.
  const minimal=trial||reducedMotion.matches||!!initial&&performance.getEntriesByType('navigation')[0]?.type==='reload'
@@ -471,8 +470,6 @@ async function select(f,points=null,startMs=0){
   if(!points&&!a.receivedTraffic)world.nearby.reports(atlas.records(),a.sample())
   $('paint').previousElementSibling.textContent=world.aircraft.house?'3DAir livery':'Aircraft paint'
   $('paint').checked=world.aircraft.painted;$('paint').disabled=!world.aircraft.hasPaint
-  $('activityChoice').hidden=world.mode!=='photo'
-  if(world.globeOnly&&world.mode!=='photo')tiles.setOpen(false)
   world.draw(a.sample(),minimal?1:0)
   sound.attach(world.aircraft,a.id)
   atlas.marker(world.last)
@@ -483,14 +480,14 @@ async function select(f,points=null,startMs=0){
   updateCard(a.sample())
   setTimeout(()=>{if(valid())atlas.pause()},650)
  }catch(e){if(valid()){
-  console.warn('Flight scene failed',id.key,e?.message?.split('?')[0])
+  console.warn('Flight scene failed',id.key)
   const detail=String(e?.message||'')
   if(detail==='Aircraft exterior unavailable')recordSelection(a,false,true)
   const reason=detail.startsWith('Set the local')?detail:
    detail==='Aircraft exterior unavailable'?'No available exterior could load for '+id.name+'.':
    /WebGL|graphics context/i.test(detail)?'WebGL could not start. Check hardware acceleration.':
    !navigator.onLine?'You appear to be offline. Reconnect and try again.':
-   /Cesium is unavailable|failed to fetch|network error/i.test(detail)?'A scene resource could not load. Try again.':
+   /failed to fetch|network error/i.test(detail)?'A scene resource could not load. Try again.':
    'The '+id.name+' scene could not be prepared.'
   back();toast('Unable to open 3D. '+reason,7000)
  }}
@@ -554,4 +551,3 @@ if(import.meta.env.DEV)window.airQA={atlas,world,sound,select,replay,back,get ac
 if(Object.hasOwn(recordings,params.get('replay')))replay(params.get('replay'),params.get('t'))
 else if(params.get('flight')?.match(/^[A-Za-z0-9~-]{3,10}$/))globalLookup(flightTerm(params.get('flight'),codes,{link:true})).finally(()=>{if(!active){initialView=null;refresh()}})
 else refresh()
-setTimeout(()=>prepareCesium().catch(()=>{}),500)

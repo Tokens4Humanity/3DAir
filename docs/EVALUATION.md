@@ -83,7 +83,7 @@ Change one variable at a time. Use the layer menu to compare the same view. Tile
 
 ### Aircraft Lab
 
-These checks need the relevant installed aircraft. They run without Cesium. Use G for gear, D for lighting and the controls for partial motion where supported.
+These checks need the relevant installed aircraft. They run without map services. Use G for gear, D for lighting and the controls for partial motion where supported.
 
 | Scene | Open locally | What to check |
 | --- | --- | --- |

@@ -1,7 +1,7 @@
 import {OrthographicCamera,SRGBColorSpace,WebGLRenderTarget} from 'three'
 
 // Draw a readable marker from the current exterior. Only aircraft pixels
-// enter this canvas. The ground never leaves Cesium's WebGL framebuffer.
+// enter this canvas. The ground never leaves the shared WebGL framebuffer.
 const side=160
 export class OverheadAircraft{
  constructor(root){

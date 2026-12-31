@@ -2,7 +2,11 @@ import {WheelAim,panAnchor} from './zoom.js'
 import {orbitDelta,arrowDelta} from './drag.js'
 import {NearbyTraffic} from './nearby.js'
 import {TerrainLabels} from './landmarks.js'
-import {Vector3} from 'three'
+import {PerspectiveCamera,Vector3} from 'three'
+import {localFrame,viewInSpace} from './earth/geodesy.js'
+import {OpenSurface} from './earth/open.js'
+import {EarthRenderer} from './earth/composite.js'
+import {Credits} from './earth/credits.js'
 import {presets,lens,detailLimit,maxZoom} from './view.js'
 import {EarthService} from './earth/service.js'
 import {TerrainProbe,interpolateElevation,sceneHeight,groundLevel} from './clearance.js'
@@ -12,25 +16,11 @@ import {loadExterior} from './model-options.js'
 import {clamp,diff,ease} from './motion.js'
 import {GroundView,Approach,updateDetail,terrainSamples} from './streaming.js'
 import {GlobePressure,MiB,RecentViews,sceneryBudget,tileTarget} from './scenery-memory.js'
-import {GlobePass,drawFromMemory} from './tile-activity.js'
 import {OverheadView} from './overhead.js'
 import {ReplayFrames} from './render-demand.js'
-import {TurnWindow,photoHost,normalSlots,burstCapable,wantsBurst,drawWithBurst} from './visible-requests.js'
+import {TurnWindow,burstCapable,wantsBurst} from './visible-requests.js'
 const $=id=>document.getElementById(id)
 const deg=Math.PI/180
-let cesiumLoader
-export function prepareCesium(){
- if(!cesiumLoader)cesiumLoader=new Promise((resolve,reject)=>{
-  window.CESIUM_BASE_URL='/cesium/'
-  const script=document.createElement('script')
-  script.src='/cesium/Cesium.js'
-  script.onload=()=>resolve(window.Cesium)
-  script.onerror=()=>{cesiumLoader=null;reject(Error('Cesium is unavailable'))}
-  document.head.appendChild(script)
- })
- return cesiumLoader
-}
-
 export class FlightWorld{
  constructor(config,notice,library){
   this.library=library
@@ -49,7 +39,9 @@ export class FlightWorld{
    this.fullEdges=e.target.value==='4'
    try{localStorage.setItem('3dair.edges',e.target.value)}catch{}
   }
-  this.mode='photo'
+  this.mode='terrain'
+  this.detail={}
+  $('sceneryChoice').hidden=!config.googleKey
   const fine=matchMedia('(pointer: fine)').matches
   this.tileBudget=sceneryBudget(navigator.deviceMemory,navigator.hardwareConcurrency,fine)
   // A flight may switch networks. Consult the current data-saving hints
@@ -60,163 +52,98 @@ export class FlightWorld{
   this.recentViews=new RecentViews()
   this.globePressure=new GlobePressure()
   this.newFrame=0
-  this.resized=()=>{if(this.widget)this.size()}
+  this.resized=()=>{if(this.scene)this.size()}
   window.addEventListener('resize',this.resized)
   this.controls()
  }
  get globeOnly(){return this.activity?.phase==='globe'}
  revealGround(){
-  if(this.gate){
-   this.scene.primitives.remove(this.gate)
-   this.gate=null
-   this.scene.primitives.add(this.photo)
-   this.recentViews.reset()
-  }
-  if(this.atmo)this.atmo.stage.enabled=true
-  if(this.scene)this.scene.skyAtmosphere.show=true
+  this.replayFrames.reset()
+  this.recentViews.reset()
  }
  async init(){
-  if(this.widget)return
-  const C=this.C=await prepareCesium()
-  if(this.widget)return
-  if(!this.config.ion)throw Error('Set the local Cesium ion token to enable 3D')
-  C.Ion.defaultAccessToken=this.config.ion
-  // Compare the priorities of a full batch before sending tile requests.
-  C.RequestScheduler.requestsByServer[photoHost]=normalSlots
-  C.RequestScheduler.priorityHeapLength=normalSlots
-  const widget=this.widget=new C.CesiumWidget('earth',{
-   baseLayer:false,creditContainer:$('credits'),useDefaultRenderLoop:false,
-   shouldAnimate:false,scene3DOnly:true,showRenderLoopErrors:false,maximumRenderTimeChange:Infinity,
-   // The terrain and buildings are opaque. Clouds, water and traffic
-   // are composited in our depth-aware stage, the exterior in Three.js.
-   orderIndependentTranslucency:false,useBrowserRecommendedResolution:true,msaaSamples:4,
-   contextOptions:{webgl:{alpha:false,powerPreference:'high-performance'}}
-  })
-  const scene=this.scene=widget.scene
-  scene.screenSpaceCameraController.enableInputs=false
-  // Picking the aircraft uses its Three.js geometry. The runway probe
-  // intersects visible meshes directly and needs no screen depth copy.
-  scene.useDepthPicking=false
-  // Count selections on actual renders only. An idle update should leave
-  // the diagnostics and credits for the displayed frame intact.
-  scene.preRender.addEventListener(()=>this.activity?.begin(this.overview?.active))
-  scene.postRender.addEventListener(()=>this.activity?.end(this.overview?.stats.draws))
-  scene.renderError.addEventListener(()=>this.notice('3D rendering interrupted. Return to the map and try again.'))
-  scene.globe.baseColor=C.Color.fromCssColorString('#345870')
-  scene.globe.showGroundAtmosphere=true
-  scene.globe.depthTestAgainstTerrain=true
-  scene.globe.maximumScreenSpaceError=1.5
-  // Room for both views and their shared parent tiles on city approaches.
-  scene.globe.tileCacheSize=720
-  scene.skyAtmosphere.show=true
-  scene.skyAtmosphere.dynamicLighting=C.DynamicAtmosphereLightingType.NONE
-  scene.fog.enabled=true
-  scene.fog.density=.00014
-  scene.fog.minimumBrightness=.95
-  scene.sun.show=false
-  scene.moon.show=false
-  scene.highDynamicRange=false
-  scene.postProcessStages.fxaa.enabled=true
+  if(this.scene)return
   this.aircraft=new Aircraft($('airframe'))
+  this.camera=new PerspectiveCamera(33,1,.5,240000)
   this.service=new EarthService()
   this.nearby=new NearbyTraffic(this,this.library)
-  this.atmo=new Atmosphere(C,scene,this.nearby.uniforms)
+  this.atmo=new Atmosphere(this.nearby.uniforms)
+  this.scene=new EarthRenderer(this.aircraft.renderer,this.atmo)
+  this.credits=new Credits($('credits'))
   this.names=new TerrainLabels(this)
   this.probe=new TerrainProbe(this.service)
-  try{this.overview=scene.primitives.add(new OverheadView(this))}
+  try{this.overview=new OverheadView(this)}
   catch{$('showOverview').checked=false;$('showOverview').disabled=true}
-  if(this.globeOnly&&this.overview){
-   // The test is temporary. Keep the saved globe preference unchanged.
-   this.overview.toggle.checked=true
-   this.overview.restore.hidden=true
-   this.atmo.stage.enabled=false
-   scene.skyAtmosphere.show=false
-  }
+  this.scene.canvas.addEventListener('webglcontextlost',event=>{
+   event.preventDefault()
+   this.lost=true
+   this.suspend()
+   if(this.ready)this.notice('Graphics paused. Waiting for the GPU.',0)
+  })
+  this.scene.canvas.addEventListener('webglcontextrestored',()=>{
+   this.scene.release()
+   this.surface?.restore?.()
+   this.atmo.shadow.serial=null
+   this.nearby.clear()
+   if(this.aircraft.skyReflections)this.aircraft.skyReflections.last=null
+   if(this.overview)this.overview.captured=0
+   this.replayFrames.reset()
+   this.lost=false
+   this.size()
+   if(this.ready)this.notice('')
+  })
   this.size()
  }
- groundProvider(){
-  this.dem??=this.C.createWorldTerrainAsync({requestVertexNormals:true}).catch(e=>{this.dem=null;throw e})
-  return this.dem
+ suspend(){
+  this.surface?.suspend()
+  this.probe?.clear()
+  this.atmo?.night.stop()
+  this.atmo?.water.stop()
+  this.replayFrames.reset()
  }
  async scenery(mode){
   await this.init()
-  const C=this.C,s=this.scene
-  this.mode=mode
   const seq=++this.seq
-  $('scenery').value=mode
-  const opts={showCreditsOnScreen:true,maximumScreenSpaceError:7.5,dynamicScreenSpaceError:true,
-   // At low altitude the tileset fills most of the view. Spend resolution on
-   // nearby streets and terrain before refining the distant, hazy horizon.
-   dynamicScreenSpaceErrorHeightFalloff:.98,dynamicScreenSpaceErrorDensity:.00034,dynamicScreenSpaceErrorFactor:74,
-   // A tracking camera never comes to rest. The default 200ms idle wait can
-   // leave side tiles undersampled throughout the entire approach.
-   foveatedTimeDelay:0,foveatedConeSize:.58,cullRequestsWhileMovingMultiplier:3,
-   progressiveResolutionHeightFraction:.48,cacheBytes:tileTarget(this.tileBudget,Infinity),maximumCacheOverflowBytes:(this.tileBudget.overflow??384)*MiB,enableCollision:false,
-   // Keep the parent visible until a complete set of children can replace it.
-   // Mixing them left sky-coloured grids across the ground on zoomed orbits.
-   // The flight and overhead cameras share this setting for the whole flight.
-   skipLevelOfDetail:false}
-  if(mode==='photo'){
-   if(!this.photo){
-    this.photoPromise??=C.createGooglePhotorealistic3DTileset({onlyUsingWithGoogleGeocoder:true},opts).then(t=>{
-     t.show=false;t.tileFailed.addEventListener(()=>this.failedTiles=(this.failedTiles??0)+1)
-     t.tileLoad.addEventListener(tile=>{
-      this.activity?.loaded(tile)
-      if(this.overview?.active)this.globePressure.load(tile,performance.now())
-     })
-     t.tileVisible.addEventListener(tile=>{
-      this.entrance?.observe(tile)
-      const o=this.overview
-      if(o)o.reuse.seen(tile,o.rendering)
-      this.activity?.visible(tile,o?.rendering,(o?.stats.draws||0)+1)
-     })
-     t.tileUnload.addEventListener(tile=>{
-      this.overview?.reuse.evict(tile)
-      if(this.overview?.active)this.globePressure.unload(tile,performance.now())
-      this.activity?.unload(tile)
-     })
-     this.photo=t
-     if(this.globeOnly)this.gate=s.primitives.add(new GlobePass(t))
-     else s.primitives.add(t)
-     return this.photo
-    }).catch(e=>{this.photoPromise=null;throw e})
-    await this.photoPromise
+  if(!this.config.googleKey)mode='terrain'
+  const events={
+   overflow:(this.tileBudget.overflow??384)*MiB,
+   loaded:tile=>{
+    this.activity?.loaded(tile)
+    if(this.overview?.active)this.globePressure.load(tile,performance.now())
+   },
+   unloaded:tile=>{
+    this.overview?.reuse.evict(tile)
+    if(this.overview?.active)this.globePressure.unload(tile,performance.now())
+    this.activity?.unload(tile)
+   },
+   unavailable:()=>{
+    if(this.seq!==seq)return
+    this.notice('Photographic tiles unavailable. Showing open terrain.')
+    this.scenery('terrain')
    }
-  }else if(!this.terrain){
-   this.terrainPromise??=Promise.all([this.groundProvider(),C.createOsmBuildingsAsync({maximumScreenSpaceError:6})]).then(([t,b])=>{
-    this.terrain=t
-    b.show=false
-    b.tileVisible.addEventListener(tile=>{
-     const o=this.overview
-     if(o)o.reuse.seen(tile,o.rendering)
-    })
-    b.tileUnload.addEventListener(tile=>this.overview?.reuse.evict(tile))
-    this.buildings=s.primitives.add(b)
-    this.imagery=s.imageryLayers.addImageryProvider(new C.UrlTemplateImageryProvider({
-     url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-     maximumLevel:17,credit:new C.Credit('Esri, Maxar, Earthstar Geographics, GIS User Community',true)
-    }))
-    s.setTerrain(new C.Terrain(Promise.resolve(t)))
-   }).catch(e=>{this.terrainPromise=null;throw e})
-   await this.terrainPromise
   }
-  if(seq!==this.seq)return
+  const create=mode==='photo'?(await import('./earth/google.js')).googleSurface:null
+  if(this.seq!==seq)return
+  const next=create?create(this.config.googleKey,events):new OpenSurface(this.service,events)
+  this.surface?.dispose()
+  this.surface=next
+  this.mode=mode
+  $('scenery').checked=mode==='photo'
+  this.overview?.hide()
+  this.overview?.reuse.reset()
   this.recentViews.reset()
-  s.globe.show=mode==='terrain'
-  if(this.imagery)this.imagery.show=mode==='terrain'
-  if(this.photo)this.photo.show=mode==='photo'
-  if(this.buildings)this.buildings.show=mode==='terrain'
+  this.globePressure.reset()
+  this.replayFrames.reset()
   this.ready=true
  }
  size(){
   const w=$('world').clientWidth,h=$('world').clientHeight
+  if(!w||!h)return
   this.width=w;this.height=h
   this.replayFrames.reset()
   // Restrict total drawing area to UHD, including high-DPI screens.
   const scale=this.quality?Math.min(2.5,Math.sqrt(8294400/(w*h))):1
-  this.widget.resolutionScale=scale
   this.scale=scale
-  this.widget.resize()
   this.aircraft.resize(w,h,scale)
   this.overview?.resize()
  }
@@ -226,8 +153,10 @@ export class FlightWorld{
   this.replayFrames.reset()
   this.wheel.reset();this.panning=false
   this.clearFocus(true)
-  this.atmo?.controller?.abort()
-  this.atmo?.water.stop()
+  this.atmo?.stop()
+  this.surface?.dispose();this.surface=null
+  this.service?.dispose()
+  this.scene?.release()
   this.names?.clear()
   this.nearby?.clear()
   this.overview?.hide()
@@ -239,17 +168,17 @@ export class FlightWorld{
  }
  async prepare(sample,valid,minimal){
   if(this.globeOnly)return
-  // Let Cesium refine the actual target beneath the opaque, moving 2D layer.
+  // Refine the actual target beneath the opaque, moving 2D layer.
   // Never fade away from a usable map into an uninitialized WebGL canvas.
   const start=performance.now()
   let frames=0
-  const entry=this.entrance=new GroundView(this.C)
+  const entry=this.entrance=new GroundView()
   while(valid()&&this.ready){
    const flight=sample()
    this.draw(flight,minimal?1:0)
    frames++
    const ms=performance.now()-start
-   const loaded=this.mode==='photo'?entry.ready(this.photo.tilesLoaded,ms):this.scene.globe.tilesLoaded
+   const loaded=entry.ready(this.surface.settled,ms)
    if(frames>=3&&(loaded||ms>7300))break
    await new Promise(resolve=>requestAnimationFrame(resolve))
   }
@@ -266,6 +195,10 @@ export class FlightWorld{
   if(ticket!==this.ticket)return false
   this.pose('front',true)
   this.overview?.setRadiusScale(initial?.globeScale)
+  if(this.globeOnly&&this.overview){
+   this.overview.toggle.checked=true
+   this.overview.restore.hidden=true
+  }
   this.nearby.enabled=$('nearby').checked=initial?.nearby??$('nearby').checked
   this.names.enabled=$('names3d').checked=initial?.names??$('names3d').checked
   if(initial){
@@ -285,7 +218,7 @@ export class FlightWorld{
   })
   const scenery=this.scenery(this.mode).catch(async e=>{
    if(ticket!==this.ticket||this.mode!=='photo')throw e
-   this.notice('Photoreal tiles unavailable. Showing Cesium terrain.')
+   this.notice('Photoreal tiles unavailable. Showing open terrain.')
    return this.scenery('terrain')
   })
   // The georeferenced overhead camera is independent of the model. Start
@@ -390,8 +323,8 @@ export class FlightWorld{
   el.addEventListener('dblclick',()=>{this.pose('front');this.notice('')})
  }
  draw(f,progress=1,moving=false,paused=false){
-  if(!this.ready||(!this.aircraft.body&&progress!==0))return
-  const {C,scene:s,aircraft:plane,cam:c}=this
+  if(!this.ready||this.lost||document.hidden||(!this.aircraft.body&&progress!==0))return
+  const {scene:s,aircraft:plane,cam:c,surface:layer,overview:o}=this
   const now=performance.now(),dt=clamp((now-this.newFrame)/1000,.001,.2)
   this.newFrame=now
   const alpha=1-Math.exp(-11*dt)
@@ -411,12 +344,11 @@ export class FlightWorld{
   this.probe.request(f,this.atmo.base*1000)
   const surface=interpolateElevation(this.probe.surface,f)??this.surface?.sample?.(f)
   const ground=this.probe.contactHeight(f,groundLevel(f,surface),this.surface,now)
-  const tiles=this.mode==='photo'&&!this.entrance&&!this.globeOnly?this.photo:null
   const {alt,agl,limited}=sceneHeight(f,ground,plane.groundOffset)
   const entry=this.transfer?.range||2720
   const above=Math.max(0,agl??alt)
   const samples=terrainSamples(this.scale,moving,this.fullEdges)
-  if(s.msaaSamples!==samples)s.msaaSamples=samples
+  s.resize(samples)
   if(!this.entrance)this.followStart??=now
   const startFov=this.transfer?clamp(2*Math.atan(this.transfer.footprint/(2*(entry+above)))/deg,1.6,58):endFov
   plane.align(f)
@@ -437,60 +369,72 @@ export class FlightWorld{
   const bearing=angles.bearing*deg,elev=angles.elevation*deg
   const offset=new Vector3(distance*Math.sin(bearing)*Math.cos(elev),distance*Math.sin(elev),-distance*Math.cos(bearing)*Math.cos(elev))
   if(Number.isFinite(ground))offset.y=Math.max(offset.y,ground+12-alt)
-  const center=C.Cartesian3.fromDegrees(f.lon,f.lat,alt)
-  const frame=C.Transforms.eastNorthUpToFixedFrame(center)
-  const dest=C.Matrix4.multiplyByPoint(frame,new C.Cartesian3(offset.x,-offset.z,offset.y),new C.Cartesian3())
+  const frame=localFrame(f,alt)
   const aim=this.aim.clone().applyQuaternion(plane.pivot.quaternion)
-  const look=C.Matrix4.multiplyByPoint(frame,new C.Cartesian3(aim.x,-aim.z,aim.y),new C.Cartesian3())
-  const dir=C.Cartesian3.normalize(C.Cartesian3.subtract(look,dest,new C.Cartesian3()),new C.Cartesian3())
-  const normal=C.Ellipsoid.WGS84.geodeticSurfaceNormal(center,new C.Cartesian3())
-  const right=C.Cartesian3.normalize(C.Cartesian3.cross(dir,normal,new C.Cartesian3()),new C.Cartesian3())
-  const up=C.Cartesian3.cross(right,dir,new C.Cartesian3())
-  s.camera.setView({destination:dest,orientation:{direction:dir,up}})
-  s.camera.frustum.fov=ratio>1?2*Math.atan(Math.tan(fov*deg/2)*ratio):fov*deg
-  s.camera.frustum.near=.5
-  let familiar=0
-  if(this.photo&&this.mode==='photo'){
-   const age=(now-(this.followStart??now))/1000,turnAge=(now-this.turnTime)/1000
-   if(!this.globeOnly&&progress===1&&age>4.9&&above<1720)familiar=this.recentViews.overlap(s.camera,above,now,turnAge)
-   this.globePressure.update(now,this.photo,this.tileBudget,this.overview?.active&&!this.activity?.hold,center,this.overview?.span)
-   const wide=this.overview?.active&&this.overview.radiusScale>1
-   const budget=tileTarget(this.tileBudget,Math.min(turnAge,(now-this.globePressure.boost)/1000),(now-this.recentViews.orbit)/1000,wide)
-   if(this.photo.cacheBytes!==budget)this.photo.cacheBytes=budget
-   updateDetail(this.photo,above,this.height,this.entrance?0:progress,moving,age,c.e,turnAge,familiar)
-  }
-  if(this.buildings)this.buildings.show=this.mode==='terrain'&&alt<5800
-  const lighting=this.atmo.update(frame,f,alt,offset,this.replay?f.at:Date.now())
+  const camera=this.camera
+  camera.position.copy(offset)
+  camera.lookAt(aim)
+  camera.aspect=ratio
+  camera.fov=fov
+  camera.far=clamp(Math.sqrt(12756000*Math.max(0,above+offset.y))+22000,60000,240000)
+  camera.updateProjectionMatrix()
+  const view=this.view=viewInSpace(camera,frame)
+  const age=(now-(this.followStart??now))/1000,turnAge=(now-this.turnTime)/1000
+  const tracking=!this.globeOnly&&progress===1
+  const familiar=tracking&&age>4.9&&above<1720?this.recentViews.overlap(view,above,now,turnAge):0
+  this.globePressure.update(now,layer,this.tileBudget,o?.active&&!this.activity?.hold,frame.center,o?.span)
+  const wide=o?.active&&o.radiusScale>1
+  const budget=tileTarget(this.tileBudget,Math.min(turnAge,(now-this.globePressure.boost)/1000),(now-this.recentViews.orbit)/1000,wide)
+  updateDetail(this.detail,above,this.height,this.entrance?0:progress,moving,age,c.e,turnAge,familiar)
+  const lighting=this.atmo.update(f,alt,offset,this.replay?f.at:Date.now())
   const clock=this.replay?f.at:now
-  const frozen=paused&&this.replay&&progress===1&&!this.entrance&&!this.globeOnly
+  const frozen=paused&&this.replay&&progress===1&&!this.entrance
   if(!frozen)this.replayFrames.reset()
   const exterior=!frozen||this.replayFrames.drawExterior(plane,clock,agl,offset,aim,fov,lighting)
   if(plane.body){
-   if(exterior)plane.illuminate(lighting,clock)
-   if(!this.globeOnly){
-    if(exterior)plane.draw(f,offset,fov,agl,aim,clock)
-    if(!this.entrance)this.atmo.shadow.update(plane,offset,lighting,agl)
+   if(exterior){
+    plane.illuminate(lighting,clock)
+    plane.animate(f,agl,clock,lighting.day)
    }
+   if(!this.globeOnly&&!this.entrance)this.atmo.shadow.update(plane,offset,lighting,agl)
   }
-  const contacts=this.globeOnly?[]:this.nearby.update(f,frame,clock,progress)
-  this.overview?.follow(f,frame,above,alt-above,progress)
-  if(this.mode==='photo')this.entrance?.begin(s.camera,this.width,this.height)
+  o?.follow(f,frame,above,alt-above,progress)
   s.requestRenderMode=frozen&&!this.replayFrames.drawGround(this,clock,exterior)
-  // A true pause has no pending work. Check Cesium's event queue at
-  // low frequency until a camera, tile, lighting or UI change wakes it.
-  if(!s.requestRenderMode||now-this.checkedAt>=250){
-   this.checkedAt=now
-   const tracking=tiles&&progress===1
+  if(!s.requestRenderMode){
    const remaining=Math.max(Math.abs(diff(c.a,this.target.a)),Math.abs(c.e-this.target.e))
    const crossing=tracking&&this.turnWindow.crossing(now,remaining,familiar)
    const steady=tracking&&now-this.turnTime>170&&Math.abs(c.z/this.target.z-1)<.01
-   if(crossing||(this.activity?.hold&&this.mode==='photo'))drawFromMemory(C.RequestScheduler,this.widget)
-   else if(wantsBurst(tiles,this.overview,steady,dt)&&this.canBurst())drawWithBurst(C.RequestScheduler,this.widget)
-   else this.widget.render()
+   layer.update({frame,view:this.globeOnly?null:view,inset:o?.active?o.view:null,
+    height:this.height,ground:alt-above,agl:above,radius:o?.radius,detail:o?.detail,
+    scale:o?.radiusScale,budget,progress,now,hold:crossing||!!this.activity?.hold,
+    quality:this.detail,burst:wantsBurst(layer,o,steady,dt)&&this.canBurst()})
+   this.activity?.begin(o?.active)
+   this.entrance?.begin(view)
+   for(const tile of layer.selection){
+    this.entrance?.observe(tile)
+    o?.reuse.seen(tile,false)
+    this.activity?.visible(tile,false,0)
+   }
+   o?.prepare(layer)
+   if(plane.body&&!this.globeOnly){
+    plane.camera.fov=fov
+    plane.camera.position.copy(offset)
+    plane.camera.lookAt(aim)
+    plane.camera.updateProjectionMatrix()
+   }
+   this.contacts=this.globeOnly?[]:this.nearby.update(f,frame,clock,progress)
+   s.draw(layer,this.globeOnly?null:view,o,alt,()=>{
+    if(plane.body)plane.render(offset,fov,aim)
+   })
+   if(o?.active&&o.redraw)for(const tile of o.visible){
+    o.reuse.seen(tile,true)
+    this.activity?.visible(tile,true,o.stats.draws)
+   }
+   this.activity?.end(o?.stats.draws)
+   this.credits.update(layer,this.atmo)
   }
-  if(this.mode==='terrain'&&s.globe.show)this.overview?.observeGround(false)
   const apparent=span*this.height/(2*distance*Math.tan(fov*deg/2))
   this.last={apparent,angle:f.track-bearing/deg+180,distance,alt,ground,agl,limited,cameraHeight:alt+offset.y,progress,mode:this.mode}
-  if(!this.globeOnly)this.names.update(f,this.last,contacts)
+  if(!this.globeOnly)this.names.update(f,this.last,this.contacts)
  }
 }

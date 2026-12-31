@@ -53,7 +53,7 @@ export const groups=[
     ['Delta A320 paint','Compare the airline finish with the neutral exterior.',['Paint',replay('DAL988',180,photo+'&view=side')],['Base',replay('DAL988',180,photo+'&view=side&paint=off')]],
    ]},
   {id:'lab',title:'Aircraft Lab',
-   note:'These checks need the relevant installed aircraft. They run without Cesium. Use G for gear, D for lighting and the controls for partial motion where supported.',
+   note:'These checks need the relevant installed aircraft. They run without map services. Use G for gear, D for lighting and the controls for partial motion where supported.',
    rows:[
     ['Delta A220-100','Check the engine fan, landing gear doors, flaps and lights.',['Day',lab('model=a221-delta')],['Night',lab('model=a221-delta&dark=1&gear=1&flaps=1&spin=.62')]],
     ['Delta A320','Compare airline and base paint on N357NW.',['Paint',lab('model=a320%2FDAL&reg=N357NW')],['Base',lab('model=a320%2FDAL&reg=N357NW&base=1')]],

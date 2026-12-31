@@ -1,14 +1,23 @@
+import {Data3DTexture,LinearFilter,RepeatWrapping,TextureLoader} from 'three'
 // The same 96³ scalar field is supported on both paths. Keep one tightly
 // packed PNG on disk and turn the slices into a native trilinear texture
 // on WebGL2. A compatibility renderer samples the padded atlas directly.
-export function cloudTexture(C,scene,shader){
+export function cloudTexture(shader){
  const url='/sky/volume.png'
- const useVolume=!!(C.Texture3D&&scene.context.webgl2)&&!(import.meta.env.DEV&&new URLSearchParams(location.search).get('volume')==='atlas')
- if(!useVolume)return {shader,mode:'atlas',uniforms:{volumeAtlas:url}}
- const context=scene.context,repeat=C.TextureWrap.REPEAT
- const sampler=new C.Sampler({wrapS:repeat,wrapT:repeat,wrapR:repeat})
- const options={context,sampler,flipY:false}
- let volume=new C.Texture3D({...options,source:{width:1,height:1,depth:1,arrayBufferView:new Uint8Array(4)}})
+ if(import.meta.env.DEV&&new URLSearchParams(location.search).get('volume')==='atlas'){
+  const result={shader,mode:'initializing'}
+  const atlas=new TextureLoader().load(url,()=>result.mode='atlas',undefined,()=>result.mode='error')
+  result.uniforms={volumeAtlas:()=>atlas}
+  return result
+ }
+ const texture=(data,n)=>{
+  const t=new Data3DTexture(data,n,n,n)
+  t.wrapS=t.wrapT=t.wrapR=RepeatWrapping
+  t.minFilter=t.magFilter=LinearFilter
+  t.needsUpdate=true
+  return t
+ }
+ let volume=texture(new Uint8Array(4),1)
  const result={mode:'initializing',uniforms:{cloudTexture:()=>volume},shader:shader.replace(
   /uniform sampler2D volumeAtlas;[\s\S]*?\n\}/,
   'uniform highp sampler3D cloudTexture;\nvec3 volumeSample(vec3 uvw){return texture(cloudTexture,uvw+vec3(.5/96.)).rgb;}'
@@ -29,8 +38,8 @@ export function cloudTexture(C,scene,shader){
    data.set(pixels.subarray(from,from+n*4),((z*n+y)*n)*4)
   }
   const old=volume
-  volume=new C.Texture3D({...options,source:{width:n,height:n,depth:n,arrayBufferView:data}})
-  old.destroy()
+  volume=texture(data,n)
+  old.dispose()
   result.mode='3d'
  })().catch(()=>{result.mode='error';console.warn('Unable to initialize the native cloud volume.')})
  return result

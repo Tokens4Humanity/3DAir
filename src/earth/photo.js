@@ -101,12 +101,14 @@ export class PhotoSurface{
    const volume=tile.engineData?.boundingVolume
    const boundingSphere=volume?new Sphere():undefined
    if(volume)volume.getSphere(boundingSphere)
-   record={boundingSphere,parent:tile.parent?this.record(tile.parent):null}
+   record={boundingSphere,geometricError:tile.geometricError,parent:tile.parent?this.record(tile.parent):null}
    this.records.set(tile,record)
   }
   return record
  }
  get failed(){return this.tiles.stats.failed}
+ get processing(){return this.tiles.stats.parsing}
+ get queued(){return this.tiles.stats.queued}
  get pending(){
   const s=this.tiles.stats
   return s.downloading+s.parsing+(this.held?0:s.queued+s.refused)+Number(!this.tiles.root)
@@ -124,6 +126,7 @@ export class PhotoSurface{
  }
  update({frame,view,inset,height,budget,now,hold=false,detail=650,burst=false,quality}){
   const {tiles}=this
+  this.budget=budget
   this.held=hold
   this.slots(hold?0:burst?60:44)
   tiles.lruCache.minBytesSize=budget

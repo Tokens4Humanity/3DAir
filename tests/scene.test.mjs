@@ -89,3 +89,11 @@ test('view links preserve a paused close-up, local options and terrain while rej
  assert.equal(bad.focus,null);assert.equal(bad.power,1);assert.equal(bad.lighting,'local')
  assert.equal(bad.cam.a,180);assert.equal(bad.cam.z,1/32)
 })
+
+test('open terrain is the default and only an explicit photographic link selects Google',()=>{
+ for(const query of ['', 'terrain=terrain','terrain=unknown'])assert.equal(readView(new URLSearchParams(query)).scenery,'terrain')
+ const w={atmo:{lighting:'day',enabled:true},aircraft:{},mode:'photo',target:{a:-52,e:8,z:1}}
+ const q=encodeView({track:{current:f}},w)
+ assert.equal(q.get('terrain'),'photo')
+ assert.equal(readView(q).scenery,'photo')
+})

@@ -25,15 +25,16 @@ export function rendererName(gl){
 }
 
 export function flightStats(world,a,now=Date.now(),retryAt=0){
- const {scene,photo}=world
+ const {scene,surface}=world
  const rows=[]
  const add=(name,value)=>rows.push([name,value])
  const frame=a.fps?' · '+a.fps+' fps':''
  add('Image',scene.drawingBufferWidth+' × '+scene.drawingBufferHeight+frame)
- if(world.mode==='photo'&&photo?.statistics){
-  const s=photo.statistics
-  add('3D tiles',s.numberOfPendingRequests+' loading · '+s.numberOfTilesProcessing+' processing')
- }else add('Ground','Terrain and buildings')
+ if(world.mode==='terrain'){
+  add('Ground','Terrain and buildings')
+  if(surface?.buildings)add('Structures',surface.buildings.toLocaleString('en-US')+' parts · '+surface.estimated.toLocaleString('en-US')+' estimated heights')
+ }
+ if(surface)add('3D tiles',(surface.pending-surface.processing)+' loading · '+surface.processing+' processing')
  const o=world.overview
  if(o){
   add('Overhead',o.failed?'Unavailable':o.toggle.checked?'3D camera · north up':'Off')
@@ -68,9 +69,8 @@ export function openInfo(world,a,retryAt){
   const scene=world.scene
   stats.ontoggle=()=>{
    if(!stats.open||list.childElementCount)return
-   const gl2=scene.context.webgl2
-   const name=rendererName(scene.canvas.getContext(gl2?'webgl2':'webgl'))
-   const gpu=[gl2?'WebGL 2':'WebGL',name].filter(Boolean).join(' · ')
+   const name=rendererName(scene.canvas.getContext('webgl2'))
+   const gpu=['WebGL 2',name].filter(Boolean).join(' · ')
    for(const [label,value] of [['Renderer',gpu],...rows]){
     const dt=document.createElement('dt'),dd=document.createElement('dd')
     dt.textContent=label;dd.textContent=value

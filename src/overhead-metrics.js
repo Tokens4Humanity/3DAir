@@ -1,6 +1,6 @@
 import {diff} from './motion.js'
 
-// Observe only Cesium tile instances. A negative stamp means the main
+// Observe only live tile instances. A negative stamp means the main
 // camera already selected this tile. Eviction removes the stamp, so loading
 // the same content again never counts as reuse. No content is retained.
 export class TurnReuse{
@@ -42,15 +42,15 @@ export class TurnReuse{
 // a view straight down, a camera offset behind the plane and a narrow lens.
 // Real ridges and buildings may intersect the view above this plane.
 export function viewFootprint(camera,frame,agl,width){
- const {frustum,positionWC:eye,directionWC:d,rightWC:right,upWC:up}=camera
- const scale=width/100,dy=Math.tan(frustum.fovy*.5),dx=dy*frustum.aspectRatio
- const x=frame[12]-eye.x-frame[8]*agl,y=frame[13]-eye.y-frame[9]*agl,z=frame[14]-eye.z-frame[10]*agl
+ const {fovy,aspect,eye,direction:d,right,up}=camera
+ const scale=width/100,dy=Math.tan(fovy*.5),dx=dy*aspect
+ const {x,y,z}=frame.center.clone().sub(eye).addScaledVector(frame.up,-agl)
  let poly=[[-55,-55],[55,-55],[55,55],[-55,55]]
  for(let i=0;i<4;i++){
   const n=i<2?right:up,k=i<2?dx:dy,v=i%2===0?1:-1
   const a=d.x*k+n.x*v,b=d.y*k+n.y*v,c=d.z*k+n.z*v
-  const east=(a*frame[0]+b*frame[1]+c*frame[2])*scale
-  const south=-(a*frame[4]+b*frame[5]+c*frame[6])*scale
+  const east=(a*frame.east.x+b*frame.east.y+c*frame.east.z)*scale
+  const south=-(a*frame.north.x+b*frame.north.y+c*frame.north.z)*scale
   const offset=a*x+b*y+c*z
   const distance=p=>p[0]*east+p[1]*south+offset
   const out=[]

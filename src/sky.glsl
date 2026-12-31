@@ -1,3 +1,14 @@
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+uniform mat3 eyeToEarth;
+uniform vec3 eyeKm;
+uniform vec2 tanHalf;
+uniform float logFar;
+uniform float viewportHeight;
+uniform vec2 shift;
+uniform float flightHeight;
+out vec4 out_FragColor;
 // Treat the terrain depth as the end of each scattering ray. Distances in km.
 // Cloud cover is a regional estimate. Cloud shapes are procedural, fixed in world space.
 uniform sampler2D colorTexture;
@@ -16,7 +27,7 @@ void traffic(in vec2 uv,in vec4 box,in sampler2D atlas,inout float dist,inout ve
  if(box.w<=.0||box.w>=dist)return;
  vec2 at=(uv-box.xy)*vec2(trafficAspect,1.)/box.z+.5;
  if(any(greaterThan(abs(at-.5),vec2(.5))))return;
- float lod=max(.0,log2(float(textureSize(atlas,0).y)/(box.z*czm_viewport.w)));
+ float lod=max(.0,log2(float(textureSize(atlas,0).y)/(box.z*viewportHeight)));
  vec4 texel=textureLod(atlas,at,lod);
  if(texel.a<.004)return;
  hit=texel;
@@ -199,14 +210,21 @@ vec4 deckScatter(vec3 ray,float h,float limit,float height,float halfDepth,int k
 
 void main(){
  vec2 uv=v_textureCoordinates;
- vec3 ground=texture(colorTexture,uv).rgb;
+ #ifdef OVERHEAD
+  vec2 p=uv-.5;
+  if(dot(p,p)>.25)discard;
+  uv=p*.96+.5+shift;
+ #endif
+ vec4 pixel=texture(colorTexture,uv);
+ vec3 ground=pixel.rgb;
  float depth=texture(depthTexture,uv).r;
- vec4 v=czm_windowToEyeCoordinates(gl_FragCoord.xy,clamp(depth,.000001,.999999));
- vec3 view=normalize(v.xyz);
+ vec3 view=normalize(vec3((uv*2.-1.)*tanHalf,-1.));
  vec3 ray=vec3(dot(view,eastEye),dot(view,northEye),dot(view,upEye));
  float z=ray.z;
- float h=max(heightKm,.03);
- float range=length(v.xyz)/max(.00000001,abs(v.w))*.001;
+ float h=max(flightHeight,.03);
+ float range=(exp2(depth*logFar)-1.)*.001/(-view.z);
+ float angle=2.*tanHalf.y/viewportHeight;
+ vec3 relative=eyeToEarth*view*range;
  float dip=sqrt(2.*h/6371.);
  bool sky=depth>=.999999||depth<=.000001;
  float mu=clamp(dot(ray,lightDir),0.,1.);
@@ -225,7 +243,8 @@ void main(){
  vec3 sunTint=mix(vec3(1.,.984,.953),vec3(1.,.696,.377),gold);
  vec3 col=horizon;
  if(!sky){
-  if(seaCenter.z>.0&&range<95.)ground=seaSurface(ground,ray,czm_viewerPositionWC*.001+czm_inverseViewRotation*view*range,range,horizon,zenith,shade,2./(czm_projection[1][1]*czm_viewport.w));
+  if(seaCenter.z>.0&&range<95.)ground=seaSurface(ground,ray,eyeKm+relative,range,horizon,zenith,shade,angle);
+  #ifndef OVERHEAD
   if(shadowInfo.x>.0&&range<6.){
    vec3 local=eyeLocal+ray*range*1000.;
    float shadowDistance=-dot(local,lightDir);
@@ -244,7 +263,13 @@ void main(){
     ground*=1.-vec3(1.,.945,.84)*cover*.25*shadowInfo.x;
    }
   }
-  vec3 land=surfaceLight(ground,gold,day);
+  #endif
+  // The open surface stores illustrative window light in alpha.
+  vec3 land=surfaceLight(ground,gold,day)+pixel.a*vec3(.79,.61,.37)*pow(1.-day,1.45);
+  #ifdef OVERHEAD
+  float optical=.024;
+  col=land;
+  #else
   float thickness=clamp(39./max(visibilityKm,8.),.61,2.4);
   float optical=mix(.069,.014,smoothstep(.15,10.5,h))*thickness;
   // Horizon rays spend a longer fraction in the dense lower atmosphere.
@@ -252,12 +277,14 @@ void main(){
   float f=1.-exp(-range*optical*(1.+grazing*.59));
   vec3 scatter=mix(mix(vec3(.034,.079,.153),mix(vec3(.466,.625,.794),vec3(.748,.565,.487),gold),day),horizon,smoothstep(.19,.984,f));
   col=mix(land,scatter,f);
-  if(nightCenter.z>.0&&day<.998&&range<235.)col+=nightEmission(czm_viewerPositionWC*.001,czm_inverseViewRotation*view*range,range,optical,z,2./(czm_projection[1][1]*czm_viewport.w))*pow(1.-day,1.38);
+  #endif
+  if(nightCenter.z>.0&&day<.998&&range<235.)col+=nightEmission(eyeKm,relative,range,optical,z,angle)*pow(1.-day,1.38);
  }else if(z+dip>=-.003){
   float grad=1.-exp(-4.3*max(z+dip,0.));
   col=mix(horizon,zenith,pow(grad,.82));
   col+=sunTint*(.13*pow(mu,5.)+.39*pow(mu,92.)+.61*pow(mu,4200.)+1.6*smoothstep(.999984,.999992,mu))*visibleSun;
  }
+ #ifndef OVERHEAD
  float maxRay=sky?300.:range;
  if(contactA.w+contactB.w+contactC.w>0.){
   vec4 hit=vec4(0.);
@@ -285,5 +312,6 @@ void main(){
  }
  col=clouds+col*throughput;
  col+=(hash(gl_FragCoord.xy)-.5)*.004;
+ #endif
  out_FragColor=vec4(col,1.);
 }

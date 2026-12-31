@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {ReplayFrames} from '../src/render-demand.js'
-import {TurnWindow,burstCapable,wantsBurst,drawWithBurst,photoHost,normalSlots} from '../src/visible-requests.js'
+import {TurnWindow,burstCapable,wantsBurst} from '../src/visible-requests.js'
 
 test('the frozen exterior wakes for pose, time, paint, focus, sunlight, rig and size changes',()=>{
  const frames=new ReplayFrames()
@@ -22,10 +22,9 @@ test('the frozen exterior wakes for pose, time, paint, focus, sunlight, rig and 
 
 function fixture(){
  return {
-  scene:{msaaSamples:4},mode:'photo',photo:{tilesLoaded:true,
-   statistics:{numberOfPendingRequests:0,numberOfTilesProcessing:0},maximumScreenSpaceError:5.75},
+  scene:{msaaSamples:4},mode:'photo',surface:{settled:true,pending:0,processing:0,version:1},detail:{error:5.75},
   overview:{active:true,settled:true,detail:665},atmo:{
-   enabled:true,lighting:'day',volume:{mode:'3d'},stage:{ready:true},shadow:{info:{x:1}},
+   enabled:true,lighting:'day',volume:{mode:'3d'},shadow:{info:{x:1}},
    water:{center:{z:0}},night:{lights:{center:{z:0}},roads:{center:{z:0}}}
   }
  }
@@ -36,9 +35,8 @@ test('terrain work continues until both visible views are ready, including decod
  assert.ok(draw())
  assert.ok(!draw())
  for(const [object,key,value] of [
-  [w,'mode','terrain'],[w,'globeOnly',true],[w,'activity',{hold:true}],
-  [w.photo,'tilesLoaded',false],[w.photo.statistics,'numberOfPendingRequests',1],
-  [w.photo.statistics,'numberOfTilesProcessing',1],[w.overview,'settled',false]
+  [w.surface,'settled',false],[w.surface,'pending',1],
+  [w.surface,'processing',1],[w.overview,'settled',false]
  ]){
   const before=object[key]
   object[key]=value
@@ -54,10 +52,10 @@ test('late weather, lights, shadow maps and panel changes invalidate a paused gr
  const frames=new ReplayFrames(),w=fixture(),a=w.atmo,o=w.overview
  const draw=()=>frames.drawGround(w,1234,false)
  for(const change of [
-  ()=>{},()=>a.water.surface={},()=>a.water.center.z=.7,()=>a.water.enabled=false,()=>a.regional=[],()=>a.stage.enabled=true,
+  ()=>{},()=>a.water.surface={},()=>a.water.center.z=.7,()=>a.water.enabled=false,()=>a.regional=[],()=>a.water.pending={},
   ()=>a.volume.mode='atlas',()=>a.shadow.info.x=.6,()=>a.shadow.captures=2,
   ()=>a.night.lights.center.z=.5,()=>a.night.roads.texture={},()=>a.enabled=false,()=>a.lighting='night',
-  ()=>w.photo.maximumScreenSpaceError=7.5,()=>o.renderState={},()=>o.detail++,()=>o.active=false,
+  ()=>w.detail.error=7.5,()=>o.viewport={},()=>o.detail++,()=>o.active=false,
   ()=>w.activity={phase:'watch'},()=>w.activity.phase='away',()=>w.scale=1,()=>w.scene.msaaSamples=1
  ]){
   change()
@@ -96,37 +94,42 @@ test('extra slots require capable devices, a quiet camera and outstanding visibl
  for(const args of [[undefined,8,true],[8,4,true],[8,8,false],[4,12,true],[16,8,true,{saveData:true}],[16,8,true,{effectiveType:'3g'}]]){
   assert.ok(!burstCapable(...args))
  }
- const {photo,overview}=fixture()
- photo._requestedTiles=new Array(40)
+ const {surface:photo,overview}=fixture()
+ photo.queued=40
  assert.ok(wantsBurst(photo,overview,true,.032))
  assert.ok(!wantsBurst(photo,overview,false,.032))
  assert.ok(!wantsBurst(null,overview,true,.032))
  assert.ok(!wantsBurst(photo,overview,true,.071))
- photo.statistics.numberOfTilesProcessing=99
+ photo.processing=99
  assert.ok(!wantsBurst(photo,overview,true,.032))
- photo.statistics.numberOfTilesProcessing=0
- photo._requestedTiles.length=0
+ photo.processing=0
+ photo.queued=0
  assert.ok(!wantsBurst(photo,overview,true,.032))
  overview.needed=true
- photo.statistics.numberOfPendingRequests=22
+ photo.pending=22
  assert.ok(wantsBurst(photo,overview,true,.032))
  overview.active=false
  assert.ok(!wantsBurst(photo,overview,true,.032))
 })
-test('visible bursts restore Cesium limits even when rendering throws, and respect a preview hold',()=>{
- const servers={[photoHost]:normalSlots,elsewhere:6}
- const scheduler={requestsByServer:servers,maximumRequests:50}
- assert.throws(()=>drawWithBurst(scheduler,{render(){
-  assert.equal(servers[photoHost],60)
-  assert.equal(scheduler.maximumRequests,66)
-  assert.equal(servers.elsewhere,6)
-  throw Error('interrupted')
- }}),/interrupted/)
- assert.equal(servers[photoHost],normalSlots)
- assert.equal(scheduler.maximumRequests,50)
- servers[photoHost]=0
- drawWithBurst(scheduler,{render(){
-  assert.equal(servers[photoHost],0)
-  assert.equal(scheduler.maximumRequests,50)
- }})
+
+test('a settled open frame sleeps and wakes for a new tile, a provider switch or a reveal',()=>{
+ const w=fixture(),frames=new ReplayFrames()
+ w.mode='terrain'
+ for(const change of [()=>{},()=>w.surface.version++,()=>w.mode='photo',()=>w.activity={hold:true},()=>w.activity.hold=false]){
+  change()
+  assert.equal(frames.drawGround(w,1234,false),true)
+  assert.equal(frames.drawGround(w,1234,false),false)
+ }
+})
+
+test('once open coverage is complete a change in photographic error does not redraw the ground',()=>{
+ const frames=new ReplayFrames(),w=fixture()
+ w.mode='terrain'
+ assert.ok(frames.drawGround(w,1,false))
+ w.detail.error=4.8
+ w.detail.density=.0006
+ w.detail.coverage=.41
+ assert.ok(!frames.drawGround(w,1,false))
+ w.surface.version++
+ assert.ok(frames.drawGround(w,1,false))
 })

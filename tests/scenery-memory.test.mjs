@@ -51,12 +51,12 @@ const repeat=(monitor,now,lost=550,spread=10)=>{
 }
 test('a busy dial uses existing desktop headroom before adapting, and resets on the next flight',()=>{
  const monitor=new GlobePressure(),budget=sceneryBudget(32,14,true)
- const layer={cacheBytes:budget.steady*MiB,totalMemoryUsageInBytes:budget.steady*MiB}
+ const layer={budget:budget.steady*MiB,memoryBytes:budget.steady*MiB}
  repeat(monitor,1800)
  monitor.update(1800,layer,budget,true)
  assert.equal(monitor.boost,1800)
  assert.equal(monitor.scale,1)
- layer.totalMemoryUsageInBytes=layer.cacheBytes=budget.turn*MiB
+ layer.memoryBytes=layer.budget=budget.turn*MiB
  repeat(monitor,2500)
  monitor.update(2500,layer,budget,true)
  assert.equal(monitor.scale,1)
@@ -75,7 +75,7 @@ test('a busy dial uses existing desktop headroom before adapting, and resets on 
 })
 test('the globe can recover finer levels after leaving the crowded area without cycling while paused',()=>{
  const monitor=new GlobePressure(),budget=sceneryBudget(4,4,false)
- const layer={cacheBytes:1536*MiB,totalMemoryUsageInBytes:1536*MiB}
+ const layer={budget:1536*MiB,memoryBytes:1536*MiB}
  const step=(ms,x,active=true)=>monitor.update(ms,layer,budget,active,{x,y:0,z:0},4000)
  repeat(monitor,2000)
  step(2000,0)
@@ -90,10 +90,10 @@ test('the globe can recover finer levels after leaving the crowded area without 
 })
 test('a full cache, normal turnover, a single burst or an inactive dial never reduce detail',()=>{
  const budget=sceneryBudget(4,4,false)
- const layer={cacheBytes:budget.turn*MiB}
+ const layer={budget:budget.turn*MiB}
  for(const [lost,spread,ratio,active] of [[3500,10,1,true],[350,2,1,true],[500,10,.88,true],[500,10,1,false]]){
   const monitor=new GlobePressure()
-  layer.totalMemoryUsageInBytes=layer.cacheBytes*ratio
+  layer.memoryBytes=layer.budget*ratio
   for(let i=0;i<90;i++)monitor.load({},4600)
   monitor.update(4750,layer,budget,active)
   repeat(monitor,5000,lost,spread)
@@ -104,7 +104,7 @@ test('a full cache, normal turnover, a single burst or an inactive dial never re
 
 const camera=(degrees=0,x=0,fovy=.6)=>{
  const theta=degrees*Math.PI/180
- return {positionWC:{x,y:5,z:6},directionWC:{x:Math.cos(theta),y:Math.sin(theta),z:0},frustum:{fovy}}
+ return {eye:{x,y:5,z:6},direction:{x:Math.cos(theta),y:Math.sin(theta),z:0},fovy}
 }
 test('only a wide local orbit can extend the desktop allowance past the turn target',()=>{
  const views=new RecentViews()
@@ -162,12 +162,12 @@ test('unsettled camera paths are not remembered and history stays bounded',()=>{
 })
 test('a known view immediately selects its steady detail with no change to unfamiliar turns',()=>{
  const run=(age,known)=>{
-  const t={maximumScreenSpaceError:7.5}
+  const t={error:7.5}
   updateDetail(t,100,875,1,false,25,8,age,known)
   return t
  }
  assert.deepEqual(run(.2,1),run(Infinity,0))
  assert.deepEqual(run(.2,0),run(.2))
- const half=run(.2,.5).dynamicScreenSpaceErrorDensity
- assert.ok(half>run(.2,1).dynamicScreenSpaceErrorDensity&&half<run(.2,0).dynamicScreenSpaceErrorDensity)
+ const half=run(.2,.5).density
+ assert.ok(half>run(.2,1).density&&half<run(.2,0).density)
 })

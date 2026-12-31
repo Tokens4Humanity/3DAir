@@ -9,12 +9,12 @@ import {RoofAtlas,prepareRoofs} from './roof.js'
 
 // Load one continuous layer before the final detail. Never request every
 // intermediate level or neighbours outside the camera's selection.
-function prioritize(plan,store){
+function prioritize(plan,store,coverage=.48){
  const first=[],detail=[]
  function walk(node,covered=false){
   const {tile,children,pixels}=node
   if(!children){detail.push(node);return}
-  if(!covered&&tile.z>=6&&(pixels<=plan.threshold*4||tile.z>=12)){
+  if(!covered&&tile.z>=6&&(pixels<=plan.threshold*2/coverage||tile.z>=12)){
    if(!store.get(tile))first.push(node)
    covered=true
   }
@@ -82,23 +82,28 @@ export class OpenSurface{
    if(u>=0&&u<=1&&v>=0&&v<=1)return renderedHeight(this.land.get(tile),u,v)
   }
  }
+ get processing(){return Number(!!this.roofs.pending)}
+ get queued(){return this.land.queue.length+this.city.queue.length}
  get pending(){return this.land.pending+this.city.pending+(this.roofs.pending?1:0)}
  get failed(){return this.land.failed.size+this.city.failed.size}
  get memoryBytes(){return Math.round(this.land.bytes+this.city.bytes+this.roofs.bytes)}
  get received(){return this.service.received}
- get settled(){return !this.pending&&this.covered}
+ get settled(){return !this.pending&&(this.covered||this.held)}
  plan(view,height,ground,agl,disk,threshold){
   if(!view)return {terrain:empty,buildings:[],first:[],detail:[]}
   const options={view,height,ground,disk}
   const terrain=this.coverage.select({...options,threshold,maxZoom:imageryZoom})
   const city=agl<5200&&height>0?this.coverage.select({...options,
    minZoom:14,maxZoom:()=>14,rangeLimit:Math.max(4200,Math.min(8000,agl*3+3600)),buildings:true}):empty
-  return {terrain,buildings:nearby(city,view),...prioritize(terrain,this.land)}
+  return {terrain,buildings:nearby(city,view),...prioritize(terrain,this.land,this.quality?.coverage)}
  }
- update({frame,view,inset,height,ground,agl,radius,budget,progress,now,hold=false,scale=1}){
+ update({frame,view,inset,height,ground,agl,radius,budget,progress,now,hold=false,scale=1,quality,detail}){
+  this.held=hold
+  this.budget=budget
+  this.quality=quality
   const arrival=progress<.65
   const main=this.plan(view,height,ground,agl,0,arrival?940:460)
-  const overhead=this.plan(inset,896*scale,ground,agl,radius,380)
+  const overhead=this.plan(inset,detail??896*scale,ground,agl,radius,320)
   const buildings=arrival?[]:[...new Set([...main.buildings,...overhead.buildings])]
   const roofs=buildings.map(t=>roofSource(t.base))
   const tiles=[...main.first,...main.detail,...overhead.first,...overhead.detail,...roofs]
@@ -164,6 +169,11 @@ export class OpenSurface{
    scene.add(item.mesh)
   }
   renderer.render(scene,view.camera)
+ }
+ restore(){
+  this.roofs.dispose()
+  this.roofs=new RoofAtlas()
+  this.version++
  }
  suspend(){
   this.land.request([],true)

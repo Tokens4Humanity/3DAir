@@ -20,7 +20,7 @@ test('browser-reported software rendering stays distinct from a missing GPU name
 })
 test('turn diagnostics separate reuse, a return to familiar ground, an inactive inset and a renderer failure',()=>{
  const overview={toggle:{checked:true},reuse:{last:null}}
- const w={mode:'photo',photo:{statistics:{}},overview,scene:{drawingBufferWidth:1440,drawingBufferHeight:900}}
+ const w={mode:'photo',surface:{pending:0,processing:0},overview,scene:{drawingBufferWidth:1440,drawingBufferHeight:900}}
  const stat=()=>Object.fromEntries(flightStats(w,{replay:true}))
  for(const mode of ['photo','terrain']){
   w.mode=mode
@@ -41,7 +41,7 @@ test('turn diagnostics separate reuse, a return to familiar ground, an inactive 
 test('flight snapshots distinguish an old fix from a slow request, a replay and a quota limit',()=>{
  const now=100000
  const w={mode:'photo',scene:{drawingBufferWidth:3780,drawingBufferHeight:2187},
-  photo:{statistics:{numberOfPendingRequests:13,numberOfTilesProcessing:4}}}
+  surface:{pending:17,processing:4}}
  const a={track:{current:{at:93500}},fps:45,lastRequest:115,cadence:3000,remaining:380,ageAtReceipt:780}
  const facts=Object.fromEntries(flightStats(w,a,now))
  assert.equal(facts.Image,'3780 × 2187 · 45 fps')
@@ -52,6 +52,7 @@ test('flight snapshots distinguish an old fix from a slow request, a replay and 
  assert.equal(Object.fromEntries(flightStats(w,a,now,now+9500)).Traffic,'Rate limited · retry in 10 s')
  const replay=Object.fromEntries(flightStats({...w,mode:'terrain'},{...a,replay:true},now))
  assert.equal(replay.Ground,'Terrain and buildings')
+ assert.equal(replay['3D tiles'],'13 loading · 4 processing')
  assert.equal(replay.Position,'Recorded flight')
- for(const k of ['3D tiles','Traffic','Quota'])assert.ok(!(k in replay))
+ for(const k of ['Traffic','Quota'])assert.ok(!(k in replay))
 })
