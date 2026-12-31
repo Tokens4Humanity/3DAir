@@ -4,6 +4,8 @@ Pick a flight on the live satellite map and fly alongside it in 3D, from cruise 
 
 [![A Delta Connection Embraer 170 over New York City, with Central Park and the Hudson River in view](docs/delta-new-york.jpg)](https://3dair.org/?replay=RPA5753&t=179&pause=1&sun=day&bearing=-42&elevation=14&zoom=0.735&focus=0,-1.6,1.3&power=1)
 
+*New York at 2:59 on RPA5753, captured on this branch with [open scenery](docs/SOURCES.md#open-scenery-sources). The image opens the same camera on the production site, where scenery can differ.*
+
 **[Production site](https://3dair.org/)** · [Replay New York](docs/FLYING.md#replay-the-new-york-view) · [Run locally](#run-locally) · **[Read AGENTS.md](AGENTS.md)** · [Flight tests](https://3dair.org/evaluation) · [Licenses](docs/AIRCRAFT-RIGHTS.md) · [Blender access](#request-private-files) · [Issues](https://github.com/Tokens4Humanity/3DAir/issues)
 
 ## Contributing to 3DAir

@@ -9,9 +9,11 @@ For the complete set of test URLs, shareable parameters and same-origin API endp
 
 ## Replay the New York view
 
-[Open the view from the README](https://3dair.org/?replay=RPA5753&t=179&pause=1&sun=day&bearing=-42&elevation=14&zoom=0.735&focus=0,-1.6,1.3&power=1) or [replay it locally](http://127.0.0.1:5183/?replay=RPA5753&t=179&pause=1&sun=day&bearing=-42&elevation=14&zoom=0.735&focus=0,-1.6,1.3&power=1). The replay pauses at 2:59 as Republic Airways flight RPA5753 flies along the Hudson River. The Embraer 170 wears Delta Connection colors. Central Park is on the left and Lower Manhattan is in the distance.
+[Open the same camera on the production site](https://3dair.org/?replay=RPA5753&t=179&pause=1&sun=day&bearing=-42&elevation=14&zoom=0.735&focus=0,-1.6,1.3&power=1) or [replay it locally](http://127.0.0.1:5183/?replay=RPA5753&t=179&pause=1&sun=day&bearing=-42&elevation=14&zoom=0.735&focus=0,-1.6,1.3&power=1). The replay pauses at 2:59 as Republic Airways flight RPA5753 flies along the Hudson River. The Embraer 170 wears Delta Connection colors. Central Park is on the left and Lower Manhattan is in the distance.
 
-Press **H** to hide the controls, keeping the map credits visible. The screenshot uses daylight and a 2:1 window. Press **H** again to show the controls and choose **Play** to follow the approach.
+Press **H** to hide the controls, keeping the map credits visible. The [README screenshot](../README.md) uses local open scenery, daylight and a 2:1 window.
+The browser drew a 3,840 × 1,920 frame in a 1,536 × 768 window at 2.5×.
+The [source register](SOURCES.md#open-scenery-sources) covers the photography and reconstructed objects. Press **H** again to show the controls and choose **Play** to follow the approach.
 
 ## Try a recorded flight
 
