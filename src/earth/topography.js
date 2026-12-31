@@ -51,13 +51,29 @@ export function meshGrid({x,y,z},n,height,geoid){
    if(i<n&&j<n)quad(a,b,a+1,b+1)
   }
  }
+ // Signed east and north components of the upward unit normal.
+ // A central difference smooths the two triangle orientations. At the
+ // boundary use one cell and carry the same normal down the skirt.
+ const slope=new Int8Array(count*2),step=n/width
+ for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){
+  const k=j*(n+1)+i
+  const west=i?k-1:k,east=i<n?k+1:k
+  const north=j?k-n-1:k,south=j<n?k+n+1:k
+  const x=(heights[west]-heights[east])*step/(east-west)
+  const y=(heights[south]-heights[north])*step*(n+1)/(south-north)
+  const scale=127/Math.sqrt(1+x*x+y*y)
+  slope[2*k]=Math.round(x*scale)
+  slope[2*k+1]=Math.round(y*scale)
+ }
  const rim=i=>i<n?i:i<2*n?n+(i-n)*(n+1):i<3*n?inner-1-(i-2*n):(4*n-i)*(n+1)
  for(let i=0;i<4*n;i++){
   const a=rim(i),next=(i+1)%(4*n)
   add(inner+i,uv[2*a],uv[2*a+1],skirt)
+  slope[2*(inner+i)]=slope[2*a]
+  slope[2*(inner+i)+1]=slope[2*a+1]
   quad(a,rim(next),inner+i,inner+next)
  }
- return {positions,uv,indices,center,low,high,heights}
+ return {positions,uv,indices,center,low,high,heights,slope}
 }
 
 // Pick the same diagonal as the index buffer. Bilinear filtering at a

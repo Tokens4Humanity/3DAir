@@ -85,3 +85,29 @@ test('a temporary patch uses the parent height field and the exact partial image
  assert.deepEqual(patch.center,expected.center)
  assert.ok(patch.indices.length>8*8*6)
 })
+
+// The two components describe the upward normal in local geographic
+// coordinates. North is opposite the direction of increasing tile row.
+test('survey slope faces downhill in metres at the equator and high latitudes',()=>{
+ for(const t of [{x:8192,y:8192,z:14},{x:1280,y:2800,z:14}]){
+  const lat=unproject({x:t.x+.5,y:t.y+.5,z:t.z}).lat
+  const width=2*Math.PI*6378137*Math.cos(lat*Math.PI/180)/2**t.z
+  const ramp=meshGrid(t,8,(u,v)=>width*(.5*u+.25*v),()=>-22)
+  const normal=new Vector3(-.5,.25,1).normalize()
+  assert.equal(ramp.slope.byteLength,2*ramp.positions.length/3)
+  for(let i=0;i<ramp.positions.length/3;i++){
+   near(ramp.slope[2*i]/127,normal.x,.005)
+   near(ramp.slope[2*i+1]/127,normal.y,.005)
+  }
+  const flat=meshGrid(t,8,()=>788,()=>22)
+  assert.ok(flat.slope.every(x=>x===0))
+ }
+})
+
+test('a missing child lit from a parent keeps the slope on either side of an edge',()=>{
+ const t={x:1892,y:3236,z:13}
+ const original=meshGrid(t,32,(u,v)=>335*u-660*v,()=>-31)
+ const part=patchGrid(t,{x:3785,y:6473,z:14},original)
+ assert.ok(part.slope instanceof Int8Array)
+ for(let i=0;i<part.slope.length;i++)assert.ok(Math.abs(part.slope[i]-original.slope[i%2])<=1)
+})

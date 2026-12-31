@@ -31,6 +31,11 @@ We do not run the paper's video reconstruction pipeline, include its examples or
 | [Trees](../src/earth/canopy.js) | Estimated height above ground and a coastal land mask | Crown centres at supported peaks. A cluster may represent several trees. Trunks, branching, leaf shape, width and colour are estimates. |
 | [Freight](../src/earth/cargo.js) | Aligned rectangles in the New Jersey 2020 survey around Newark | Instanced boxes with estimated heights and corrugated sides. A trailer can look like a container. This step requires native pixels and browser support for video frame conversion. |
 
+The [ground material](../src/earth/material.js) uses two signed bytes per vertex for the slope normal.
+The shader changes the light relative to a level patch facing the same sky.
+The response tapers on steep terrain to avoid darkening an existing photographic shadow too far.
+Changing the sun cannot remove shadows or snow baked into a survey.
+
 The [source register](SOURCES.md#open-scenery-sources) lists licenses, modifications, data dates and credits.
 All reconstruction runs on the open layer.
 The optional photographic layer has a separate renderer.
@@ -71,6 +76,7 @@ Run the [local viewer](../README.md#run-locally) and use a second terminal.
 node tools/urban-qa.mjs west north east bridge park
 node tools/urban-qa.mjs cgh sdu
 node tools/precision-qa.mjs
+node tools/relief-qa.mjs
 node tools/terrain-seams-qa.mjs
 ```
 

@@ -26,17 +26,18 @@ export class GroundPatches{
   if(!regions){scene.add(item.mesh);return}
   for(const region of regions){
    if(!this.meshes.has(region)){
-    const {positions,uv,indices,center}=patchGrid(base,region,item)
+    const {positions,uv,indices,center,slope}=patchGrid(base,region,item)
     const geometry=new BufferGeometry()
     geometry.setAttribute('position',new BufferAttribute(positions,3))
     geometry.setAttribute('uv',new BufferAttribute(uv,2))
+    geometry.setAttribute('slope',new BufferAttribute(slope,2,true))
     geometry.setIndex(new BufferAttribute(indices,1))
     const mesh=new Mesh(geometry,item.mesh.material)
     mesh.position.copy(center)
     mesh.updateMatrix()
     mesh.matrixAutoUpdate=false
     mesh.frustumCulled=false
-    const bytes=2*(positions.byteLength+uv.byteLength+indices.byteLength)
+    const bytes=2*(positions.byteLength+uv.byteLength+indices.byteLength+slope.byteLength)
     this.meshes.set(region,{base,mesh,bytes})
     this.bytes+=bytes
    }

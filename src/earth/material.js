@@ -12,6 +12,10 @@ varying vec3 eyePoint;
  attribute vec4 paint;
  varying vec2 wallPosition;
  varying vec4 buildingColor;
+#else
+ attribute vec2 slope;
+ uniform vec3 sunEye;
+ varying float relief;
 #endif
 void main(){
  tileUv=uv;
@@ -20,6 +24,16 @@ void main(){
  #ifdef STRUCTURES
   wallPosition=wall;
   buildingColor=paint;
+ #else
+  // Preserve the exposure of flat ground, including the open sea.
+  // The mapping from east, north, up to the flight frame is X, -Z, Y.
+  vec3 n=vec3(slope.x,sqrt(max(0.,1.-dot(slope,slope))),-slope.y);
+  float up=dot(viewMatrix[1].xyz,sunEye);
+  float facing=dot(mat3(viewMatrix)*n,sunEye);
+  float change=max(0.,facing)-max(0.,up);
+  // Retain the shape of shallow ridges without putting a second deep
+  // shadow across an already shaded cliff in the photograph.
+  relief=change/(1.+1.65*abs(change))*smoothstep(-.02,.14,up);
  #endif
 }
 `
@@ -33,7 +47,9 @@ uniform vec3 citySettings;
 uniform mat4 cityMatrix;
 varying vec2 tileUv;
 varying vec3 eyePoint;
-#ifdef STRUCTURES
+#ifndef STRUCTURES
+ varying float relief;
+#else
  uniform vec3 sunEye;
  uniform mat4 skylineMatrix;
  uniform highp sampler2DShadow skylineDepth;
@@ -153,6 +169,10 @@ void main(){
    rgb*=.63+.37*smoothstep(-.5,industrial?1.45:6.,meters.y);
    light=glass*step(industrial?.96:.78,noise)*(1.-smoothstep(1200.,5700.,-eyePoint.z));
   }
+ #else
+  // Aerial photographs already contain lighting. Apply only the
+  // difference from level ground, with cooler shade on the far side.
+  rgb*=1.+vec3(.73,.67,.56)*relief;
  #endif
  // Sample the same filtered, directional shadow in both views. Fade
  // within the outer ring before the boundary of the local depth map.
@@ -184,7 +204,7 @@ export function makeTile(data,structures,freight){
  if(structures){
   geometry.setAttribute('wall',new BufferAttribute(wall,2))
   geometry.setAttribute('paint',new BufferAttribute(color,4,true))
- }
+ }else if(data.slope)geometry.setAttribute('slope',new BufferAttribute(data.slope,2,true))
  const map=image?new Texture(image):null
  if(map){
   map.flipY=false
