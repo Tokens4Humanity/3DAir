@@ -1,4 +1,4 @@
-import {ancestor,tileId} from './geodesy.js'
+import {ancestor,tileId,unproject} from './geodesy.js'
 import {terrarium} from './topography.js'
 
 const mapterhorn='https://tiles.mapterhorn.com/'
@@ -64,7 +64,19 @@ export function removeByteNoise(data,width){
   if(Math.abs(h(i)-h(i-4))>200&&Math.abs(h(i)-h(i+4))>200)data[i]=red
  }
 }
-async function readHeights(url,signal){
+// The global DEM is sparse offshore. Only an all-sea cell in the
+// independent land mask justifies using zero metres above mean sea level.
+export function oceanTile(rows,{x,y,z}){
+ const nw=unproject({x,y,z}),se=unproject({x:x+1,y:y+1,z})
+ for(let j=Math.floor(90-nw.lat);j<90-se.lat;j++){
+  for(let i=Math.floor(180+nw.lon);i<180+se.lon;i++)if(rows[j]?.[i]!=='s')return false
+ }
+ return true
+}
+let shore
+async function readHeights(url,signal,source){
+ shore??=fetch('/data/shore/index.json').then(r=>r.json()).then(d=>d.rows).catch(()=>[])
+ if(oceanTile(await shore,source))return {width:1,data:new Uint8Array([128,0,0,255])}
  const image=await bitmap(url,signal)
  const {width}=image
  try{
@@ -108,7 +120,7 @@ export class HeightPool{
    const controller=new AbortController()
    entry={users:0,controller}
    this.pending.set(id,entry)
-   entry.promise=this.read(mapterhorn+id+'.webp',controller.signal).then(result=>{
+   entry.promise=this.read(mapterhorn+id+'.webp',controller.signal,source).then(result=>{
     controller.signal.throwIfAborted()
     const raster={...source,...result}
     this.ready.set(id,raster)

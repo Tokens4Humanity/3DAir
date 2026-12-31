@@ -71,3 +71,14 @@ test('canvas fallback repairs isolated byte changes without flattening a ridge',
  assert.equal(bytes[4*12+1],2)
  assert.equal(bytes[4*14],129)
 })
+
+test('only a tile entirely in the ocean mask can use mean sea level without a DEM',async()=>{
+ const {oceanTile}=await import('../src/earth/raster.js')
+ const rows=Array.from({length:180},()=>'s'.repeat(360).split(''))
+ const nearLand=tile(40.51,-74.4,12)
+ assert.ok(oceanTile(rows,nearLand))
+ rows[49][105]='c'
+ assert.equal(oceanTile(rows,nearLand),false)
+ assert.equal(oceanTile(rows,tile(40.51,-74.4,7)),false)
+ assert.equal(oceanTile([],nearLand),false)
+})
