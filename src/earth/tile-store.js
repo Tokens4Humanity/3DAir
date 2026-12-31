@@ -1,10 +1,12 @@
 // One store per kind of resource. The caller supplies visible tiles in
 // priority order. Jobs have a unique controller even on a quick return.
 export class TileStore{
- constructor({limit,load,onLoad,onUnload}){
+ constructor({limit,load,onLoad,onUnload,maxEmpty=256}){
   this.load=load;this.limit=limit
   this.onLoad=onLoad;this.onUnload=onUnload
   this.resident=new Map()
+  this.maxEmpty=maxEmpty
+  this.empty=0
   this.active=new Map()
   this.failed=new Map()
   this.queue=[]
@@ -40,6 +42,7 @@ export class TileStore{
    const item=await this.load(tile,job.signal)
    if(job.signal.aborted){item.dispose();return}
    this.resident.set(tile,item)
+   if(!item.bytes)this.empty++
    this.bytes+=item.bytes
    this.version++
    this.onLoad?.(tile,item)
@@ -55,9 +58,13 @@ export class TileStore{
  }
  trim(budget,visible){
   for(const [tile,item] of this.resident){
-   if(this.bytes<=budget)break
+   // Water and rural tiles can have no geometry. Bound their records
+   // independently so a long ocean crossing cannot grow the index forever.
+   if(this.bytes<=budget&&this.empty<=this.maxEmpty)break
+   if(this.bytes<=budget&&item.bytes)continue
    if(visible.has(tile))continue
    this.resident.delete(tile)
+   if(!item.bytes)this.empty--
    this.bytes-=item.bytes
    this.onUnload?.(tile,item)
    item.dispose()

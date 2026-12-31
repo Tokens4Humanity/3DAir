@@ -78,13 +78,14 @@ export class OpenSurface{
    onLoad:(tile,item)=>{
     if(kind==='ground'){
      tile.low=item.low;tile.high=item.high
-     tile.resident=true
     }
+    tile.resident=true
     this.version++
     if(item.mesh)loaded?.(tile)
    },
    onUnload:tile=>{
     tile.resident=false
+    tile.firstVisible=undefined
     this.version++
     unloaded?.(tile)
    }

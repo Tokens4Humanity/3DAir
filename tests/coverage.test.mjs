@@ -154,3 +154,15 @@ test('a wide north-up view never requests terrain well outside the visible disk'
   assert.ok(Math.hypot(p.x,p.z)<=disk+.85*tile.width,tile.id)
  }
 })
+
+test('an ocean crossing bounds empty records without dropping useful layers or the visible cell',async()=>{
+ const store=new TileStore({limit:2,maxEmpty:3,load:async tile=>({bytes:tile.bytes,dispose(){}})})
+ const city={bytes:3000},empty=Array.from({length:18},()=>({bytes:0}))
+ store.request([city,...empty],false)
+ await turn()
+ store.trim(7000,new Set([empty[0]]))
+ assert.equal(store.resident.size,4)
+ assert.ok(store.get(city)&&store.get(empty[0])&&store.get(empty[17]))
+ store.clear()
+ assert.equal(store.resident.size,0)
+})

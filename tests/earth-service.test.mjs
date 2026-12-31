@@ -117,3 +117,30 @@ test('an unavailable distant terrain tile does not remove a nearby stand during 
  assert.ok(surface.qualityStats.crowns>0)
  surface.dispose()
 })
+
+test('a long turn outside high resolution imagery reuses resident building and canopy data',async()=>{
+ const frame=localFrame({lat:-22.9,lon:-43.2},550)
+ const camera=new PerspectiveCamera(33,16/9,.5,24000)
+ const vector={buildings:0,canopy:0}
+ const service={request:async kind=>{
+  if(kind!=='ground'){vector[kind]++;return {count:0}}
+  return {image:{width:256,height:256,close(){}},source:'mapterhorn',crop:[0,0,1],
+   positions:new Float32Array(9),indices:new Uint16Array(3),uv:new Float32Array(6),center:frame.center}
+ }}
+ const surface=new OpenSurface(service)
+ const face=async(dir,frames)=>{
+  camera.lookAt(0,-.24,dir)
+  const view=viewInSpace(camera,frame)
+  for(let i=0;i<frames;i++){
+   surface.update({frame,view,ground:0,agl:550,height:720,budget:1e9,progress:1,now:i*20})
+   await turn()
+  }
+ }
+ await face(-1,2)
+ assert.ok(vector.buildings&&vector.canopy)
+ await face(1,145)
+ const previous={...vector}
+ await face(-1,2)
+ assert.deepEqual(vector,previous)
+ surface.dispose()
+})

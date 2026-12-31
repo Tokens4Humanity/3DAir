@@ -17,6 +17,7 @@ const poses={
  midtown:[40.74817,-73.9943,370,80,14],
  bridge:[40.70172,-74.002379,210,50,15],
  park:[40.764252,-73.978713,230,24,16],
+ rio:[-22.919,-43.177,550,207,14],
  cgh:[-23.616,-46.661,985,164,14],
  paulista:[-23.5646,-46.6578,1110,122,18]
 }
@@ -99,6 +100,40 @@ try{
    exposure=[.1,.5,.9].map(q=>Math.round(samples[Math.floor(q*samples.length)]))
   }
   delete state.tower
+  if(process.env.LONG_TURN){
+   const away=await page.evaluate(async()=>{
+    const {world:w}=airQA
+    w.target.a=w.cam.a=0
+    const start=w.scene.draws
+    // Keep the opposite direction on screen long enough for metadata
+    // cleanup even on a fast network with nothing else left to fetch.
+    while(w.scene.draws-start<145){
+     w.replayFrames.reset()
+     await new Promise(requestAnimationFrame)
+    }
+    return w.scene.draws-start
+   })
+   await page.waitForFunction(()=>airQA.world.surface.settled&&airQA.world.scene.requestRenderMode)
+   await page.screenshot({path:out+'/'+name+'-away.png'})
+   await page.evaluate(()=>{
+    const {world:w}=airQA
+    window.reads={buildings:0,canopy:0}
+    const request=w.service.request
+    window.previousRequest=request
+    w.service.request=(kind,...args)=>{
+     if(kind in reads)reads[kind]++
+     return request.call(w.service,kind,...args)
+    }
+    w.target.a=w.cam.a=180
+    w.replayFrames.reset()
+   })
+   await page.waitForTimeout(500)
+   await page.waitForFunction(()=>airQA.world.surface.settled&&airQA.world.scene.requestRenderMode)
+   await page.screenshot({path:out+'/'+name+'-return.png'})
+   state.revisit={away,...await page.evaluate(()=>({reads,buildings:airQA.world.surface.buildings}))}
+   await page.evaluate(()=>{airQA.world.service.request=previousRequest})
+   console.log(name,'after a long turn',state.revisit)
+  }
   let recovery
   if(process.env.RECOVER){
    await page.evaluate(()=>{
@@ -155,6 +190,10 @@ try{
   console.log(name,'visible parts',state.buildings,'GL',state.gl,'exposure',exposure,'timing',timing)
   assert.equal(state.gl,0)
   assert.ok(state.buildings>0&&state.credit.includes('Overture'))
+  if(state.revisit){
+   assert.equal(state.revisit.buildings,state.buildings)
+   assert.deepEqual(state.revisit.reads,{buildings:0,canopy:0})
+  }
   if(name==='cgh'||name==='paulista')assert.ok(state.credit.includes('GeoSampa'))
   if(timing){
    assert.equal(timing.requests,0)

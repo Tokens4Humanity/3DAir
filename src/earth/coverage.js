@@ -79,7 +79,9 @@ export class Coverage{
   // Drop unused spatial metadata as the aircraft moves. The owner keeps
   // resident identities alive long enough to measure actual reuse.
   if(stamp%90===0)for(const [id,t] of this.tiles){
-   if(stamp-t.used>180&&!t.resident)this.tiles.delete(id)
+   // A z14 city block can outlive its visit even when local imagery
+   // stops at z13. Its resident layers still use this identity.
+   if(stamp-t.used>180&&!t.resident&&!t.structure?.resident&&!t.stand?.resident)this.tiles.delete(id)
   }
   return {roots,leaves,branches,threshold}
  }
