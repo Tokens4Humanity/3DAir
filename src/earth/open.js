@@ -147,13 +147,14 @@ export class OpenSurface{
   const sources=this.sources
   sources.clear()
   this.buildings=0;this.estimated=0
-  this.qualityStats={roofs:0,inferredRoofs:0,crowns:0,cargo:0}
+  this.qualityStats={roofs:0,inferredRoofs:0,crowns:0,cargo:0,coarseElevation:0}
   const selected=new Set()
   const collect=plan=>{
    const result=resolveCoverage(plan.terrain,tile=>!!this.land.get(tile))
    for(const tile of result.selection){
     tile.firstVisible??=now
     const item=this.land.get(tile)
+    if(item.coarseElevation&&!selected.has(tile))this.qualityStats.coarseElevation++
     if(item.cargo&&!selected.has(tile))this.qualityStats.cargo+=item.cargo.count
     sources.add(item.source)
     selected.add(tile)

@@ -174,3 +174,54 @@ test('the city orthophoto uses bounded metric WMS windows inside central São Pa
   assert.deepEqual(mapImagery(outside),[])
  }
 })
+
+test('a missing elevation cell shares one coarser read across the terrain, buildings and clearance strip',async()=>{
+ const calls=[]
+ let now=0
+ const pool=new HeightPool(async(url,signal,cell)=>{
+  calls.push(cell.z)
+  if(cell.z===12&&now<15000)throw Error('Unavailable')
+  return {width:1,data:Uint8Array.of(128,21,0,255)}
+ },4,()=>now)
+ const signal=new AbortController().signal
+ const p=project(40.72,-74.14,12)
+ const terrain=tile(40.72,-74.14,18)
+ const [one,two,three]=await Promise.all([terrain,tile(40.72,-74.14,14),p].map(t=>pool.get(t,signal)))
+ assert.equal(one.z,11)
+ assert.equal(two,one)
+ assert.equal(three,one)
+ assert.equal(one.x,Math.floor(p.x/2))
+ assert.equal(one.y,Math.floor(p.y/2))
+ assert.deepEqual(calls,[12,11])
+ now=4000
+ assert.equal(await pool.get(p,signal),one)
+ assert.deepEqual(calls,[12,11])
+ now=16000
+ assert.equal((await pool.get(p,signal)).z,12)
+ assert.deepEqual(calls,[12,11,12])
+})
+test('an outage never invents sea level over land or walks to the root',async()=>{
+ const calls=[]
+ const pool=new HeightPool(async(url,signal,cell)=>{
+  calls.push(cell.z)
+  throw Error('Unavailable')
+ })
+ const s=new AbortController().signal,t=tile(40.72,-74.14,16)
+ for(let i=0;i<20;i++)await assert.rejects(pool.get(t,s))
+ assert.deepEqual(calls,[12,11,10])
+ assert.equal(pool.ready.size,0)
+})
+test('a canceled elevation job neither requests a parent nor penalizes the returning view',async()=>{
+ const calls=[]
+ const pool=new HeightPool(async(url,signal,cell)=>{
+  calls.push(cell.z)
+  if(calls.length===1)await new Promise((resolve,reject)=>signal.addEventListener('abort',()=>reject(signal.reason)))
+  return {width:1,data:Uint8Array.of(128,21,0,255)}
+ })
+ const t=tile(39,-105,15),c=new AbortController()
+ const job=pool.get(t,c.signal)
+ c.abort()
+ await assert.rejects(job,{name:'AbortError'})
+ assert.equal((await pool.get(t,new AbortController().signal)).z,12)
+ assert.deepEqual(calls,[12,12])
+})

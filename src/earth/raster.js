@@ -148,14 +148,27 @@ async function readHeights(url,signal,source){
 // A DEM tile often serves several imagery tiles, a group of buildings
 // and the clearance strip. Release the request only with its last reader.
 export class HeightPool{
- constructor(read=readHeights,limit=64){
-  this.read=read;this.limit=limit
+ constructor(read=readHeights,limit=64,clock=Date.now){
+  this.read=read;this.limit=limit;this.clock=clock
+  this.retry=new Map()
   this.pending=new Map()
   this.ready=new Map()
  }
  async get(tile,signal){
-  signal.throwIfAborted()
-  const source=ancestor(tile,Math.min(tile.z,12)),id=tileId(source)
+  const start=Math.min(tile.z,12)
+  // A single missing height cell should not hide every street inside
+  // it. Share the coarser samples across all readers, including AGL.
+  for(let z=start;z>=Math.max(0,start-2);z--){
+   signal.throwIfAborted()
+   const source=ancestor(tile,z),id=tileId(source)
+   if(this.retry.get(id)>this.clock())continue
+   this.retry.delete(id)
+   try{return await this.cell(source,id,signal)}
+   catch{signal.throwIfAborted()}
+  }
+  throw Error('Elevation unavailable')
+ }
+ async cell(source,id,signal){
   const cached=this.ready.get(id)
   if(cached){
    this.ready.delete(id)
@@ -173,6 +186,12 @@ export class HeightPool{
     this.ready.set(id,raster)
     if(this.ready.size>this.limit)this.ready.delete(this.ready.keys().next().value)
     return raster
+   }).catch(error=>{
+    if(!controller.signal.aborted){
+     this.retry.set(id,this.clock()+15000)
+     if(this.retry.size>this.limit*3)this.retry.delete(this.retry.keys().next().value)
+    }
+    throw error
    }).finally(()=>{
     if(this.pending.get(id)===entry)this.pending.delete(id)
    })

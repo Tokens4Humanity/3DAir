@@ -207,7 +207,7 @@ export function makeTile(data,structures,freight){
  const cargo=data.cargo?.count?freight.make(data.cargo):null
  const bytes=2*arrays+(cargo?.bytes??0)+(data.heights?.byteLength??0)+(map?Math.ceil(image.width*image.height*4*(1+4/3)):0)
  return {bytes,map,mesh,cargo,uniforms,crop,source,count,estimated,reflective:data.reflective,roofs:data.roofs,inferredRoofs:data.inferredRoofs,
-  low:data.low,high:data.high,heights:data.heights,
+  low:data.low,high:data.high,heights:data.heights,coarseElevation:data.coarseElevation,
   dispose(){
    cargo?.dispose()
    mesh.removeFromParent()

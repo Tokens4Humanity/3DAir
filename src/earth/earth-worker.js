@@ -2,7 +2,7 @@ import {meanSeaLevel} from 'egm96-universal'
 import {project,unproject} from './geodesy.js'
 import {HeightPool,readImage} from './raster.js'
 import {loadCargo} from './cargo.js'
-import {meshGrid,sampleTile,elevation,renderedHeight} from './topography.js'
+import {meshGrid,sampleTile,renderedHeight} from './topography.js'
 import {canopies,landForTile,readCanopy} from './canopy.js'
 import {footprints,extrude} from './buildings.js'
 
@@ -12,7 +12,7 @@ async function sample({lat,lon},signal){
  if(Math.abs(lat)>85.051129)return
  const t=project(lat,lon,12)
  const raster=await pool.get(t,signal)
- return elevation(raster,t.x-raster.x,t.y-raster.y)+meanSeaLevel(lat,lon)
+ return sampleTile(raster,t)(0,0)+meanSeaLevel(lat,lon)
 }
 async function build(kind,tile,signal){
  if(kind==='sample')return Promise.all(tile.map(p=>sample(p,signal).catch(()=>undefined)))
@@ -44,7 +44,7 @@ async function build(kind,tile,signal){
   const ground=meshGrid(tile,segments,sampleTile(raster,tile),meanSeaLevel)
   const cargo=await loadCargo(tile,image,(u,v)=>renderedHeight(ground,u,v)).catch(()=>null)
   signal.throwIfAborted()
-  return {...image,...ground,cargo}
+  return {...image,...ground,cargo,coarseElevation:raster.z<Math.min(12,tile.z)}
  }catch(error){image.image.close();throw error}
 }
 
