@@ -2,7 +2,11 @@
 
 **Read [AGENTS.md](AGENTS.md) before starting.** It records the current rendering, flight and asset decisions. If your change alters a strategy, update that section and add a dated decision with evidence in the same pull request. Read the [license map](LICENSE.md) before distributing anything.
 
-GitHub includes the full browser fleet. Run [the map, Air mode and Aircraft Lab](README.md#run-locally) with `npm ci` and `npm run dev`. The standard local URLs include a shared Cesium preview. A personal browser token in `.env.local` takes priority. The [flight test directory](docs/EVALUATION.md) and [benchmark protocol](docs/PERFORMANCE.md) let you compare the same views across machines.
+GitHub includes the full browser fleet. Run [the map, Air mode and Aircraft Lab](README.md#run-locally) with `npm ci` and `npm run dev`.
+Open scenery needs no account or key.
+A configured Google Maps browser key enables an optional billable layer.
+Follow the [source terms](docs/SOURCES.md#open-scenery-sources).
+The [flight test directory](docs/EVALUATION.md) and [benchmark protocol](docs/PERFORMANCE.md) let you compare the same views across machines.
 
 ## Request the aircraft library
 

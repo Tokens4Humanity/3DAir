@@ -6,15 +6,21 @@ Review [LICENSE.md](LICENSE.md) and [the source record](docs/SOURCES.md) togethe
 
 - The combined client uses GPLv3. The rig and gear-panel modules allow GPLv2 or later. Choosing v3 permits inclusion of Apache 2.0 components, as described in the [Apache Software Foundation compatibility guidance](https://www.apache.org/licenses/GPL-compatibility.html). Keep the [GPLv2](public/models/GPL-2.0.txt) and [GPLv3](public/models/GPL-3.0.txt) texts.
 - The adapted Geowatch satellite layer keeps its [Apache 2.0 license](public/vendor/LICENSE) and [NOTICE](public/vendor/NOTICE). Leaflet and Inter retain their [BSD and SIL font terms](public/vendor/licenses.txt). The Tokens4Humanity globe and wordmark in `public/brand/` and the 3DAir mark identify the official project. They are separate from the software licenses.
-- Each dependency in [package-lock.json](package-lock.json) retains its own terms. Carry applicable license and notice files into any distributed build. Examples include CesiumJS under Apache 2.0 and Three.js under MIT. Keep Cesium and map-provider attribution visible.
+- Each dependency in [package-lock.json](package-lock.json) retains its own terms. Carry applicable license and notice files into any distributed build. The Earth renderer uses [Three.js](https://github.com/mrdoob/three.js/blob/dev/LICENSE) under MIT, [NASA AMMOS 3D Tiles Renderer](https://github.com/NASA-AMMOS/3DTilesRendererJS/blob/v0.5.5/LICENSE) under Apache 2.0 and the [Draco decoder](https://github.com/google/draco/blob/main/LICENSE) under Apache 2.0.
+  Keep map-provider attribution visible.
 - Conversion scripts that adapt upstream code, including the LiveSFO converter, and any build scripts or linked helpers required as corresponding source retain the applicable GPL or upstream terms. Existing notices and rights take precedence over the standalone-tool terms. Client-linked QA and build helpers authored here are provided under GPLv3 to the extent they form part of that client. No restriction on AI tools applies to independent uses of GPL code.
 
 ## Aircraft, imagery and data
 
-- The [base catalog](public/data/catalog.json), [detailed catalog](public/data/detail.json), [fleet credits](public/fleet/credits.json), [general aviation](public/data/ga-credits.json), [reference builds](public/data/reference-credits.json), [marks](public/marks/credits.json) and [aircraft inputs](assets/aircraft-sources.json) record source, authorship, changes and license information. The screenshot in the README shows the Delta A220-100, selector `a221/delta`, with the CSeries-modern package credited in the fleet record. Airline and manufacturer names and marks belong to their respective owners.
+- The [base catalog](public/data/catalog.json), [detailed catalog](public/data/detail.json), [fleet credits](public/fleet/credits.json), [general aviation](public/data/ga-credits.json), [reference builds](public/data/reference-credits.json), [marks](public/marks/credits.json) and [aircraft inputs](assets/aircraft-sources.json) record source, authorship, changes and license information. The Air mode image shows a Delta Connection Embraer 170 over New York.
+  The Aircraft Lab image shows the Delta A220-100, selector `a221/delta`, with the CSeries-modern package credited in the fleet record. Airline and manufacturer names and marks belong to their respective owners.
 - The fleet includes [FlightGear models via Flightradar24](https://github.com/Flightradar24/fr24-3d-models), [LiveSFO](https://github.com/LiveSFO/fleet-source), FGAddon and other works under GPLv2, GPLv2-or-later, GPLv3 and other licenses. Keep the [amvlab notice](public/models/amvlab-LICENSE.txt). A license on the viewer does not automatically relicense an aircraft or its artwork.
 - Flight observations and extracts from adsb.lol, OpenStreetMap and Overture have their own ODbL attribution and database obligations. The [data record](docs/SOURCES.md) also identifies OurAirports, NOAA, GeoNames, NASA, Open-Meteo, weather, registry and technical sources. Generated audio is listed in the [sound manifest](public/sound/sources.json).
-- No Google Photorealistic 3D Tiles, Cesium terrain archive, third-party access key or production CAD is included in this repository. Streaming services require their own permissions.
+- Read the [scenery record](docs/SOURCES.md#open-scenery-sources) for the original rights, modifications, dates and required credits for terrain, surveys, canopy and structures.
+  The bridge measurements derived from Overture remain available under ODbL.
+  The adapted GeoSampa imagery remains under CC BY-SA 4.0.
+  No streamed tiles, third-party access key or production CAD is included in this repository.
+  Streaming services require their own permissions.
 
 ## Before distributing a viewer or a model
 

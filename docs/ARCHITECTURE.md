@@ -2,7 +2,8 @@
 
 Select a flight on the satellite map and the camera descends to an exterior view of the aircraft. 3DAir updates **flight position**, **aircraft appearance** and **scenery** independently. If a paint kit is missing, tracking continues. If reports go stale, the aircraft holds its position while you orbit and inspect the scene.
 
-This guide describes the local build on 28 December 2026. Paths are relative to `~/Projects/3Dair`. Flight links open on this Mac while the local server is running. See [local setup and verification](#running-and-verifying-3dair).
+Paths in this guide are relative to the repository.
+Flight links use the [local development server](#running-and-verifying-3dair).
 
 ## From a click to a flight
 
@@ -22,13 +23,15 @@ The browser runs JavaScript modules and renders each frame locally. A Node.js se
 | Component | Responsibility and reason |
 | --- | --- |
 | `index.html` and `src/main.js` | Own the map, selection, playback clock, Air mode and return to the map. One active selection prevents two camera transitions from competing. |
-| `src/map.js` and `public/vendor/geowatch-satellite.js` | Combine Leaflet 1.9.4 navigation with the Geowatch satellite renderer and Esri World Imagery. The bundled renderer lets 3DAir run independently of the neighboring Geowatch project. |
-| `src/world.js` and `src/aircraft.js` | CesiumJS 1.148.1 places scenery on Earth. Three.js 0.188.0 draws the selected exterior at close range. The split preserves geographic scale and fine mechanical detail. |
+| `src/map.js` and `public/vendor/geowatch-satellite.js` | Combine Leaflet navigation and Geowatch rendering with the shared open imagery selector. |
+| `src/world.js` and `src/aircraft.js` | Keep the exterior in local metres and share a Three.js renderer with the Earth and inset. |
+| `src/earth/` | Select visible regions, schedule work, build open scenery, adapt the optional photographic provider and composite each frame. |
 | `fleet.html` and `src/hangar.js` | The aircraft library uses the same exterior loader, materials and moving parts as Air mode. A finish can be examined under controlled light without using live traffic requests. |
 | `requests.html` and `src/requests.js` | Show missing types, missing paint and loading failures, with counts and a CSV export. The catalog gives the next aircraft build a measurable priority. |
-| `vite.config.js` and `server/traffic.mjs` | Vite serves five page entries and the local API in development and preview. It also copies Cesium’s script, workers, assets, widgets and supporting files under `/cesium/` so they remain version matched. |
+| `vite.config.js` and `server/traffic.mjs` | Vite serves five pages and the local API in development and preview. The build includes the workers and decoder assets. |
 
-The public deployment uses Workers Static Assets for pages, scripts, textures, detailed aircraft and Cesium’s runtime files. A Worker delivers the base models and gear GLBs from a release-specific prefix in a private R2 bucket. D1 holds aggregate model requests and indexed technical data. A code deployment never needs the private Blender workspace.
+The public deployment uses Workers Static Assets for pages, scripts, textures and detailed aircraft.
+A Worker delivers the base models and gear GLBs from a release-specific prefix in a private R2 bucket. D1 holds aggregate model requests and indexed technical data. A code deployment never needs the private Blender workspace.
 
 The map has two independent drawing layers. The satellite canvas loads tiles nearest the viewport center first, fills gaps with an available parent tile and limits decoded images in memory. A second canvas draws moving aircraft with spacing and pointer hit testing. This lets aircraft move without repainting the map underneath. Longitude wrapping keeps navigation continuous across the date line.
 
@@ -47,6 +50,7 @@ The local server validates inputs, combines identical requests already in progre
 | `/api/details` | adsbdb aircraft metadata and plausible airports for a callsign. A route label provides context. Only the track supplies position. |
 | `/api/airframe` | A technical lookup against FAA registration records. The server also reconciles eligible Brazilian records with ANAC data. Local indexes are optional. Production uses batched D1 lookups and keeps the original flight if a lookup fails. |
 | `/api/stations` and `/api/roads` | Nearby NOAA observations and compact road geometry for the illuminated night scene. |
+| `/api/canopy` | Read a bounded height block from the open canopy survey for a visible cell. |
 | `/api/config` and `/api/model-requests` | Browser scene configuration and aggregate counts of model and paint requests. Local SQLite and production D1 keep separate histories. |
 
 ### Why updates have different speeds
@@ -100,49 +104,99 @@ A plane crossing a mountain ridge can maintain its altitude above sea level and 
 | Mean sea level (MSL) | The card estimates `geometric feet − N / 0.3048`. Missing inputs produce a labeled geometric or pressure reading. Pressure altitude can differ materially from true height. |
 | Above ground level (AGL) | The viewer subtracts local terrain height from scene height in the same vertical reference. This drives low-altitude detail, camera clearance and visual cues such as landing gear. |
 
-When terrain matters, `src/clearance.js` requests nine Cesium World Terrain samples along roughly 14 seconds of travel, bounded to 680–3,600 m. The viewer interpolates the ground beneath the plane. If needed, it raises the rendered airframe by its ground reference and limits the camera against the local ground estimate plus 12 m. The flight details retain the original readings and flag a limited 3D height. A terrain strip cannot resolve every building, bridge or bump in a textured city mesh.
+When terrain matters, [the clearance probe](../src/clearance.js) requests nine heights along about 14 seconds of travel.
+The strip spans 680 to 3,600 m.
+The worker reads Terrarium samples at pixel centres and adds the EGM96 geoid separation to put each height on the ellipsoid.
+It shares elevation cells with terrain, buildings and trees.
+A missing cell falls back by up to two levels.
+Only a known all-ocean area can use zero metres above mean sea level without samples.
 
-On the runway, a ground report or a slow, level roll can use the photorealistic surface already in view. [Cesium3DTileset.getHeight](https://cesium.com/learn/cesiumjs/ref-doc/Cesium3DTileset.html#getHeight) reads loaded meshes without requesting more tiles. The probe rejects differences over 3 m from terrain, limits retries during refinement and reuses a stable sample until the aircraft moves. When a report aligns with the strip at up to 60 kt and within 120 ft/min of level, a reading at wheel height relative to the runway can close a visual gap of up to 3 m. The reported track and altitude stay intact.
+A matched runway takes priority when its along-track position and elevation are valid.
+On the ground or in a slow, level roll, the probe can compare that estimate with the visible triangles of the open terrain.
+It uses the same diagonal as the renderer, rejects differences over 3 m and limits retries while the surface refines.
+It never reads height from the photographic city model.
+The aircraft card keeps the source observation even if a clearance limit raises the rendered model or camera.
+This protects the view from some terrain errors but cannot detect every obstacle.
+A graphics or tab pause cancels pending work and preserves completed samples at the current location.
+A new selection discards them.
 
-## The camera and both renderers
+## Cameras and rendering
 
 ### A single transition into Air mode
 
-`src/main.js` starts following the aircraft during selection. The satellite view centers over about 1.75 seconds while `FlightWorld` prepares the scene. The map passes its visible ground footprint in metres to Cesium. The initial overhead camera fits that footprint, and `GroundView` in `src/streaming.js` checks coverage across the view. The readiness check allows at least three frames and has a roughly 7.3-second wait limit for that stage. Asset loading and finer detail can extend beyond that interval.
+[Selection](../src/main.js) follows the moving aircraft while the map centres over about 1.75 seconds.
+The map passes its visible footprint in metres to [FlightWorld](../src/world.js).
+The initial overhead camera fits that area.
+[GroundView](../src/streaming.js) checks coverage in the active frustum for at least three frames.
+This stage waits up to roughly 7.3 seconds.
+A slow provider may continue filling the ground after the transition.
 
-The map marker fades into the exterior, the camera turns along the shorter arc and the view descends to the aircraft over about 2.9 seconds. A slow frame advances the camera animation by at most 70 ms. The position clock continues to follow report time. This separation prevents a texture upload from skipping a large part of the descent.
-
-Every asynchronous result belongs to a selection. Returning to the map or switching aircraft invalidates late work. The map pauses after the handoff. Going back restores the map and fades the sound. Reduced-motion and restored views use a shorter path. During development, `server/flight-refresh.mjs` protects an active flight from a reload on covered source edits. Reload deliberately when checking those changes.
+The map marker fades into the exterior.
+The camera follows the shorter arc and descends over about 2.9 seconds.
+A slow frame advances this animation by at most 70 ms while the position clock keeps running.
+Reduced motion and restored views take a shorter path.
+Returning to the map invalidates late callbacks and fades the sound.
+During development [the refresh guard](../server/flight-refresh.mjs) protects an active flight from automatic reloads on covered source edits.
+Reload deliberately to see those edits.
 
 ### Align a metre-scale aircraft with a planet
 
-Cesium renders Earth in Earth-centered coordinates. Three.js draws the selected aircraft on a transparent canvas around a local origin. With the unrotated aircraft pointing along **−Z**, positive X points right and positive Y points up. The local offset `(x, y, z)` maps to east, north and up as `(x, −z, y)`. Cesium transforms that offset at the aircraft’s longitude, latitude and ellipsoid height.
-
-Both cameras share the target, offset, aspect ratio and field of view. The airframe uses heading and roll, with pitch estimated from motion. The lighting uses the same Sun direction. This keeps small parts such as a fan blade or light lens stable at close range. The two canvases have independent depth buffers, so a building in Cesium cannot hide part of the selected exterior automatically. For nearby aircraft, `src/nearby.js` passes a cropped image and depth into Cesium before atmospheric shading, allowing a ridge or cloud to obscure them.
+The [WGS84 frame](../src/earth/geodesy.js) follows the aircraft.
+Its axes point east, up and south.
+The CPU combines Earth-centred translations, the local frame and the camera in double precision.
+Each tile keeps single-precision vertices near its own centre.
+The exterior stays near the local origin throughout the flight.
+Both perspective cameras use the same position, focus, aspect ratio and vertical field of view.
+The shadow, shoreline, traffic and cloud shaders share that pose.
 
 ### Image quality and the GPU
 
-WebGL 2 supports both engines, the custom atmosphere shaders and the shared Cesium overhead pass in the same browser. Both graphics contexts request high-performance graphics. The browser and operating system choose the device. The quality setting targets about **8.29 million pixels per main drawing surface**, with a maximum scale of 2.5 times the CSS dimensions. The scale is `min(2.5, √(8,294,400 / (width × height)))`. With quality off it is 1. A 4K target describes the drawing buffer. It cannot provide detail absent from a source mesh or photograph.
+Air mode uses one WebGL 2 context.
+The exterior loader owns its renderer.
+[EarthRenderer](../src/earth/composite.js) borrows it for four steps.
 
-Cesium applies FXAA edge filtering. Automatic multisampling uses a single sample for moving scenery at a render scale of at least 1.6 and four samples otherwise. The full-edge option keeps four. The exterior has its own antialiasing, filmic tone mapping, reflections and self-shadowing. This allocates work differently to a fast-moving ground view and the aircraft that stays in focus.
+1. Draw the visible terrain, structures and vegetation or the photographic mesh into a colour and depth target.
+   The surface shaders store logarithmic eye distance, with a far plane that follows the horizon between 60 and 240 km.
+2. Reconstruct the ray and distance for each pixel.
+   Combine ground, city light, aircraft shadow, water, traffic, atmosphere and cloud layers.
+3. Clear depth and draw the selected aircraft with its own short near plane and linear depth.
+   This preserves the close view of the exterior.
+   A building cannot hide the selected aircraft.
+4. Composite the north-up circle into its viewport, reusing the last ground image between updates.
+   Restore the original target and viewport even if the inset fails.
 
-The current scene has no translucent Cesium models that need order-independent blending. It draws clouds, water and nearby traffic in a depth-aware post-process and handles the selected aircraft in Three.js. The widget disables [order-independent translucency](https://cesium.com/learn/cesiumjs/ref-doc/CesiumWidget.html) and [screen depth picking](https://cesium.com/learn/cesiumjs/ref-doc/Scene.html#useDepthPicking). Normal scene depth stays available. Inspect uses a Three.js ray and wheel contact uses loaded tile geometry. Revisit these settings if translucent models or geography picked with `scene.pickPosition` enter the scene.
+The display scale is at most 2.5, with a cap of 8,294,400 pixels.
+Automatic ground multisampling uses one sample during motion at scales of 1.6 or higher and requests four otherwise.
+The full setting requests four throughout.
+Browser and OS policies determine which GPU and sample counts are available.
 
 ### When a frame can rest
 
-`src/render-demand.js` checks the exterior and Earth separately. Only a paused replay at the end of the camera approach can rest. The exterior responds to changes in simulation time, camera, lighting, paint, aircraft, rig and size. Photorealistic Earth also waits for pending downloads, decoding, the displayed inset and the final ground detail. Lighting, atmosphere, changing shadows, shoreline data, layer controls and the tile diagnostics can wake it.
-
-During a settled pause, [Cesium explicit rendering](https://cesium.com/blog/2018/01/24/cesium-scene-rendering-performance/) checks for deferred work about four times a second. 3DAir still observes input every animation frame. A drag, zoom, seek or resume can draw on the next frame. The browser retains the last presentation, with no additional screenshot cache. A stale live report is still a live session. It keeps drawing, as do the terrain fallback and the globe-only diagnostic.
-
-See [the landing study](LANDING.md) for what a separate spectator camera would need and [the measured results](VERIFICATION.md#flight-rendering-on-main) for the current renderer.
+[ReplayFrames](../src/render-demand.js) checks both cameras, time, exterior state, asynchronous scenery, sky, water and lighting.
+It batches arrivals and allows a final shadow or reflection pass before a paused scene goes idle.
+A camera move, arrival or setting change can wake it.
+On a hidden tab the flight stops submitting frames, suspends requests and mutes sound.
+On WebGL loss, [graphics cleanup](../src/earth/graphics.js) releases GPU resources while the old context is still lost.
+Retained CPU data and the current selection rebuild the first restored frame.
+The renderer updates transforms for each new set of casters before drawing.
 
 ## Scenery, lighting and weather
 
-CesiumJS selects and draws tiles in the browser. Cesium ion provides access to the configured datasets. The renderer requests detail as the view changes, so one flight can cross large regions without a local copy of the world.
+**Open terrain** is the default and works without a key.
+The [map and flight selector](../src/earth/raster.js) uses global imagery and regional aerial surveys where available.
+The [Earth worker](../src/earth/earth-worker.js) builds a skirted grid, fits building parts to Overture footprints and places trees at supported peaks in the canopy height data.
+[Reconstruction](EARTH.md) describes the inputs, estimates and limits.
+Coverage and survey dates vary.
+A low approach outside a detailed region can show blurry ground, missing buildings or incorrect heights.
 
-**Photorealistic mode** streams Google Photorealistic 3D Tiles through Cesium ion. A tile contains a textured surface reconstructed from imagery. This gives city blocks, slopes and skylines geographic context. Near a runway, cars or thin objects can look fused to the pavement. If the finest available tile already contains that shape, extra memory and a sharper display preserve the same flaw.
+**Google Photorealistic 3D Tiles** is an optional, billable layer.
+A configured browser can select it in Layers or with `terrain=photo`.
+The [adapter](../src/earth/google.js) uses NASA AMMOS 3D Tiles Renderer, direct Google Maps authentication and the bundled glTF decoder.
+One tileset serves both cameras.
+The viewer displays the supplied colours and credits, disables sibling and ancestor preloads and does not extract geometry, sample heights or persist provider tiles.
+A missing key or failure to start the photographic layer selects open terrain.
 
-**Terrain mode** combines Cesium World Terrain, Esri imagery and OpenStreetMap buildings through Cesium. Building geometry is enabled below 5,800 m of scene altitude. Separating elevation, imagery and buildings keeps the terrain usable where reconstructed surfaces are poor. The viewer can select this mode and the app also uses it if the photorealistic layer cannot initialize. The terrain probe used for clearance can run even when the visible surface is Google’s mesh.
+Read [source terms and credits](SOURCES.md#open-scenery-sources) before changing a provider.
 
 | Visual layer | Data and interpretation |
 | --- | --- |
@@ -157,62 +211,83 @@ Provider credits remain visible with the scene. The two scenery modes, weather o
 
 ### Decide what needs detail
 
-3DAir asks Cesium to refine parts of a hierarchy of tiles. The useful question is how much a tile’s geometric error would show on screen. A lower **screen-space error** target asks for finer children. A large parent can give a continuous view while those children are still arriving.
+The [open selector](../src/earth/coverage.js) walks XYZ tiles for each camera independently.
+It tests a conservative sphere and oriented bounds against the Earth-space frustum.
+The inset also clips selection to a disk.
+The renderer tightens height bounds as grids arrive.
+It compares projected tile width with the available image resolution and the current lens.
+Municipal 512 px images cover twice the width of a 256 px tile at the same texel density.
 
-Both cameras keep the existing ground visible until a complete set of higher-resolution tiles can replace it. `src/world.js` sets [Cesium’s level-of-detail skipping](https://cesium.com/learn/cesiumjs/ref-doc/Cesium3DTileset.html#skipLevelOfDetail) to false throughout the flight. This keeps sky from showing through a partially updated surface during a zoom or turn. The tradeoff is that a sharper patch may wait for its neighbours, and completing a set can require additional downloads.
+The first pass requests a continuous coarse layer and the visible final detail.
+It skips intermediate levels with no immediate use.
+If a late tile leaves a gap beside a sharper neighbour, the renderer [borrows part of an ancestor](../src/earth/patches.js).
+The patch uses the parent's triangles and texture coordinates.
+It leaves the sharp neighbour visible.
+Only the current cameras' patches survive.
 
-For a low, oblique approach, `src/streaming.js` briefly gives the nearby ground and sides more priority and relaxes detail toward the horizon. A large turn can trigger the same treatment. The settled main-view target varies from about 5.75 pixels low down to 7.5 at cruise. Recent views help avoid repeatedly treating a familiar direction as a new skyline.
-
-Google supplies whole textured meshes and hierarchy metadata. The viewer can decide which level to request. It cannot remove a parked car or individual street detail from a mesh before download. In photorealistic mode the alternate terrain surface, alternate imagery and OSM building layer are hidden. The 2D satellite renderer is suspended after entry.
+The [photographic adapter](../src/earth/photo.js) instead uses the tileset's geometric error hierarchy and the two cameras' projected error.
+It bounds distant error relaxation so the skyline across a river can still refine.
+The two engines use different error metrics and different units for memory accounting.
 
 ### Which view gets the next request
 
-`src/visible-requests.js` defers new photorealistic tile requests briefly while the camera sweeps through a large turn. Cesium still selects, draws and processes resident tiles. The window starts at 48° of remaining camera motion and ends by 180 ms or when the angle falls to 18°. The final part of a return to a familiar view can defer edge requests until within 0.4° or 490 ms from the start. A continuous drag cannot restart that timer until the camera catches up.
+[OpenSurface](../src/earth/open.js) queues the flight camera first, then the inset.
+The worker transfers image bitmaps, typed arrays and packed instance transforms.
+Each resource has a cancellation signal.
+Shared height reads stop when the last consumer leaves.
+An obsolete job releases its result even if decoding could not be interrupted.
 
-The main camera retains priority while it has a request backlog. The visible inset refines more frequently when that backlog clears and decoding has room. On a fine-pointer device reporting at least 8 GB of memory and eight logical processors, a steady camera with queued work can temporarily use 60 Google tile requests in flight instead of 44. Data Saver, a reported slow connection, a frame longer than 52 ms or 96 tiles processing disable the increase. The [Cesium scheduler](https://cesium.com/learn/cesiumjs/ref-doc/RequestScheduler.html) allows six additional slots for other work during the call. Its normal limits return immediately afterwards, including after an error. This does not change traffic polling or request a new view.
+A short hold across an unfamiliar fast turn lets the renderer use resident data before requesting another skyline.
+The photographic layer has its own download queue, cache and per-origin limits.
+The open layer separates terrain, building and canopy loads.
+The city services have independent request limits and cooldowns.
+Both paths stop scheduling the inset when it closes.
 
 ### What the globe does
 
-The circular globe is a live north-up second camera in the **same Cesium scene**. `src/overhead.js` draws it into an 896 × 896 offscreen surface for display in the circle. It sees the ground around the aircraft even when the main camera faces the horizon. Both views share loaded scenery. In terrain mode, `src/ground-pass.js` keeps the cameras’ selection histories separate while using the same terrain tree.
+The circular globe is a second north-up camera on the same resident scenery.
+[OverheadView](../src/overhead.js) renders into an 896 × 896 target.
+It shifts its last capture as the aircraft moves and batches updates when the flight camera is busy.
+The marker uses the selected exterior and paint when available, enlarged for legibility.
+The blue outline estimates the ground footprint.
+Click a direction to look toward it or the centre to look down.
 
-The main camera gets priority during a turn. The overhead view refreshes in batches and follows the aircraft between draws. Its center marker uses the selected exterior and paint, enlarged for legibility when available. The blue outline estimates the main camera’s footprint. Click a direction to look toward it or click the center for a north-up view.
-
-The overhead view defaults to **1×**. Its ground radius grows with AGL from about **375 m to 43 km**. A link with `globeRadius=2` widens the radius to **750 m to 86 km** for that flight. The smaller default reduces the area competing for tile memory by about 75% on level terrain. Network use depends on the view, depth and terrain. In the optional 2× view, the outer region receives progressively less detail as altitude rises, with adjustments across 300–950 m and 1,800–5,300 m AGL. On short final, nearby features merit more samples. The radius is a camera footprint, never a promise that every tile within it is resident at full resolution.
+The normal **1×** radius grows from about **375 m to 43 km** with ground clearance.
+Only `globeRadius=2` widens it to **750 m to 86 km** for the selected view.
+The larger footprint covers about four times the area.
+The main lens and traffic radius stay unchanged.
+Close the circle or press **O** to stop its pass.
+**360°** restores it.
+Check the saved visibility setting before comparing runs.
 
 ### What stays in memory
 
-`src/scenery-memory.js` uses device memory hints, logical processors, pointer type and recent turns to set Cesium’s tile budget. With a fine pointer, at least six logical processors and at least 32 GB reported memory, the default globe uses targets of 2,304 MiB at rest, 3,072 MiB during turns and 4,608 MiB during sustained orbit. At 2× these targets rise to 3,072 MiB and 3,840 MiB for rest and turns, with the same orbit target. These are adjustable targets with separate overflow. After recent turns, the extra budget holds for 45 seconds before tapering off. Actual memory use depends on the loaded scene.
+[Scenery budgets](../src/scenery-memory.js) depend on reported RAM, logical processors, pointer type and recent turns.
+With a fine pointer, six or more processors and at least 32 GB of reported RAM, the steady, turning and sustained orbit targets are 2,304 / 3,072 / 4,608 MiB at 1× and 3,072 / 3,840 / 4,608 MiB at 2×.
+Smaller devices use lower targets.
+Turn capacity holds for 45 seconds, then tapers by 32 MiB every half second.
+The 2× inset starts at 65% sampling on compact displays with a short side up to 540 CSS pixels and a turn budget up to 1,792 MiB.
 
-Smaller devices use lower targets. On compact displays with a short side up to 540 CSS pixels and a turn budget up to 1,792 MiB, the optional 2× globe begins at 65% of its desktop sampling target. Its radius and the flight camera stay the same. The viewer also watches for repeated eviction and reloading.
-
-Press **O** or close the globe to stop its extra rendering. **360°** restores it. The setting persists in the browser. The app uses the visible cameras and the active Cesium tile cache. It maintains no separate offline archive of Google tiles.
+These figures guide eviction.
+The open [tile stores](../src/earth/tile-store.js) retain visible entries and release less recently used resources under pressure.
+An empty city or vegetation record costs little but still has a count limit.
+Resident vector layers keep their spatial identity even where imagery stops one level earlier.
+The photographic renderer has a separate overflow allowance.
+The figures exclude other memory such as the aircraft, framebuffers and browser overhead.
+Use the [measurement protocol](PERFORMANCE.md) before comparing devices.
 
 ## Measuring reuse
 
-A frame is redrawn whenever you orbit. A redraw alone tells you nothing about downloads. A previously loaded tile may still be available, a coarse parent may need a sharper child, or an evicted tile may have to load again. A moving aircraft can also bring different ground into view at the same camera angle. In a moving Newark test only 367 of 1,019 original tiles were visible on return, even though none had been evicted.
+A frame is redrawn whenever you orbit. A redraw alone tells you nothing about downloads. A previously loaded tile may still be available, a coarse parent may need a sharper child, or an evicted tile may have to load again. A moving aircraft can also bring different ground into view at the same camera angle.
 
 ### Two checks you can repeat
 
-1. **Isolate the globe.** Open the [Manhattan globe test](http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day&tiles=globe). Wait for **Ready** and **0 flight tiles**. Choose **Show flight view** and orbit while Google 3D streaming is paused. This reveals what the globe alone supplied. Choose **Load full detail** to see how much of the finished view used exact matches and where the starting image used coarser parents.
+1. **Isolate the globe.** Open the [Manhattan globe test](http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day&tiles=globe). Wait for **Ready** and **0 flight tiles**. Choose **Show flight view** and orbit with downloads held. This reveals what the globe alone supplied. Choose **Load full detail** to see how much of the finished view used exact matches and where the starting image used coarser parents.
 2. **Turn away and return.** Open the [paused Newark approach](http://127.0.0.1:5183/?replay=UAL441&t=348&bearing=0&elevation=8&pause=1&sun=day). After the view settles, press **T** for **Tile activity**. Choose **Turn 180°**, wait for refinement and select **Return**. Compare original tiles retained, original tiles reloaded and additional transfer. Pausing keeps the location fixed.
 
 **Last turn** in **Layers → Flight data and credits → Rendering and signal** answers a narrower question. It counts newly visible tiles previously seen overhead. `src/overhead-metrics.js` and `src/tile-activity.js` track tile instances and loading events so a reloaded object is distinguishable from a retained one.
 
-### Recorded results with the optional 2× globe
-
-These Chrome measurements on a Mac used a 1,512 × 875 CSS viewport, a 3,780 × 2,187 drawing buffer and the daylight override. Initial transfer includes Google 3D meshes and hierarchy metadata until both views settle. The last column comes from **separate runs** that played 20 seconds from a settled view, then allowed pending refinement to finish. All transfers are decimal MB and exclude unrelated layers.
-
-| Recorded view | Globe radius | Initial Google 3D | Added over 20 s |
-| --- | ---: | ---: | ---: |
-| Blue Ridge, DAL988 at 180 s | 86 km | 119.8 MB | 5.2 MB |
-| Manhattan, RPA5753 at 132 s | 10.8 km | 268.6 MB | 104.5 MB |
-| Newark, UAL441 at 348 s | 1.16 km | 258.5 MB | 80.7 MB |
-
-**Altitude and scene density matter more than radius alone in these examples.** Over the Blue Ridge, all measured mesh bounds exceeded a kilometre in diameter. At Newark, roughly 128 m above ground, 4,071 of 5,351 loaded meshes had bounds below 100 m. Bounding diameter describes geographic extent. It does not measure the smallest feature visible in a texture.
-
-The controlled [Newark globe test](http://127.0.0.1:5183/?replay=UAL441&t=348&bearing=0&elevation=8&pause=1&sun=day&tiles=globe&globeRadius=2) supplied **311 of 311** final tiles within 580 m and **619 of 1,325** across the full view. The paused reveal needed zero new Google tile requests. In a separate 180° return test, all **1,325** original tiles were retained with zero original reloads, yet other requests transferred **2.8 MB**. This is how a successful return can still show network activity.
-
-Tile counts weigh large and small tiles equally. They cannot be read as a percentage of sharp screen pixels. Device limits, weather, network conditions and camera angle affect the outcome. The measurements and their protocols are recorded in `docs/VERIFICATION.md`.
+See [the recorded comparisons](VERIFICATION.md#globe-only-and-return-tests-at-the-default-radius) for coverage, transfer and the limits of a memory-only preview.
 
 ## Aircraft and airline paint
 
@@ -318,19 +393,23 @@ The flight hum holds a steady shaft pitch. Circling from the intake toward the e
 
 ### Local setup
 
-Use the generated `public/` assets, a hardware-accelerated WebGL 2 browser and internet access for live data and Earth imagery. The checked environment uses Node.js 25.9.0 and Chrome on an Apple M4 Pro. For the locked dependencies, use Node 22.17 or newer in the 22.x line, or Node 24 or later, with built-in SQLite. Use `npm ci` for a clean install from `package-lock.json`. With dependencies already present, start with `npm run dev`.
+Use the checked-in web assets, a hardware-accelerated WebGL 2 browser and an internet connection.
+The locked toolchain needs Node 22.17 or newer in the 22.x line, or Node 24 or later, with built-in SQLite.
 
 ```sh
-cd ~/Projects/3Dair
 npm ci
 npm run test:code
 npm run assets:verify
 npm run dev
 ```
 
-Open the [test directory](http://127.0.0.1:5183/evaluation.html), [aircraft licenses](http://127.0.0.1:5183/license.html), [map](http://127.0.0.1:5183/), [aircraft library](http://127.0.0.1:5183/fleet.html) or [request catalog](http://127.0.0.1:5183/requests.html). The port is fixed because the browser token is origin-restricted. A fresh checkout works without an environment file. Use `.env.example` as a template only for overrides. Keep existing settings.
+Open the [test directory](http://127.0.0.1:5183/evaluation.html), [aircraft licenses](http://127.0.0.1:5183/license.html), [map](http://127.0.0.1:5183/), [aircraft library](http://127.0.0.1:5183/fleet.html) or [request catalog](http://127.0.0.1:5183/requests.html). The standard development port is 5183.
+A fresh checkout requires no environment file.
+Use `.env.example` as a template for overrides.
 
-- **`CESIUM_ION_TOKEN`** reaches the browser through `/api/config`. A personal value takes priority. If blank on the standard local URLs, Vite requests a separate shared token from `https://3dair.org/api/cesium-preview`. The token grants asset-read access to Google Photorealistic 3D Tiles, Cesium World Terrain and OSM Buildings. Set `CESIUM_PREVIEW=off` to skip this fallback. The production site has its own origin-restricted browser token.
+- **`GOOGLE_MAPS_API_KEY`** is optional and reaches the browser through `/api/config`.
+  Restrict an existing key to the Map Tiles API and permitted HTTP referrers before enabling the layer.
+  Review provider terms and billing first.
 - **`ADSB_LOL_KEY`** is optional and server-only. Keep it out of browser-exposed variables. Use **`ADSB_LOL_PLAN=clearance`** with the corresponding key. The regional setup also runs anonymously.
 - **`MODEL_REQUESTS_DB`** can direct the local SQLite catalog to a separate file for isolated testing. Keep local credentials, technical indexes, private source files and model weights outside `public/`.
 
@@ -343,16 +422,20 @@ FULL_TEXTURE_TEST=1 npm test
 npm run build
 ```
 
-On December 30, 2026 main passed **150 tests** with full texture checks and completed the production build. These checks cover code and asset contracts. Browser review is still needed for appearance, sound, streaming and interactions. The recorded browser checks used Chrome on macOS, including phone-sized emulation. They do not establish results on physical phones, other browsers or other GPUs.
+These checks cover code and asset contracts.
+Check appearance, sound, streaming and interaction in a real browser as well.
+Phone emulation does not establish performance on mobile hardware.
 
 | Area touched | What to check |
 | --- | --- |
 | Tracking or map entry | Use `tools/follow-qa.mjs` and `tools/air-entry-qa.mjs`. Check the same transponder, an uninterrupted descent, stale and ground states, and a clean return to the map. |
 | Camera and studio | Use `tools/drag-test.mjs` and `tools/studio-qa.mjs`. Exercise all four held mouse drags and arrow keys. Inspect the underside, top, tail, engines and both paint states. |
 | Exterior, paint or sound | Use `tools/gear-bay-qa.mjs`, `tools/operator-qa.mjs` and `tools/audio-qa.mjs`. Inspect intermediate poses, markings and light attachment. Listen from front and rear and verify pause and mute. |
-| Streaming and Cesium | Use `node tools/flight-render-qa.mjs newark current --verify`, `tools/overview-qa.mjs`, `tools/globe-only-qa.mjs` and `tools/tile-detail-qa.mjs`. Check both scenery modes, credits, a hidden and restored globe, a paused return and a moving approach. |
+| Scenery | Run `node tools/flight-render-qa.mjs newark open --verify`, `tools/overview-qa.mjs`, `tools/globe-only-qa.mjs` and `tools/tile-detail-qa.mjs`. Check attribution, an inset close and restore, a paused return and a moving approach. |
 | Missing assets | Use `tools/requests-qa.mjs` and an isolated request database. Verify same-type recovery, visible substitution, one aggregate per deliberate selection and no entry for hover or replay. |
 
-The overhead pass depends on Cesium 1.148.1 traversal state, tile selection, framebuffer helpers and environment-lighting commands. Temporary settings must be restored even after a failed draw. A Cesium upgrade needs a visual and network check in both development and built preview, including night lighting, water and attribution.
+After renderer or decoder upgrades, check the [test directory](EVALUATION.md) in development and built preview.
+Test night lighting, water, attribution, memory and restoration of the renderer state after a failed inset draw.
+Keep photographic tests separate and report whether a restricted key was available.
 
 For asset work, verify Blender MCP with `node tools/mcp.mjs blender get_scene_info '{}'` before a Blender build. If a required MCP connection fails, pause that step and ask the project owner to restore it before continuing. Follow `docs/BUILD.md` for the ordered rebuild commands, including the files that a rebuild replaces. `docs/COVERAGE.md` describes a sampled traffic audit. `docs/VERIFICATION.md` contains the test protocols and machine-specific measurements. The executable catalogs and the locked dependency versions are the source of truth when this snapshot changes.

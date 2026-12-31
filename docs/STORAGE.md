@@ -1,6 +1,6 @@
 # What the aircraft download contains
 
-The GitHub checkout includes the full browser fleet. The private release has **2,351,629,992 bytes** (2.35 GB, 2.19 GiB) in 2,111 files. The development folder measured **30.77 GiB** before preparing this release. Its largest directories were testing artifacts, local tools, sources and intermediate builds. A contributor can run all eight recorded flights with the public checkout and the shared Cesium preview on port 5183.
+The GitHub checkout includes the full browser fleet. The private release has **2,351,629,992 bytes** (2.35 GB, 2.19 GiB) in 2,111 files. The development folder measured **30.77 GiB** before preparing this release. Its largest directories were testing artifacts, local tools, sources and intermediate builds. A contributor can run all eight recorded flights with the public checkout and a network connection.
 
 [Request access](../CONTRIBUTING.md#request-the-aircraft-library) · [Choose a download](../CONTRIBUTING.md#choose-a-download) · [Pinned revision](../assets/library.lock.json) · [Source notices](SOURCES.md)
 
@@ -60,6 +60,8 @@ This snapshot used disk space reported by `du -sk` on the original Mac, before c
 | Browser runtime, original project assets, local history, built app, installed packages and code | 4.03 GiB | Includes a second runtime copy in `dist/` and local Git objects |
 | **Development folder** | **30.77 GiB** | Before private release staging |
 
-The release contains verified inputs and outputs for evaluation and collaboration. It omits dependency installations, local histories, credentials, personal paths, third-party worktrees, weights, raw test captures and duplicate build trees. Terrain from Cesium and Google streams on demand. No Google tile archive is included.
+The release contains verified inputs and outputs for evaluation and collaboration. It omits dependency installations, local histories, credentials, personal paths, third-party worktrees, weights, raw test captures and duplicate build trees. The browser streams open scenery on demand.
+A configured installation can also stream Google Photorealistic 3D Tiles.
+No third-party Earth tile archive is included.
 
 When the library changes, regenerate the manifest and verify the remote file count, byte total, source coverage and clean installation. Update this page along with the pinned lock. A public deployment has separate [source and access requirements](CLOUDFLARE.md).

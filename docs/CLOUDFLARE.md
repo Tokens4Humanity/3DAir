@@ -4,29 +4,36 @@
 
 ## What runs where
 
-- Workers Static Assets delivers the five pages, scripts, textures, detailed aircraft, credits and Cesium runtime. Missing files return 404. Keep the existing paths, query strings, relative glTF dependencies, `/license` and `/license.html`.
+- Workers Static Assets delivers the five pages, scripts, textures, detailed aircraft, credits, Earth worker and mesh decoders. Missing files return 404. Keep the existing paths, query strings, relative glTF dependencies, `/license` and `/license.html`.
 - The [site Worker](../cloudflare/site.mjs) handles the [viewer API](EVALUATION.md#api-routes). It reads only `/models/*.glb` and `/mechanisms/gear/*.glb` from the private `AIRCRAFT` R2 binding. The production bucket has no public listing. GLBs use a release-specific cache key at the edge and revalidate by ETag in the browser. Fingerprinted files under `/assets/`, `/fleet/a/`, `/fleet/t/` and `/fleet/g/` can be cached for a year.
 - D1 binding `REQUESTS` stores aggregate model and paint requests and technical equipment fields. A request records kind, type, brand, displayed alternative, count and dates. It accepts no individual flight or user identifiers. FAA lookups require matching registration and transponder address. Brazilian records also require a matching national address block and reported type. A failed registry lookup leaves the flight intact.
-- Google and Cesium scenery streams to the viewer. Keep credits visible. Exclude third-party Earth tiles, Hugging Face credentials, original art, registry downloads, Blender files, private archives and local environment files from the site and bucket. Browser models are public and can be copied. See the [source guide](AIRCRAFT-RIGHTS.md).
+- The browser streams open imagery, elevations and building footprints.
+  The Worker reads bounded canopy blocks and road ranges for requested areas.
+  The optional Google layer connects directly from the browser.
+  Keep [credits](SOURCES.md#open-scenery-sources) visible. Exclude third-party Earth tiles, Hugging Face credentials, original art, registry downloads, Blender files, private archives and local environment files from the site and bucket. Browser models are public and can be copied. See the [source guide](AIRCRAFT-RIGHTS.md).
 
-## Credentials and local preview
+## Server credentials and optional photographic scenery
 
 | Binding | Use |
 | --- | --- |
 | `ADSB_LOL_KEY` | Server only. The production Worker uses the Clearance key. A local checkout uses its own nonblank key from `.env.local` or anonymous adsb.lol access. |
-| `CESIUM_ION_TOKEN` | Browser-visible read token. Production allows `https://3dair.org/`. A personal value in `.env.local` takes priority on that machine. |
-| `CESIUM_PREVIEW_TOKEN` | Separate public browser token limited to `http://localhost:5183/` and `http://127.0.0.1:5183/`. The Worker makes it available for local testing. |
+| `GOOGLE_MAPS_API_KEY` | Optional browser-visible key for Google Photorealistic 3D Tiles. Restrict to the Map Tiles API and the intended HTTP referrers. Use a separate authorized key for local testing. |
 
-Use [Cesium asset-read permissions](https://cesium.com/learn/ion/cesium-ion-access-tokens/) only for World Terrain (1), OSM Buildings (96188) and Google Photorealistic 3D Tiles (2275207). Browser credentials are inspectable. Origin restrictions limit their normal use. Project and preview traffic share the account allowance.
+A clean checkout and an unconfigured Worker serve open terrain, imagery and buildings.
+The local server reads its own configuration at startup.
+It never asks the live site for browser credentials.
+The response from `/api/config` contains the map key, if set, and the traffic refresh interval.
+Never place a server credential in the map setting.
+A visitor with a configured browser key can switch on the billable layer.
+Review the [Maps Platform policies](https://developers.google.com/maps/documentation/tile/policies) and billing limits before enabling it.
+Existing deployments can retire the old scenery bindings after the rollback window closes.
 
-The [Vite adapter](../server/preview.mjs) requests the preview from `https://3dair.org/api/cesium-preview` only for the two local hosts when no personal token is configured. It passes no local keys or cookies. A stale negative DNS result permits one retry through the machine’s configured resolver, using the same HTTPS hostname and three-second deadline. A successful response is reused for five minutes in server memory. After a failure, requests can retry after 15 seconds. Refresh the viewer to request the configuration again. Set `CESIUM_PREVIEW=off` to skip this lookup. The map and Aircraft Lab remain usable without Cesium access.
-
-Only authorized maintainers should set [Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/). Use the interactive prompts below when provisioning or rotating. Never put values into Git, command arguments, workflow logs, reports or URLs. A secret update may publish a new version.
+Only authorized maintainers should set [Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/). Use the interactive prompt for each service you configure.
+Skip the second command for open scenery. Never put values into Git, command arguments, workflow logs, reports or URLs. A secret update may publish a new version.
 
 ```sh
 wrangler secret put ADSB_LOL_KEY --env production --config cloudflare/wrangler.jsonc
-wrangler secret put CESIUM_ION_TOKEN --env production --config cloudflare/wrangler.jsonc
-wrangler secret put CESIUM_PREVIEW_TOKEN --env production --config cloudflare/wrangler.jsonc
+wrangler secret put GOOGLE_MAPS_API_KEY --env production --config cloudflare/wrangler.jsonc
 ```
 
 The [shared feed implementation](../server/feed.mjs) validates the requested region, sends the ADS-B key only to the position provider, rejects redirects and respects provider cooldowns. Set `ADSB_LOL_PLAN=clearance` only with that plan. A rejected or exhausted key never triggers an anonymous retry. The Worker reuses completed responses in each active instance. Provider limits apply across visitors and local use of the same key. There is no separate global rate limiter. Same-origin browser checks alone do not prevent direct requests. Track shared capacity in [issue 11](https://github.com/Tokens4Humanity/3DAir/issues/11).
@@ -45,7 +52,7 @@ node cloudflare/prepare.mjs
 wrangler deploy --dry-run --env production --config cloudflare/wrangler.jsonc
 ```
 
-Run preparation after **every build**. It compares all web assets against [the inventory](../assets/web.lock.json), checks the Cesium runtime, writes the headers and upload exclusions, and checks the GLB release prefix. If GLB contents change, update `AIRCRAFT_RELEASE` to the reported prefix and run `node cloudflare/prepare.mjs --upload` before deployment. This sends only the selected browser GLBs to R2 and reads each back to verify its digest. Set `WRANGLER` or `WRANGLER_PROFILE` when needed. A release with an unchanged prefix needs no new R2 transfer. Retain the previous prefix for rollback.
+Run preparation after **every build**. It compares all web assets against [the inventory](../assets/web.lock.json), compares emitted Draco binaries with the installed Three.js decoders, writes the headers and upload exclusions, and checks the GLB release prefix. If GLB contents change, update `AIRCRAFT_RELEASE` to the reported prefix and run `node cloudflare/prepare.mjs --upload` before deployment. This sends only the selected browser GLBs to R2 and reads each back to verify its digest. Set `WRANGLER` or `WRANGLER_PROFILE` when needed. A release with an unchanged prefix needs no new R2 transfer. Retain the previous prefix for rollback.
 
 For the existing production bindings, deploy after checking the dry run.
 

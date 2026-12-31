@@ -1,5 +1,33 @@
 # Checks on this Mac
 
+## Open scenery
+
+These checks used an Apple M5 Max with Brave and Playwright on Metal on 31 December 2026.
+They are individual development runs at different stages of the change.
+[Repeat the checks](#repeat-the-checks) on your own hardware before drawing conclusions about frame rate.
+See the [renderer comparison](PERFORMANCE.md#why-the-open-renderer-uses-one-context) and [known limits](EARTH.md).
+
+| Check | Observation |
+| --- | --- |
+| 4K Newark, 348 s, daylight, weather off | One WebGL 2 context. The scene reached 95% of the final selection at 7.78 s and settled at 8.39 s. Four paused seconds produced identical screenshots and zero draws. A 180° turn settled in 4.50 s. The return used all 212 original tiles with zero requests in 0.79 s. |
+| Manhattan, 132 s, 1,280 × 720, globe off and on | The first view settled in 10.07 s and 14.64 s respectively. The opposite view took 6.43 s and 3.61 s. Both returns used 148 of 148 originals without another scenery request. The inset cost extra memory. |
+| Manhattan, globe only | At 1× and 2× the camera radii were 5.405 km and 10.811 km. The inset selected 44 and 52 tiles with zero flight tiles. The paused reveal and orbit made no scenery requests. Both supplied ten exact matches for the eventual 148-tile main view. Coarser images covered additional areas. |
+| [Close zoom](../tools/terrain-seams-qa.mjs) | A high-altitude wing view with delayed detail and four held drag directions showed zero sky pixels in eight ground-depth checks. The mixed detail path kept six sharp selections in a case where a whole parent left one. |
+| [Precision](../tools/precision-qa.mjs) | DAL1420 at 86 to 102 seconds moved 4,339 m in 65 samples. Holding aircraft attitude, animation and camera pose fixed gave zero changed silhouette pixels at 0.42 zoom. This isolates changes of coordinates from actual flight motion. |
+| [Graphics recovery](../tools/urban-qa.mjs) | A synthetic tower view and a bridge view restored after a forced WebGL loss. The first attempt exposed a height jump and stale shadow transforms. Retaining completed height samples and updating transforms before the depth passes resolved both cases. |
+| [Horizon](../tools/horizon-qa.mjs) | A synthetic distant surface tested day, sunset and night. Maximum channel steps at the horizon fell from 34, 47 and 10 to one level in each case. |
+
+The optional Google adapter was checked with photographic content during development.
+Direct Google key authentication and billing remain untested.
+No browser key is required to repeat the open scenery checks.
+Physical phones, Safari, Firefox, other GPUs and the production deployment remain outside these results.
+
+## Earlier results
+
+The following measurements predate the change to open scenery.
+They document the previous photographic provider, renderer, hardware and tests.
+For new runs, follow [the current commands](#repeat-the-checks).
+
 The December 26–27, 2026 run used Apple M4 Pro graphics, 48 GB unified memory, Google Chrome through Playwright with Metal acceleration, Node 25.9.0 and Blender 5.2.6 LTS. The screenshots are captures of the actual local viewer. They were reviewed directly. Mobile results used a Chrome touch viewport.
 
 ## Flight rendering on main
@@ -450,7 +478,30 @@ The controls were exercised on Chrome for macOS. Physical phones, Safari, Firefo
 
 ## Repeat the checks
 
-From the project directory with the local dev server running, run the following. Chrome map tests consume provider queries. The coverage command uses the recorded regional samples on this Mac.
+Start the [local development server](../README.md#run-locally).
+Browser tests consume provider requests and require hardware WebGL 2.
+The scenery tools use Chrome by default and accept a `BROWSER` executable path.
+Run one browser at a time.
+Check [the current protocol](PERFORMANCE.md) before comparing times.
+
+```sh
+node tools/flight-render-qa.mjs newark open --verify
+node tools/flight-render-qa.mjs city open --verify
+node tools/flight-render-qa.mjs mountain open --verify
+ORBIT=1 RADIUS=1 node tools/globe-only-qa.mjs ny1 ny 1280x720
+ORBIT=1 RADIUS=2 node tools/globe-only-qa.mjs ny2 ny 1280x720
+node tools/roundtrip-qa.mjs manhattan-on ny on paused auto 1280x720 18 10 7
+node tools/roundtrip-qa.mjs manhattan-off ny off paused auto 1280x720 18 10 7
+node tools/terrain-seams-qa.mjs
+node tools/precision-qa.mjs
+node tools/horizon-qa.mjs
+node tools/map-sources-qa.mjs
+RECOVER=1 node tools/urban-qa.mjs west bridge
+```
+
+The following additional checks cover tracking, aircraft and other rendering scenarios.
+Some need the optional source inputs or a local archive of regional observations.
+The preview check needs a completed web build.
 
 ```sh
 FULL_TEXTURE_TEST=1 npm test
@@ -498,4 +549,7 @@ node tools/check.mjs daylight 'DAL988&t=180&sun=day' 4k
 node tools/coverage.mjs --report .local/inspect/regions/*.json .local/inspect/ny.json .local/inspect/atl-normalized.json
 ```
 
-The preview test uses IPv6 loopback on the allowed port and closes it at the end. Screenshots and logs stay under `.local/qa/`. With the Blender MCP window open, `bash tools/loft.sh --verify` rebuilds the reference profiles to a separate location and checks them against the existing exports. See the [build notes](BUILD.md) for the other model checks.
+The preview test uses IPv6 loopback on port 5185 by default and closes it at the end.
+Use `PREVIEW_PORT` for another available port.
+Scenery checks can write to `QA_OUT` and use `APP_URL` for a different local origin.
+Most screenshots and logs default to `.local/qa/`. With the Blender MCP window open, `bash tools/loft.sh --verify` rebuilds the reference profiles to a separate location and checks them against the existing exports. See the [build notes](BUILD.md) for the other model checks.

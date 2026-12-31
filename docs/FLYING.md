@@ -1,6 +1,9 @@
 # Flying in 3DAir
 
-Open [3DAir](https://3dair.org/) or follow the [local setup guide](../README.md#run-locally). A fresh checkout includes all web aircraft and uses shared Cesium preview access on the standard local URLs.
+Open [3DAir](https://3dair.org/) or follow the [local setup guide](../README.md#run-locally). A fresh checkout includes all web aircraft.
+Air mode opens on [open terrain](EARTH.md) without a key.
+A configured installation also offers Google 3D in Layers.
+For this branch, use the local links below.
 
 For the complete set of test URLs, shareable parameters and same-origin API endpoints, see [Flight tests](EVALUATION.md). Open the [interactive directory](http://127.0.0.1:5183/evaluation.html) from Map options.
 
@@ -41,15 +44,15 @@ Near cities, the camera prioritizes streets nearby as the view opens and after l
 * Air mode estimates landing gear from height above the local surface, speed and climb rate. On approach it starts down at 2,000 ft AGL and retracts on a sustained climb above 300 ft or by 2,300 ft. The aircraft library keeps manual control. [Inspect the E170](http://127.0.0.1:5183/fleet.html?model=e170&gear=1&a=-46&e=-11&z=1.08) and press **G** to reverse the motion.
 * Click the plane in the circle for a north-up view from above. Click elsewhere on the circle to look that way. The blue outline estimates which ground is visible in the main view. The center marker uses the selected exterior and paint, enlarged for legibility.
 * The second camera looks straight down on the same scenery in both modes. Hiding it stops the extra rendering and can save bandwidth. After a turn, open **Layers → Flight data and credits → Rendering and signal**. **Last turn** shows how many newly visible tiles had already appeared overhead. Buildings farther away can still take time to sharpen.
-* With **Google 3D**, press **T** or open **Layers → Tile activity**. Once the scene settles, choose **Turn 180°**, wait for the other side and select **Return**. The panel separates original tiles still in memory from those loaded again. Pause a replay to compare the same point in space.
+* Press **T** or open **Layers → Tile activity**. Once the scene settles, choose **Turn 180°**, wait for the other side and select **Return**. The panel separates original tiles still in memory from those loaded again. Pause a replay to compare the same point in space.
 * Choose **Globe test** for a fresh scene, or open [Manhattan](http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day&tiles=globe) or [Newark](http://127.0.0.1:5183/?replay=UAL441&t=348&bearing=0&elevation=8&pause=1&sun=day&tiles=globe). Wait for **Ready** with **0 flight tiles**, then select **Show flight view**. In a paused replay, turn freely to inspect the ground supplied by the globe. **Load full detail** resumes streaming and compares exact tiles with areas that started at a coarser level. Live flights keep moving and start refining on reveal. See [measurements and limitations](VERIFICATION.md#what-doubling-the-radius-changes).
 * Hover over a part and scroll in. Regular flight zoom reaches 32× relative to the starting framing. The lens continues to magnify after the camera reaches a safe distance from the aircraft.
 * For a locked close-up, open the camera menu, choose **Inspect exterior** and click a surface. Scroll or pinch to change the lens up to 96×. Hold Shift and drag to pan. Double-click to reset in flight.
 * Use the layers menu to change the sun, scenery, weather, labels and paint. **H** hides the controls. Provider credits stay visible. Pause a replay before copying the view link to return to the same moment.
-* **Terrain edges → Auto** uses post-process smoothing for the scenery when flying at high render scale. Native scale and paused replays also use 4× multisampling. Choose **Always 4×** to keep both while moving. This setting leaves the aircraft and render dimensions alone. **Water reflections** softens abrupt changes in ocean and estuary color. Turn it off to see the underlying imagery.
+* **Terrain edges → Auto** requests 4× multisampling when paused or flying at low render scale. Choose **Always 4×** to keep multisampling while moving at high scale. This setting leaves the aircraft and render dimensions alone. **Water reflections** softens abrupt changes in ocean and estuary color. Turn it off to see the underlying imagery.
 * For a local performance snapshot, open **Layers → Flight data and credits → Rendering and signal**. The frame rate is from the last measured second. Tile requests can continue while you turn. Compare the age of the position on arrival with the response time to see whether a fast request returned an old fix. The browser may withhold the device name. The diagnostic panel sends nothing to a server.
 
-Air mode uses WebGL 2 for the earth and the aircraft. Both request high-performance graphics. The browser chooses the device. See the [4K WebGL 2 and WebGPU measurements](VERIFICATION.md#graphics-api) for the aircraft comparison and the [city turn tests](VERIFICATION.md#turning-over-cities) for the effect of the overhead camera.
+Air mode shares a single WebGL 2 context between the Earth and aircraft and requests high-performance graphics. The browser chooses the device. See the [4K WebGL 2 and WebGPU measurements](VERIFICATION.md#graphics-api) for the aircraft comparison and the [city turn tests](VERIFICATION.md#turning-over-cities) for the effect of the overhead camera.
 
 ## Aircraft library
 
@@ -102,7 +105,7 @@ npm run build
 npm run preview
 ```
 
-Stop the local dev server before using preview on the same address. Both modes use the Node middleware for aircraft, weather, roads and the local token. The production files alone need that API. With the dev server running, `bash tools/interactions.sh` exercises both camera views, keyboard input, zoom, panning, replay, search and touch-sized layouts in Chrome. Browser tests consume map-provider requests.
+Stop the local dev server before using preview on the same address. Both modes use the Node middleware for aircraft, weather, roads, canopy heights and the local configuration. The production files alone need that API. With the dev server running, `bash tools/interactions.sh` exercises both camera views, keyboard input, zoom, panning, replay, search and touch-sized layouts in Chrome. Browser tests consume map-provider requests.
 
 During local development, edits to imported JavaScript and JSON in `src/` leave an active Air view running. Refresh the tab to pick up those edits when convenient. Map and library tabs still refresh automatically. A server restart or a change to the HTML can still reload the page.
 

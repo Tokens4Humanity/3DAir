@@ -188,14 +188,20 @@ node tools/mcp.mjs blender execute_blender_code tools/community/portable-scenes-
 
 Wait for the worker log in `.local/community/` to end. Require `failed 0` and check the new `scenes.json` report. Then use `uv run tools/community/pack.py /absolute/path/to/new-private-staging-directory` outside the project. This packs the runtime, sources and checked grids. It performs no upload. Include the current private dataset card and notices, inspect the complete file list, review rights and test the staged installation before proposing a private revision. A maintainer must verify the remote contents, preview a clean checkout and update the [public lock](../assets/library.lock.json) and [storage record](STORAGE.md) together. See [the review workflow](../CONTRIBUTING.md#contribute-a-scene-or-paint-kit).
 
-## Cesium upgrades
+## Earth renderer upgrades
 
-The [overhead camera](../src/overhead.js) shares the Cesium context, tilesets and live credits. In CesiumJS 1.148.1 this uses the secondary render pass, framebuffer helpers and traversal state including `touchTile`, `_selectedTiles` and `_requestedTilesInFlight`. These interfaces may change. Without the retention helpers the visible inset repeats the traversal. A pass failure restores the primary camera, credit display, request settings and drawing state. The **360°** control lets the user retry.
+Open scenery uses [a worker and a shared renderer](ARCHITECTURE.md#cameras-and-rendering).
+Three.js owns the WebGL context, the ground and overhead targets, the exterior and the GPU resources for each layer.
+Check depth sampling, decoded texture orientation, transfer lists, shader compilation and disposal after a dependency upgrade.
+A change to the depth encoding must update the [surface shaders](../src/earth/material.js), [photographic adapter](../src/earth/photo.js), other scenery materials and [atmosphere](../src/sky.glsl) together.
 
-The alternate scenery also shares the [globe](https://cesium.com/learn/cesiumjs/ref-doc/Globe.html) and its imagery. The two cameras render within a single begin/end frame. [GroundPass](../src/ground-pass.js) separates the selection history so the downward camera cannot discard detail in the forward view. Review the private quadtree fields, child and selection flags, replacement queue and the order of primitive and globe rendering when updating Cesium. The aircraft marker reads only its small Three.js render target. All earth pixels stay in Cesium.
+The optional photographic renderer uses [3D Tiles Renderer](https://github.com/NASA-AMMOS/3DTilesRendererJS) and the Draco decoder included with Three.js.
+After an upgrade check the camera registration, visibility callback, queue ownership, attribution, error handling and the paths of the bundled decoder files.
+Run `node cloudflare/prepare.mjs` on a clean build without upload flags to check the distribution boundary.
 
-The first tileset traversal can enqueue a compute command for environment lighting. These commands go back into the main scene's queue for execution by Cesium's compute engine. Executing them as ordinary framebuffer draws can disable the circle when the user changes scenery. The [browser test](../tools/overview-qa.mjs) injects a compute command and checks that Cesium processes it exactly once.
-
-After an upgrade, run `node tools/overview-qa.mjs` against the development server and repeat the built preview. Verify attribution, the simulated failure, ground detail, the night and water shaders and request volume. Compare the paired runs in the [turn test](VERIFICATION.md#turning-over-cities), with fresh browsers and the same replay instant.
-
-Finish with [the verification steps](VERIFICATION.md). See [source notes](SOURCES.md) for individual terms, dataset dates and limitations.
+Run `node tools/overview-qa.mjs` against the development server and repeat the built preview.
+Check the simulated inset failure, the **360°** retry, credits and a full context restoration.
+Use [the scenery tests](EARTH.md#how-to-check-a-change) and [turn tests](PERFORMANCE.md) with the same camera before and after.
+For the optional provider, use only an authorized browser configuration and keep its credits in view.
+Finish with [the verification steps](VERIFICATION.md#repeat-the-checks).
+See [source notes](SOURCES.md) for individual terms, dataset dates and limitations.

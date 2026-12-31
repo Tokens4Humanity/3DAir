@@ -4,7 +4,7 @@ Pick a flight on the live satellite map and fly alongside it in 3D, from cruise 
 
 [![A Delta Connection Embraer 170 over New York City, with Central Park and the Hudson River in view](docs/delta-new-york.jpg)](https://3dair.org/?replay=RPA5753&t=179&pause=1&sun=day&bearing=-42&elevation=14&zoom=0.735&focus=0,-1.6,1.3&power=1)
 
-**[Open 3DAir](https://3dair.org/)** · [Replay New York](docs/FLYING.md#replay-the-new-york-view) · [Run locally](#run-locally) · **[Read AGENTS.md](AGENTS.md)** · [Flight tests](https://3dair.org/evaluation) · [Licenses](docs/AIRCRAFT-RIGHTS.md) · [Blender access](#request-private-files) · [Issues](https://github.com/Tokens4Humanity/3DAir/issues)
+**[Production site](https://3dair.org/)** · [Replay New York](docs/FLYING.md#replay-the-new-york-view) · [Run locally](#run-locally) · **[Read AGENTS.md](AGENTS.md)** · [Flight tests](https://3dair.org/evaluation) · [Licenses](docs/AIRCRAFT-RIGHTS.md) · [Blender access](#request-private-files) · [Issues](https://github.com/Tokens4Humanity/3DAir/issues)
 
 ## Contributing to 3DAir
 
@@ -16,7 +16,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for what to include in a pull request. Th
 
 ## What you can download
 
-**The full web fleet comes with every clone.** You can see the aircraft without a Blender session, a Hugging Face account or a separate download. Air mode includes a shared Cesium preview for local testing. You can try it without signing up for API keys.
+**The full web fleet comes with every clone.**
+You can see the aircraft without a Blender session, a Hugging Face account or a separate download.
+The local map and Air mode use open imagery and terrain by default.
 
 | Location | Contents |
 | --- | --- |
@@ -40,10 +42,13 @@ In **Aircraft Lab**, click **Download** to see whether the selected type has pri
 
 ## Run locally
 
+Run this branch locally to see the new renderer.
+The production site may use a different revision.
+
 Use Node.js 24 or newer, Git and a hardware-accelerated WebGL 2 browser. The tested Node 22.x path starts at 22.17. Allow about 1.12 GB for the checkout plus space for Git history, dependencies and build output. The live map requires an internet connection.
 
 ```sh
-git clone https://github.com/Tokens4Humanity/3DAir.git
+git clone --branch tupizz/without-cesium https://github.com/tupizz/3DAir.git
 cd 3DAir
 npm ci
 npm run assets:verify
@@ -53,9 +58,16 @@ npm run dev
 
 Open the [local map](http://127.0.0.1:5183/). With no flight key configured, the server uses [anonymous adsb.lol access](https://www.adsb.lol/docs/open-data/api/). To use your own key, set `ADSB_LOL_KEY` in `.env.local` and set `ADSB_LOL_PLAN=clearance` only for that plan. The key stays on your server. Never add it to a browser variable or a commit.
 
-**Air mode works without a personal Cesium account.** [Replay New York locally](http://127.0.0.1:5183/?replay=RPA5753&t=179&pause=1&sun=day&bearing=-42&elevation=14&zoom=0.735&focus=0,-1.6,1.3&power=1). On `http://127.0.0.1:5183/` or `http://localhost:5183/`, the local server obtains a shared, read-only browser token from 3dair.org. Shared access depends on the site and its Cesium allowance. The map and Aircraft Lab work independently of Cesium.
+**Air mode opens without a key.**
+[Replay New York locally](http://127.0.0.1:5183/?replay=RPA5753&t=179&pause=1&sun=day&bearing=-42&elevation=14&zoom=0.735&focus=0,-1.6,1.3&power=1).
+The browser builds open terrain, buildings and trees as you fly.
+A network connection supplies the map and scenery even in a recorded flight.
 
-For sustained testing, put your own `CESIUM_ION_TOKEN` in `.env.local` and restart. Your token takes priority. Use [asset-read access](https://cesium.com/learn/ion/cesium-ion-access-tokens/) for World Terrain, OSM Buildings and Google Photorealistic 3D Tiles, limited to your local URLs. Set `CESIUM_PREVIEW=off` to disable the shared fallback. See [.env.example](.env.example).
+**Optional Google Photorealistic 3D Tiles** use a billable Google Maps browser key.
+If you have an authorized key, restrict it to the Map Tiles API and the intended HTTP referrers.
+Set `GOOGLE_MAPS_API_KEY` in `.env.local`, restart the server and select Google 3D in Layers.
+The key is visible to visitors with access to this server.
+See [.env.example](.env.example) and the [source terms](docs/SOURCES.md#open-scenery-sources).
 
 ### Aircraft Lab
 
@@ -71,7 +83,12 @@ To see what the globe contributes, try [Manhattan at 1×](https://3dair.org/?rep
 
 ## Why this is experimental
 
-Earth imagery and geometry arrive over the network while the GPU draws a moving scene. At 4K on an M4 Pro with 48 GB of memory, the Newark replay transferred about 192 MB on entry and took about 18 seconds to settle. The aircraft may appear much sooner. Cities, hardware and network conditions change the result. We have yet to establish a minimum computer specification.
+The ground keeps loading after the aircraft appears.
+[Open scenery](docs/EARTH.md) combines surveys of different ages.
+A low pass can reveal missing roofs, flat roads, a tree in the wrong place or a blurred runway.
+Outside detailed areas, zoom enlarges the available image.
+The [benchmarks](docs/PERFORMANCE.md) describe individual machines and networks.
+We have yet to establish a minimum computer specification.
 
 **Help wanted** for [faster first views](https://github.com/Tokens4Humanity/3DAir/issues/1), [minimum hardware tests](https://github.com/Tokens4Humanity/3DAir/issues/2), [the visual cost of each layer](https://github.com/Tokens4Humanity/3DAir/issues/3) and [sustained GPU load](https://github.com/Tokens4Humanity/3DAir/issues/4). Use the [same replay and camera](docs/PERFORMANCE.md) so results are comparable.
 
@@ -89,6 +106,6 @@ The **browser client uses [GPLv3](public/models/GPL-3.0.txt)**, which permits co
 
 ## Project guides
 
-[Architecture and streaming](docs/ARCHITECTURE.md) · [Controls and replays](docs/FLYING.md) · [Asset builds](docs/BUILD.md) · [Verification](docs/VERIFICATION.md) · [Coverage](docs/COVERAGE.md) · [Sources](docs/SOURCES.md) · [Cloudflare deployment](docs/CLOUDFLARE.md)
+[Architecture and streaming](docs/ARCHITECTURE.md) · [Open scenery](docs/EARTH.md) · [Controls and replays](docs/FLYING.md) · [Asset builds](docs/BUILD.md) · [Verification](docs/VERIFICATION.md) · [Coverage](docs/COVERAGE.md) · [Sources](docs/SOURCES.md) · [Cloudflare deployment](docs/CLOUDFLARE.md)
 
 Created by [Tokens4Humanity](https://tokens4humanity.com/).

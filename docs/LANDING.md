@@ -2,7 +2,9 @@
 
 **Keep the aircraft on its reported path. Give the camera a separate destination.** That is the most useful idea from [Nortonbreads’ map](https://nortonbreads.com/map). For 3DAir, the first useful destination would be a spectator position beside a runway. A small, accurately placed airport model would address the soft pavement, distorted cars and fused buildings users see from that height.
 
-3DAir’s main branch still uses CesiumJS for Earth and Three.js for the aircraft. It has a live overhead view at 1× and a terrain fallback. The flight renderer improvements are [implemented and measured](VERIFICATION.md#flight-rendering-on-main). The ground experiences below are design options. The layered experiment remains on `feature/layered-earth`.
+This branch uses [open scenery](EARTH.md) with a north-up globe at 1× and a single Three.js renderer.
+The [flight measurements](VERIFICATION.md) distinguish the current renderer from the December 30 experiments.
+The ground experiences below are design options.
 
 ## What “Land here” changes
 
@@ -41,15 +43,30 @@ These observations combine browser traces and the public modules linked above. A
 
 Start with [United 441 at Newark](http://127.0.0.1:5183/?replay=UAL441&t=348&bearing=0&elevation=8&pause=1&sun=day). Keep the chase camera available. Offer a deliberate **Watch from ground** action only when the runway, elevation, aircraft identity and a usable spectator position are known. Check the actual ground near the camera using [loaded tile heights](https://cesium.com/learn/cesiumjs/ref-doc/Cesium3DTileset.html#getHeight) and the existing terrain probe.
 
-Place the spectator in a runway-centered [east, north, up frame](https://cesium.com/learn/cesiumjs/ref-doc/Transforms.html#eastNorthUpToFixedFrame). Reconcile runway mean-sea-level elevation with ellipsoid height using the existing geoid correction. Keep camera position independent from the tracked aircraft. Match the field of view, sun, time and horizon on both canvases. Use a short eased approach. Slow only the camera near the end while the visible destination refines. If the surface or sightline is still doubtful, keep following the aircraft from above. Resume following its **current** position on exit, a go-around or a selection change.
+Place the spectator in the runway's [local metric frame](../src/earth/geodesy.js).
+The axes point east, up and south.
+Reconcile runway mean-sea-level elevation with ellipsoid height using the existing geoid correction.
+Keep camera position independent from the tracked aircraft.
+Match the field of view, sun, time and horizon across passes.
+Use a short eased approach.
+Slow only the camera near the end while the visible destination refines.
+If the surface or sightline is still doubtful, keep following the aircraft from above.
+Resume following its **current** position on exit, a go-around or a selection change.
 
-This is the smallest way to test continuity. It cannot repair the shape of the scanned surface. The two canvases have independent depth, so place a spectator where nothing can cross between camera and aircraft until occlusion is solved.
+This is the smallest way to test continuity.
+It cannot repair the shape of the scanned surface.
+Place the spectator where nothing can cross between camera and aircraft until occlusion is solved.
 
 ### 2. A detailed airport inside that same world
 
 **Recommended for improving the ground itself.** Pilot one runway and apron at Newark. Use an independently sourced, appropriately licensed exterior model with surveyed elevations, pavement, markings, lights and a limited terminal frontage. Use [georeferenced glTF](https://cesium.com/learn/cesiumjs/ref-doc/Model.html) for the airfield and small collision meshes for ground queries. Reuse repeated fixtures with [instancing](https://threejs.org/docs/pages/InstancedMesh.html) where Three.js draws them. Keep aircraft interiors out of scope.
 
-Give each surface a single owner. Use a compatible base for the airport, with [polygon clipping](https://cesium.com/learn/cesiumjs/ref-doc/ClippingPolygonCollection.html) only where the data provider and renderer support it. Never stack two almost coincident runways. Verify alignment at both thresholds and along the apron. A shared depth pass or an aircraft proxy in the Earth scene is needed for buildings to occlude the aircraft correctly. If a detailed airport cannot be loaded, keep the current world and camera usable.
+Give each surface a single owner.
+Clip only the open terrain where a licensed local surface can replace it.
+Never stack two almost coincident runways.
+Verify alignment at both thresholds and along the apron.
+The selected aircraft uses a separate depth pass, so test actual occlusion before putting a spectator behind buildings.
+If a detailed airport cannot be loaded, keep the current world and camera usable.
 
 #### Available data for a Newark pilot
 
