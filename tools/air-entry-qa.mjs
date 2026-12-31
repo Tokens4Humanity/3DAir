@@ -1,26 +1,27 @@
-// Run with the local Vite server on its Cesium-approved port. Aircraft
+// Run with the local Vite server. Aircraft
 // reports are deterministic test fixtures, including an in-flight turn
 // across the camera's antipode. The renderer and its imagery are real.
-import {chromium} from 'playwright'
+import {flightBrowser,local,qaFolder} from './flight-browser.mjs'
 import {mkdir} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import assert from 'node:assert/strict'
 const jetBlue=process.argv.includes('--jetblue')
 const editing=process.argv.includes('--edit')
-const directory='.local/qa/'+(jetBlue?'jb-entry':'air-entry')+(editing?'-edit':'')
+const directory=qaFolder+'/'+(jetBlue?'jb-entry':'air-entry')+(editing?'-edit':'')
 await mkdir(directory,{recursive:true})
 const report={id:'AA44D0',reg:'N76065',type:'B764',call:'UAL885',lat:40.81,lon:-74.0306,
  baro:22000,geo:22079,track:51,heading:51,gs:465,rate:0,turn:0,roll:0,category:'A5'}
 if(jetBlue)Object.assign(report,{id:'A97310',reg:'N708JB',type:'A320',call:'JBU1245',baro:3650,geo:3735,gs:173,category:'A3'})
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await flightBrowser(editing||undefined)
 let server
 try{
  // Dispatch a simulated file save only inside a dedicated IPv6 dev server.
  // No source files are rewritten, and the regular IPv4 viewer stays open.
- const base=editing?'http://localhost:5183/':'http://127.0.0.1:5183/'
+ const port=Number(process.env.EDIT_PORT||5185)
+ const base=editing?'http://localhost:'+port+'/':local
  if(editing){
   const {createServer}=await import('vite')
-  server=await createServer({cacheDir:'.local/qa/entry-cache',server:{host:'::1',port:5183,strictPort:true},logLevel:'error'})
+  server=await createServer({cacheDir:'.local/qa/entry-cache',server:{host:'::1',port,strictPort:true},logLevel:'error'})
   await server.listen()
  }
  const page=await browser.newPage({viewport:{width:1360,height:840}})
@@ -53,7 +54,7 @@ try{
   function frame(){
    const a=window.airQA?.active,w=window.airQA?.world
    if(a?.flying&&w?.last){
-    const sample={t:a.flying,p:w.last.progress,d:w.last.distance,b:w.scene.camera.heading*180/Math.PI}
+    const sample={t:a.flying,p:w.last.progress,d:w.last.distance,b:Math.atan2(-w.camera.position.x,w.camera.position.z)*180/Math.PI}
     if(!previous||previous.t!==sample.t||previous.p<1)window.samples.push(sample)
     previous=sample
    }

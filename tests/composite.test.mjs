@@ -50,6 +50,16 @@ test('the two views and exterior share one renderer and recover target and viewp
  assert.deepEqual(drawn,[[1200,600,false],'plane',[896,896,true]])
  assert.equal(gl.target,previous)
  assert.equal(gl.autoClear,true)
+ // A failure inside the optional inset should leave the aircraft usable.
+ let main=0
+ o.fail=()=>{o.failed=true;o.active=false}
+ const broken={render(r,v,inset){if(inset)throw Error('secondary pass');main++}}
+ scene.draw(broken,view,o,65,()=>{})
+ assert.equal(o.failed,true)
+ assert.equal(gl.target,previous)
+ assert.equal(gl.autoClear,true)
+ scene.draw(broken,view,o,65,()=>{})
+ assert.equal(main,2)
  assert.throws(()=>scene.draw(surface,view,null,65,()=>{throw Error('interrupted')}))
  assert.equal(gl.target,previous)
  assert.equal(gl.autoClear,true)

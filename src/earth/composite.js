@@ -97,18 +97,14 @@ export class EarthRenderer{
     aircraft()
    }
    if(overview?.active&&overview.viewport){
-    const o=overview
-    if(o.redraw||!this.inset){
-     this.inset??=target(896,896,1,true)
-     r.setRenderTarget(this.inset)
-     r.clear()
-     surface.render(r,o.view,true,atmo.light)
-     this.rays=rayUniforms(o.view,this.inset.height,altitude)
-     o.commit()
+    // Keep an optional camera failure out of the primary flight loop.
+    // The outer finally restores the full viewport and previous target.
+    try{this.drawInset(surface,overview,altitude)}
+    catch{
+     this.inset?.dispose()
+     this.inset=null
+     overview.fail()
     }
-    r.setRenderTarget(null)
-    r.setViewport(o.viewport)
-    this.compose(this.circle,this.inset,this.rays,o.shift)
    }
    this.draws++
   }finally{
@@ -116,6 +112,20 @@ export class EarthRenderer{
    r.setRenderTarget(previous)
    r.autoClear=auto
   }
+ }
+ drawInset(surface,o,altitude){
+  const {renderer:r,atmo}=this
+  if(o.redraw||!this.inset){
+   this.inset??=target(896,896,1,true)
+   r.setRenderTarget(this.inset)
+   r.clear()
+   surface.render(r,o.view,true,atmo.light)
+   this.rays=rayUniforms(o.view,this.inset.height,altitude)
+   o.commit()
+  }
+  r.setRenderTarget(null)
+  r.setViewport(o.viewport)
+  this.compose(this.circle,this.inset,this.rays,o.shift)
  }
  release(){
   this.ground?.dispose();this.ground=null

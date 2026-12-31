@@ -1,10 +1,10 @@
 // Exercise both active maps in a real browser, with native graphics settings.
-import {chromium} from 'playwright'
+import {flightBrowser,local,qaFolder} from './flight-browser.mjs'
 import {mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-const dir='.local/qa/overhead'
+const dir=qaFolder+'/overhead'
 await mkdir(dir,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await flightBrowser()
 const errors=[]
 try{
  const page=await browser.newPage({viewport:{width:1512,height:875}})
@@ -14,7 +14,7 @@ try{
  const expect=(fn,v=null)=>page.waitForFunction(fn,v,{timeout:16000})
  page.on('pageerror',err=>errors.push(err.message.split('?')[0].slice(0,100)))
  page.on('console',e=>{
-  if(e.text()==='Overhead view unavailable Simulated inset failure')return
+  if(e.text()==='Overhead view unavailable. You can still orbit the aircraft.')return
   if(/overhead view unavailable|rendering interrupted|Flight scene failed|Shader Error|heading symbol|GL_INVALID/i.test(e.text()))errors.push(e.text().split('?')[0].slice(0,135))
  })
  for(const path of ['traffic','find','model-requests','trace','details']){
@@ -23,8 +23,8 @@ try{
  const read=()=>page.evaluate(()=>{
   const {world:w}=airQA,o=w.overview
   const gl=w.scene.canvas.getContext('webgl2')
-  return {draws:o.stats.draws,passes:o.stats.passes,visible:!o.root.hidden,rect:o.bounds,terrain:o.terrain,ground:o.groundCount,buildings:o.buildingCount,
-   count:o.selected,credits:o.credits.size,clip:w.aircraft.canvas.style.clipPath.length,edge:w.scene.msaaSamples,
+  return {draws:o.stats.draws,passes:o.stats.passes,visible:!o.root.hidden,rect:o.bounds,terrain:o.terrain,ground:o.visible.filter(t=>!t.base).length,buildings:o.visible.filter(t=>t.base&&!t.tree).length,
+   count:o.selected,credits:document.querySelectorAll('#credits a').length,inset:w.scene.inset?.width,common:w.scene.canvas===w.aircraft.canvas,edge:w.scene.msaaSamples,
    width:gl.drawingBufferWidth,height:gl.drawingBufferHeight,err:gl.getError(),shift:[o.shift.x,o.shift.y],sector:o.wedge.getAttribute('d')?.length}
  })
  const show=()=>expect(()=>airQA.world.overview.active&&airQA.world.overview.selected>0&&airQA.world.last.progress===1)
@@ -32,12 +32,12 @@ try{
   await expect(()=>!airQA.world.overview.active)
   const a=await read()
   assert.equal(a.visible,false)
-  assert.equal(a.clip,0)
+  assert.ok(a.common)
   assert.equal(a.count,0)
   await wait(645)
   assert.equal((await read()).passes,a.passes)
  }
- await page.goto('http://127.0.0.1:5183/?replay=RPA5753&t=132&sun=day',{waitUntil:'domcontentloaded'})
+ await page.goto(local+'?replay=RPA5753&t=132&sun=day',{waitUntil:'domcontentloaded'})
  await expect(()=>window.airQA?.active?.flying)
  await show()
  await wait(2800)
@@ -53,7 +53,7 @@ try{
  console.log('Initial',base)
  assert.equal(base.edge,1)
  assert.equal(base.err,0)
- assert.ok(base.credits>0&&base.clip>0)
+ assert.ok(base.credits>0&&base.inset===896&&base.common)
  await shot('city')
  assert.ok(base.sector>0)
  assert.ok(await $('restoreOverview').isHidden())
@@ -63,13 +63,15 @@ try{
  await shot('enlarged')
  const checkPosition=async()=>{
   const measured=await page.evaluate(()=>{
-   const {world:w,active}=airQA, o=w.overview,C=w.C,V=C.Cartesian3
-   const cart=C.Cartographic.fromCartesian(o.camera.positionWC)
-   const f=active.sample(),pos=V.fromDegrees(f.lon,f.lat,cart.height)
-   const normal=C.Ellipsoid.WGS84.geodeticSurfaceNormal(pos,new V())
-   const north=new V(-Math.cos(cart.longitude)*Math.sin(cart.latitude),-Math.sin(cart.longitude)*Math.sin(cart.latitude),Math.cos(cart.latitude))
-   return {lat:f.lat,lon:f.lon,framePos:V.distance(pos,o.camera.positionWC),down:V.dot(normal,o.camera.directionWC),north:V.dot(north,o.camera.upWC),
-    height:cart.height,extent:o.extent,frustum:o.camera.frustum instanceof C.PerspectiveFrustum,reused:o.reuse.last?.reused}
+   const {world:w,active}=airQA,o=w.overview,f=active.sample()
+   // Check both axes against the geodetic normal, independently of the camera's frame builder.
+   const lat=f.lat*Math.PI/180,lon=f.lon*Math.PI/180,s=Math.sin(lat),c=Math.cos(lat)
+   const u=Math.cos(lon),v=Math.sin(lon),a=6378137,b=6356752.314245
+   const h=o.height,r=Math.hypot(a*c,b*s)
+   const {eye:p,direction:d,up:n}=o.view
+   return {lat:f.lat,lon:f.lon,framePos:Math.hypot(p.x-(a*a/r+h)*c*u,p.y-(a*a/r+h)*c*v,p.z-(b*b/r+h)*s),
+    down:d.x*c*u+d.y*c*v+d.z*s,north:-n.x*s*u-n.y*s*v+n.z*c,
+    height:h,extent:o.extent,frustum:o.camera.isPerspectiveCamera,reused:o.reuse.last?.reused}
   })
   console.log('Overhead alignment',measured)
   assert.ok(measured.down<-.99999&&measured.north>.99999&&measured.frustum)
@@ -86,7 +88,7 @@ try{
  await $('lookAround').click()
  await wait(1300)
  await shot('top')
- assert.ok(await page.evaluate(()=>airQA.world.cam.e>87&&Math.cos(airQA.world.scene.camera.heading)>.999))
+ assert.ok(await page.evaluate(()=>airQA.world.cam.e>87&&Math.cos(Math.atan2(-airQA.world.camera.position.x,airQA.world.camera.position.z))>.999))
  await click('sizeOverview')
  await wait(300)
  await shot('top-small')
@@ -94,7 +96,7 @@ try{
   const r=await $('lookAround').boundingBox()
   await page.mouse.click(r.x+(.5+x)*r.width,r.y+(.5+y)*r.height)
   await wait(710)
-  const heading=await page.evaluate(()=>airQA.world.scene.camera.heading*180/Math.PI)
+  const heading=await page.evaluate(()=>Math.atan2(-airQA.world.camera.position.x,airQA.world.camera.position.z)*180/Math.PI)
   assert.ok(Math.abs(((heading-target+540)%360)-180)<1.9,heading+' vs '+target)
   await shot(name)
  }
@@ -166,8 +168,8 @@ try{
  await $('lookAround').focus()
  await page.keyboard.press('ArrowLeft')
  await wait(690)
- const west=await page.evaluate(()=>airQA.world.scene.camera.heading*180/Math.PI)
- assert.ok(Math.abs(west-270)<1.9)
+ const west=await page.evaluate(()=>Math.atan2(-airQA.world.camera.position.x,airQA.world.camera.position.z)*180/Math.PI)
+ assert.ok(Math.abs((west+360)%360-270)<1.9)
  await page.setViewportSize({width:390,height:844})
  await wait(950)
  await shot('phone')
@@ -187,17 +189,17 @@ try{
  await click('layers')
  await checkHidden()
  await shot('phone-settings')
- await $('scenery').selectOption('terrain')
+ assert.ok(await $('sceneryChoice').isHidden())
  await click('layers')
- await expect(()=>airQA.world.overview.terrain&&airQA.world.scene.globe.show&&airQA.world.overview.groundCount>0)
+ await expect(()=>airQA.world.overview.terrain&&airQA.world.overview.visible.some(t=>!t.base))
  await wait(3100)
  const first=await read()
  await shot('terrain-phone')
  assert.equal(first.terrain,true)
- assert.ok(first.clip>0&&first.credits>0&&first.ground>0)
+ assert.ok(first.inset===896&&first.common&&first.credits>0&&first.ground>0)
  await page.setViewportSize({width:1344,height:809})
  await click('sizeOverview')
- await expect(()=>airQA.world.overview.buildingCount>0)
+ await expect(()=>airQA.world.overview.visible.some(t=>t.base&&!t.tree))
  await wait(2350)
  await checkPosition()
  await shot('terrain')
@@ -222,36 +224,8 @@ try{
  await checkHidden()
  await click('restoreOverview')
  await show()
- await expect(()=>airQA.world.overview.groundCount>0)
+ await expect(()=>airQA.world.overview.visible.some(t=>!t.base))
  await click('sizeOverview')
- await click('layers')
- await $('scenery').selectOption('photo')
- await click('layers')
- await show()
- await expect(()=>!airQA.world.overview.terrain&&!airQA.world.overview.groundPass.overhead.length)
- // Cesium can enqueue environment-map work during a secondary traversal.
- // Verify the real scene computes it exactly once, outside that traversal.
- const computed=await page.evaluate(async()=>{
-  const {world:w}=airQA,photo=w.photo,o=w.overview,s=w.scene
-  const original=photo.updateForPass
-  let submitted=false,calls=0,correct=false
-  try{
-   photo.updateForPass=function(state,options){
-    const result=original.call(this,state,options)
-    if(o.rendering&&!submitted){
-     options.commandList.push({pass:w.C.Pass.COMPUTE,execute(engine){
-      calls++;correct=engine===s._computeEngine&&!o.rendering
-     }})
-     submitted=true
-    }
-    return result
-   }
-   o.captured=0
-   for(let i=0;i<8;i++)await new Promise(r=>requestAnimationFrame(r))
-   return [submitted,calls,correct,!!o.failed]
-  }finally{photo.updateForPass=original}
- })
- assert.deepEqual(computed,[true,1,true,false])
  await wait(1200)
  await shot('reopened')
  await page.setViewportSize({width:804,height:390})
@@ -266,37 +240,34 @@ try{
  await wait(670)
  await shot('detail')
  const last=await read()
- assert.ok(last.clip>0)
+ assert.ok(last.inset===896&&last.common)
  assert.equal(last.err,0)
  console.log('Zoom',last)
- // A secondary pass cannot be allowed to break the primary camera. Throw
- // after Cesium has switched cameras and begun modifying the frame state.
+ // Throw after binding the inset render target. The flight must keep
+ // running in the same context and restore its viewport and clear policy.
  const restored=await page.evaluate(async()=>{
-  const {world:w}=airQA,photo=w.photo,o=w.overview,s=w.scene
-  const host='tile.googleapis.com:443',servers=w.C.RequestScheduler.requestsByServer
-  const limit=servers[host],fovea=photo.foveatedScreenSpaceError,ratio=s.frameState.pixelRatio
-  const credit=s.frameState.creditDisplay,pass=photo.updateForPass
-  let restricted=false
-  w.turnTime=performance.now()
-  o.captured=0
-  photo.updateForPass=function(state,options){
-   if(o.rendering){
-    restricted=servers[host]===18
-    state.camera=o.camera
-    state.commandList=o.commands
+  const {world:w}=airQA,o=w.overview,s=w.scene,r=s.renderer
+  const render=w.surface.render,previous=r.getRenderTarget(),clear=r.autoClear
+  const viewport=r.getViewport(s.previous.clone())
+  let injected=false
+  w.surface.render=function(renderer,view,inset,sun){
+   if(inset){
+    injected=renderer.getRenderTarget()===s.inset
     throw Error('Simulated inset failure')
    }
-   return pass.call(this,state,options)
+   return render.call(this,renderer,view,inset,sun)
   }
-  const frame=()=>new Promise(r=>requestAnimationFrame(r))
-  for(let n=0;n<12&&!o.failed;n++)await frame()
-  photo.updateForPass=pass
-  const from=s.frameState.frameNumber
-  for(let n=0;n<12;n++)await frame()
-  const state=s.frameState
-  return [o.failed,!o.active,!o.rendering,o.toggle.disabled,state.frameNumber>from+2,
-   state.creditDisplay===credit,photo.foveatedScreenSpaceError===fovea,state.camera===s.camera,
-   state.commandList!==o.commands,servers[host]===limit,state.pixelRatio===ratio,restricted]
+  const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve))
+  try{
+   o.captured=0
+   w.replayFrames.reset()
+   for(let n=0;n<24&&!o.failed;n++)await frame()
+  }finally{w.surface.render=render}
+  const before=s.draws
+  w.target.a+=35
+  for(let n=0;n<24;n++)await frame()
+  return [injected,o.failed,!o.active,o.toggle.disabled,s.draws>before+2,
+   r.getRenderTarget()===previous,r.autoClear===clear,r.getViewport(s.previous.clone()).equals(viewport)]
  })
  assert.ok(restored.every(Boolean),JSON.stringify(restored))
  await shot('recovered')
