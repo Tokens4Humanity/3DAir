@@ -28,6 +28,9 @@ const fragment=`
 uniform sampler2D ortho;
 uniform vec3 crop;
 uniform float logFar;
+uniform highp sampler2DShadow cityDepth;
+uniform vec3 citySettings;
+uniform mat4 cityMatrix;
 varying vec2 tileUv;
 varying vec3 eyePoint;
 #ifdef STRUCTURES
@@ -97,6 +100,21 @@ void main(){
    light=glass*step(industrial?.96:.78,noise)*(1.-smoothstep(1200.,5700.,-eyePoint.z));
   }
  #endif
+ // Sample the same filtered, directional shadow in both views. Fade
+ // within the outer ring before the boundary of the local depth map.
+ if(citySettings.z>0.){
+  vec3 st=(cityMatrix*vec4(eyePoint,1.)).xyz;
+  float border=max(abs(st.x-.5),abs(st.y-.5));
+  if(border<.5&&st.z>0.&&st.z<1.){
+   st.z-=citySettings.y;
+   vec2 offset=citySettings.x*vec2(.59,.24);
+   float lit=texture(cityDepth,st+vec3(offset,0.))+texture(cityDepth,st-vec3(offset,0.));
+   offset=vec2(-offset.y,offset.x);
+   lit+=texture(cityDepth,st+vec3(offset,0.))+texture(cityDepth,st-vec3(offset,0.));
+   float shade=citySettings.z*(1.-smoothstep(.37,.5,border))*(1.-lit*.25);
+   rgb*=1.-vec3(1.,.91,.75)*shade;
+  }
+ }
  gl_FragDepth=log2(1.-eyePoint.z)/logFar;
  gl_FragColor=vec4(rgb,light);
 }
@@ -120,7 +138,8 @@ export function makeTile(data,structures){
   map.needsUpdate=true
  }
  const crop=new Vector3().fromArray(data.crop??[0,0,1])
- const uniforms={ortho:{value:map},crop:{value:crop},logFar:{value:1},sunEye:{value:new Vector3()}}
+ const uniforms={cityMatrix:{value:null},cityDepth:{value:null},citySettings:{value:null},
+  ortho:{value:map},crop:{value:crop},logFar:{value:1},sunEye:{value:new Vector3()}}
  const material=new ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,uniforms,
   defines:structures?{STRUCTURES:1}:{},toneMapped:false})
  const mesh=new Mesh(geometry,material)

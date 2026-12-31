@@ -4,6 +4,7 @@ import {renderedHeight} from './topography.js'
 import {Coverage,resolveCoverage} from './coverage.js'
 import {imageryZoom} from './raster.js'
 import {TileStore} from './tile-store.js'
+import {CityShadows} from './city-shadows.js'
 import {Bridges} from './bridges.js'
 import {makeTile} from './material.js'
 import {RoofAtlas,prepareRoofs} from './roof.js'
@@ -43,6 +44,7 @@ export class OpenSurface{
  constructor(service,{loaded,unloaded,limit=12}={}){
   this.roofs=new RoofAtlas()
   this.bridges=new Bridges()
+  this.shadows=new CityShadows()
   this.scene=new Scene()
   this.scene.matrixAutoUpdate=false
   this.service=service
@@ -84,11 +86,11 @@ export class OpenSurface{
    if(u>=0&&u<=1&&v>=0&&v<=1)return renderedHeight(this.land.get(tile),u,v)
   }
  }
- get processing(){return Number(!!this.roofs.pending)}
+ get processing(){return Number(!!this.roofs.pending)+Number(!!this.shadows.pending)}
  get queued(){return this.land.queue.length+this.city.queue.length}
- get pending(){return this.land.pending+this.city.pending+(this.roofs.pending?1:0)}
+ get pending(){return this.land.pending+this.city.pending+this.processing}
  get failed(){return this.land.failed.size+this.city.failed.size}
- get memoryBytes(){return Math.round(this.land.bytes+this.city.bytes+this.roofs.bytes+this.bridges.bytes)}
+ get memoryBytes(){return Math.round(this.land.bytes+this.city.bytes+this.roofs.bytes+this.bridges.bytes+this.shadows.bytes)}
  get received(){return this.service.received}
  get settled(){return !this.pending&&(this.covered||this.held)}
  plan(view,height,ground,agl,disk,threshold){
@@ -101,6 +103,7 @@ export class OpenSurface{
  }
  update({frame,view,inset,height,ground,agl,radius,budget,progress,now,hold=false,scale=1,quality,detail}){
   this.height=height
+  this.frame=frame
   this.held=hold
   this.budget=budget
   this.quality=quality
@@ -147,6 +150,7 @@ export class OpenSurface{
    return result
   }
   const primary=collect(main),secondary=collect(overhead)
+  this.lightPlan={frame,agl,height,now,casters:[...selected].filter(t=>t.base)}
   this.planRoofs=prepareRoofs(selected,t=>this.land.get(t))
   this.selection=primary.selection
   this.globe=secondary.selection
@@ -167,9 +171,26 @@ export class OpenSurface{
   scene.clear()
   const logFar=Math.log2(1+view.camera.far)
   const sunEye=vector.set(sun.x,sun.z,-sun.y).transformDirection(view.camera.matrixWorldInverse)
+  const shadows=this.shadows
+  if(this.lightPlan){
+   const plan=this.lightPlan
+   for(const tile of plan.casters){
+    if(tile.base.center.distanceTo(plan.frame.center)>Math.min(10500,plan.agl*5+4000))continue
+    scene.add(this.city.get(tile).mesh)
+   }
+   this.bridges.add(scene,view,overhead?896:this.height,sunEye)
+   shadows.update(renderer,scene,{...plan,sun})
+   this.lightPlan=null
+   this.qualityStats.shadowPasses=shadows.captures
+   scene.clear()
+  }
+  const matrix=shadows.forEye(this.frame,view.camera)
   for(const tile of overhead?this.globe:this.selection){
    const item=tile.base?this.city.get(tile):this.land.get(tile)
    if(!item?.mesh)continue
+   item.uniforms.cityMatrix.value=matrix
+   item.uniforms.cityDepth.value=shadows.target?.depthTexture??null
+   item.uniforms.citySettings.value=shadows.settings
    item.uniforms.logFar.value=logFar
    item.uniforms.sunEye.value.copy(sunEye)
    scene.add(item.mesh)
@@ -186,6 +207,7 @@ export class OpenSurface{
     item.mesh?.geometry.dispose()
    }
   }
+  this.shadows.dispose()
   this.bridges.dispose()
   this.roofs.dispose()
   this.roofs=new RoofAtlas()
@@ -196,6 +218,7 @@ export class OpenSurface{
   this.city.request([],true)
  }
  dispose(){
+  this.shadows.dispose()
   this.bridges.dispose()
   this.roofs.dispose()
   this.land.clear()
