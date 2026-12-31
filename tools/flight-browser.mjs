@@ -8,11 +8,11 @@ const origin=new URL(process.env.APP_URL||process.env.AIR_ORIGIN||
 assert.ok(['localhost','127.0.0.1','[::1]'].includes(origin.hostname)&&origin.protocol==='http:')
 export const local=origin.origin+'/'
 export const qaFolder=process.env.QA_OUT||'.local/qa'
-export function flightBrowser(ipv6=origin.hostname==='localhost'){
+export function flightBrowser(ipv6=origin.hostname==='localhost',args=[]){
  return chromium.launch({
   headless:true,
   ...(process.env.BROWSER?{executablePath:process.env.BROWSER}:{channel:'chrome'}),
-  args:['--enable-gpu','--mute-audio',
+  args:['--enable-gpu','--mute-audio',...args,
    ...(process.platform==='darwin'?['--use-angle=metal']:[]),
    ...(ipv6?['--host-resolver-rules=MAP localhost [::1]']:[])]
  })
