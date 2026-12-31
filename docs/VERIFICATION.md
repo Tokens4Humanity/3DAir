@@ -12,6 +12,7 @@ See the [renderer comparison](PERFORMANCE.md#why-the-open-renderer-uses-one-cont
 | 4K Newark, 348 s, daylight, weather off | One WebGL 2 context. The scene reached 95% of the final selection at 7.78 s and settled at 8.39 s. Four paused seconds produced identical screenshots and zero draws. A 180° turn settled in 4.50 s. The return used all 212 original tiles with zero requests in 0.79 s. |
 | Manhattan, 132 s, 1,280 × 720, globe off and on | The first view settled in 10.07 s and 14.64 s respectively. The opposite view took 6.43 s and 3.61 s. Both returns used 148 of 148 originals without another scenery request. The inset cost extra memory. |
 | Manhattan, globe only | At 1× and 2× the camera radii were 5.405 km and 10.811 km. The inset selected 44 and 52 tiles with zero flight tiles. The paused reveal and orbit made no scenery requests. Both supplied ten exact matches for the eventual 148-tile main view. Coarser images covered additional areas. |
+| [Imagery outage](../tools/scenery-outage-qa.mjs) | Blocking all imagery from level 11 up over DAL1420 at 86 seconds with the inset closed originally left no visible ground. Two level 10 parents kept the view covered during the outage. After the cooldown a turn restored 20 selections. |
 | [Close zoom](../tools/terrain-seams-qa.mjs) | A high-altitude wing view with delayed detail and four held drag directions showed zero sky pixels in eight ground-depth checks. The mixed detail path kept six sharp selections in a case where a whole parent left one. |
 | [Precision](../tools/precision-qa.mjs) | DAL1420 at 86 to 102 seconds moved 4,339 m in 65 samples. Holding aircraft attitude, animation and camera pose fixed gave zero changed silhouette pixels at 0.42 zoom. This isolates changes of coordinates from actual flight motion. |
 | [Graphics recovery](../tools/urban-qa.mjs) | A synthetic tower view and a bridge view restored after a forced WebGL loss. The first attempt exposed a height jump and stale shadow transforms. Retaining completed height samples and updating transforms before the depth passes resolved both cases. |
@@ -495,6 +496,8 @@ node tools/roundtrip-qa.mjs manhattan-off ny off paused auto 1280x720 18 10 7
 node tools/terrain-seams-qa.mjs
 node tools/precision-qa.mjs
 node tools/horizon-qa.mjs
+node tools/scenery-outage-qa.mjs
+node tools/scenery-outage-qa.mjs imagery
 node tools/map-sources-qa.mjs
 RECOVER=1 node tools/urban-qa.mjs west bridge
 ```

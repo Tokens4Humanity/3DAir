@@ -220,6 +220,9 @@ Municipal 512 px images cover twice the width of a 256 px tile at the same texel
 
 The first pass requests a continuous coarse layer and the visible final detail.
 It skips intermediate levels with no immediate use.
+If the initial level fails and no image covers the region, the flight lens and inset can share a fallback up to two levels coarser.
+This also works with the inset closed.
+A later camera change can retry the original level after the cooldown.
 If a late tile leaves a gap beside a sharper neighbour, the renderer [borrows part of an ancestor](../src/earth/patches.js).
 The patch uses the parent's triangles and texture coordinates.
 It leaves the sharp neighbour visible.

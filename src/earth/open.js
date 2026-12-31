@@ -16,15 +16,32 @@ import {RoofAtlas,prepareRoofs} from './roof.js'
 // Load one continuous layer before the final detail. Never request every
 // intermediate level or neighbours outside the camera's selection.
 function prioritize(plan,store,coverage=.48){
- const first=[],detail=[]
- function walk(node,covered=false){
+ const first=[],detail=[],fallback=new Set()
+ function walk(node,base,ready=false){
   const {tile,children,pixels}=node
-  if(!children){detail.push(node);return}
-  if(!covered&&tile.z>=6&&(pixels<=plan.threshold*2/coverage||tile.z>=12)){
-   if(!store.get(tile))first.push(node)
-   covered=true
+  if(!children){
+   detail.push(node)
+   // The other camera may already have a coarser parent. With the
+   // globe closed the flight lens still needs its own way out of a gap.
+   const from=base??tile
+   if(!ready&&store.failed.has(from)&&!store.get(tile)){
+    for(let parent=from.parent;parent&&parent.z>=Math.max(5,from.z-2);parent=parent.parent){
+     if(store.failed.has(parent))continue
+     if(!fallback.has(parent)){
+      fallback.add(parent)
+      first.push({tile:parent,range:node.range})
+     }
+     break
+    }
+   }
+   return
   }
-  for(const child of children)walk(child,covered)
+  ready=ready||!!store.get(tile)
+  if(!base&&tile.z>=6&&(pixels<=plan.threshold*2/coverage||tile.z>=12)){
+   if(!store.get(tile))first.push(node)
+   base=tile
+  }
+  for(const child of children)walk(child,base,ready)
  }
  for(const root of plan.roots)walk(root)
  const order=nodes=>nodes.sort((a,b)=>a.range-b.range).map(n=>n.tile)

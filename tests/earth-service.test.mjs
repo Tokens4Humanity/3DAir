@@ -162,3 +162,41 @@ test('the flight lens spends municipal resolution on the near field and keeps fi
  assert.ok(runway.every(tile=>tile.z<=16))
  surface.dispose()
 })
+
+test('when the first image level and its detail are missing, share a lower parent, then sharpen on a later visit',async()=>{
+ const frame=localFrame({lat:39.4,lon:-106.1},9700)
+ const camera=new PerspectiveCamera(33,16/9,.5,160000)
+ camera.lookAt(0,-1,.01)
+ const view=viewInSpace(camera,frame)
+ const args={frame,view,ground:3000,agl:6700,height:720,budget:1e9,progress:1,now:0}
+ let outage=true
+ const reads=[]
+ const surface=new OpenSurface({request:async(kind,t)=>{
+  assert.equal(kind,'ground')
+  reads.push([t.z,t.x,t.y].join('/'))
+  if(outage&&t.z>=11)throw Error('Missing image')
+  return {image:{width:512,height:512,close(){}},source:'mapterhorn',crop:[0,0,1],
+   positions:new Float32Array(9),indices:new Uint16Array(3),uv:new Float32Array(6),center:frame.center}
+ }})
+ for(let i=0;i<5;i++){
+  surface.update(args)
+  await turn()
+ }
+ assert.ok(surface.covered&&surface.settled)
+ assert.ok(surface.failed>0)
+ assert.ok(surface.selection.length&&surface.selection.every(t=>t.z===10))
+ assert.equal(new Set(reads).size,reads.length,'shared parents and failures must not multiply')
+ outage=false
+ const count=reads.length
+ surface.update({...args,hold:true,now:16000})
+ await turn()
+ assert.equal(reads.length,count,'a held orbit does not recover on the network')
+ for(let i=0;i<3;i++){
+  surface.update({...args,now:17000})
+  assert.ok(surface.covered,'keep the old parent while the new image is in flight')
+  await turn()
+ }
+ assert.ok(surface.settled&&surface.selection.every(t=>t.z>=13))
+ assert.equal(surface.failed,0)
+ surface.dispose()
+})
