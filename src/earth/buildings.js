@@ -47,6 +47,18 @@ export async function footprints({x,y,z},signal,transfer){
  return new VectorTile(new PbfReader(new Uint8Array(tile.data))).layers
 }
 
+// One foundation for adjoining parts. Start with the part that has a
+// floor count so sloped glass and vertical panes can meet at a storey.
+function groupedParts(layer){
+ const primary=[],rest=[]
+ for(let i=0;i<layer.length;i++){
+  const f=layer.feature(i)
+  if(f.properties.num_floors>0)primary.push(f)
+  else rest.push(f)
+ }
+ return primary.concat(rest)
+}
+
 export function extrude(tile,layers,height){
  const {x,y,z,width}=tile
  const mid=unproject({x:x+.5,y:y+.5,z})
@@ -70,12 +82,13 @@ export function extrude(tile,layers,height){
   wall.push(edge,rise)
   color.push(...paint,style)
  }
- const parts=new Set()
+ const parts=new Set(),assemblies=new Map()
  for(const name of ['building_part','building']){
   const layer=layers[name]
   if(!layer)continue
+  const ordered=name==='building_part'?groupedParts(layer):null
   for(let i=0;i<layer.length;i++){
-   const f=layer.feature(i),props=f.properties
+   const f=ordered?ordered[i]:layer.feature(i),props=f.properties
    if(f.type!==3||parts.has(props.id))continue
    const shape=buildingShape(props)
    if(!shape)continue
@@ -88,22 +101,53 @@ export function extrude(tile,layers,height){
     const centroid=outer.reduce((sum,v)=>sum.add(v),new Vector2()).multiplyScalar(1/outer.length)
     if(props.class==='bridge_structure'&&replacesTower(props,unproject({x:x+centroid.x,y:y+centroid.y,z})))continue
     const area=Math.abs(ShapeUtils.area(outer))*width**2
-    const profile=facade(props,area,shape,props.id??i)
+    const profile=facade(props,area,shape,props.building_id??props.id??i)
     const {color:front,roof}=profile
     style=profile.style
     const pitched=!holes.length&&fitRoof(props,shape,outer,width,area)
     count++
     if(shape.estimated)estimated++
-    const ground=height(centroid.x,centroid.y)
+    let ground=height(centroid.x,centroid.y)
+    if(props.building_id&&shape.top>=30){
+     const group=assemblies.get(props.building_id)
+     if(!group)assemblies.set(props.building_id,{ground,centroid,shape,floor:profile.floor})
+     else if(centroid.distanceTo(group.centroid)*width<80){
+      ground=group.ground
+      if(!props.num_floors&&group.shape.bottom===shape.bottom&&group.shape.top===shape.top)profile.floor=group.floor
+     }
+    }
     const top=ground+shape.top,eave=top-(pitched?.rise||0)
     const bottom=ground+(shape.bottom>0?shape.bottom:-4)
     const start=positions.length/3,paths=[outer,...holes]
-    for(const path of paths)for(const vertex of path)project(vertex,eave,eave-bottom)
+    // The bias reserves negative wall coordinates for roofs. A buried
+    // seam cannot add a storey or raise a loading door.
+    const floorScale=3.2/profile.floor
+    const upper=8+(eave-ground-shape.bottom)*floorScale
+    const lower=8+Math.max(-7,(bottom-ground-shape.bottom)*floorScale)
+    for(const path of paths)for(let i=0;i<path.length;i++){
+     const v=path[i],rise=pitched?.heights?.[i]??0
+     project(v,eave+rise,eave+rise-bottom)
+     v.level=upper+rise*floorScale
+    }
     // XYZ y increases south, so reverse planar roof winding.
     const face=(a,b,c)=>indices.push(start+a,start+c,start+b)
     if(pitched){
      roofs++
      if(pitched.inferred)inferredRoofs++
+    }
+    if(pitched?.heights){
+     for(let i=0;i<outer.length;i++){
+      const v=outer[i]
+      if(pitched.glass)emit(v,pitched.edge[i],v.level,front)
+      else emit(v,0,-1,roof)
+     }
+     for(const [a,b,c] of triangles)face(a,b,c)
+    }else if(pitched?.apex){
+     project(pitched.apex,top)
+     const steep=pitched.rise>Math.sqrt(area)
+     for(const v of [...outer,pitched.apex])emit(v,0,steep?-2:-1,steep?front:roof)
+     for(let i=0;i<outer.length;i++)face(i,(i+1)%outer.length,outer.length)
+    }else if(pitched){
      project(pitched.start,top)
      project(pitched.end,top)
      for(const v of [...pitched.outline,pitched.start,pitched.end])emit(v,0,-1,roof)
@@ -118,17 +162,12 @@ export function extrude(tile,layers,height){
      for(const path of paths)for(const vertex of path)emit(vertex,0,-1,roof)
      for(const [a,b,c] of triangles)face(a,b,c)
     }
-    // Use a positive bias to reserve negative wall values for roof faces.
-    // The buried seam must not add a storey or raise the loading doors.
-    const floorScale=3.2/profile.floor
-    const upper=8+(eave-ground-shape.bottom)*floorScale
-    const lower=8+Math.max(-7,(bottom-ground-shape.bottom)*floorScale)
     for(const path of paths)for(let k=0;k<path.length;k++){
      const a=path[k],b=path[(k+1)%path.length]
      const first=positions.length/3
      const distance=a.distanceTo(b)*width
-     emit(a,0,upper,front)
-     emit(b,distance,upper,front)
+     emit(a,0,a.level,front)
+     emit(b,distance,b.level,front)
      emit(a,0,lower,front,a.base)
      emit(b,distance,lower,front,b.base)
      indices.push(first,first+1,first+2,first+2,first+1,first+3)

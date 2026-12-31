@@ -47,11 +47,47 @@ export function facade(p,area,shape=buildingShape(p),id=p.id){
   color:tint(p.facade_color,colors[seed%colors.length]),roof:tint(p.roof_color,0xaaa69d)}
 }
 
+// OSM defines the bearing from high to low on a single slope. Other
+// sources can encode a ridge direction, so require a known convention.
+// Tile y increases south. Snap the two ends for quantized vector edges.
+function singleSlope(p,outline,width,rise){
+ if(p['@geometry_source']!=='OpenStreetMap'||!Number.isFinite(p.roof_direction))return
+ const angle=p.roof_direction*Math.PI/180
+ const east=Math.sin(angle),south=-Math.cos(angle)
+ const run=outline.map(v=>v.x*east+v.y*south)
+ const start=Math.min(...run),span=Math.max(...run)-start
+ if(span*width<1)return
+ const heights=run.map(t=>{
+  const u=(t-start)/span
+  return u<.025?rise:u>.975?0:rise*(1-u)
+ })
+ const across=outline.map(v=>(v.y*east-v.x*south)*width),min=Math.min(...across)
+ return {rise,heights,edge:across.map(x=>x-min),glass:p.roof_material==='glass'}
+}
+
+function pyramid(outline,rise){
+ let sign
+ for(let i=0;i<outline.length;i++){
+  const a=outline[i],b=outline[(i+1)%outline.length],c=outline[(i+2)%outline.length]
+  const turn=Math.sign((b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x))
+  if(turn&&sign&&turn!==sign)return
+  if(turn)sign=turn
+ }
+ if(!sign)return
+ const apex=outline[0].clone().set(0,0)
+ for(const p of outline)apex.add(p)
+ return {rise,apex:apex.multiplyScalar(1/outline.length)}
+}
+
 // Fit ridges only where the measured plan supports a single roof. A
 // courtyard, concave plan or malformed height keeps its original outline.
 export function fitRoof(p,shape,outline,width,area){
- if(outline.length!==4)return
  let type=p.roof_shape
+ if(outline.length<=64&&Number.isFinite(p.roof_height)&&p.roof_height>=.3&&p.roof_height<shape.top-shape.bottom){
+  if(type==='skillion')return singleSlope(p,outline,width,p.roof_height)
+  if(type==='pyramidal')return pyramid(outline,p.roof_height)
+ }
+ if(outline.length!==4)return
  if(type==null&&area>=36&&area<=260&&shape.top<=11&&shape.bottom===0&&
   (['detached','house','semidetached_house'].includes(p.class)||!p.class&&!p.building_id&&shape.top<=9)){
   type='gabled'

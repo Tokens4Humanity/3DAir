@@ -90,6 +90,15 @@ It does not ship a scenery archive.
   Missing heights use 3.2 m per floor or two floors where the floor count is unknown.
   When present, measured parts, facade paint, material, floor count and roof shape guide the model.
   Roof pitches, glazing, door patterns, lights and finishes can be inferred.
+  For OpenStreetMap parts with a single sloping plane the [OSM bearing](https://wiki.openstreetmap.org/wiki/Key:roof:direction) points downhill.
+  The generic [Overture part schema](https://docs.overturemaps.org/schema/reference/buildings/building_part/) describes the direction of a ridge.
+  The viewer limits its slope interpretation to the identified OSM source.
+  Convex pyramidal roofs with a supplied rise taper to a point.
+  A flight near One World Trade Center exercises both cases.
+  Its sloping glass comes from four mapped triangular parts around a square core.
+  [SOM's account of the design](https://www.som.com/projects/one-world-trade-center/) describes the rotated square top and octagonal middle.
+  Overture reports 417 m at the parapet and 541 m at the tip.
+  The model inherits the survey's rounding, simplified spire and estimated floors.
 * The [East River spans](../src/earth/crossings.js) use six tower centres and heights from the Overture Maps buildings release 2026-12-16.0.
   The centres are bounding-box midpoints of the tall bridge footprints in level 14 vector tiles, rounded to six decimal places.
   The tower data in that file remains available under ODbL 1.0, © OpenStreetMap contributors and Overture Maps Foundation and sources.

@@ -104,3 +104,69 @@ test('buried walls keep the first occupied floor above street level',()=>{
  assert.ok(Math.min(...rises)<8)
  assert.ok(Math.abs(Math.max(...rises)-8-3*3.2)<.001)
 })
+
+test('a mapped single slope drops toward the bearing, including walls and the glass material',()=>{
+ // Synthetic tower with two edges on a 417 m rim, one low corner at 55 m.
+ const facet=[[128,64],[64,128],[64,0],[128,64]]
+ const props={height:417,min_height:33.5,roof_shape:'skillion',roof_height:362,
+  '@geometry_source':'OpenStreetMap',roof_direction:90,roof_material:'glass',facade_material:'glass'}
+ const g=extrude(tile,{building_part:layer([polygon(props,facet)])},()=>0)
+ assert.equal(g.roofs,1)
+ assert.equal(g.inferredRoofs,0)
+ const h=i=>Math.round(new Vector3().fromArray(g.positions,3*i).add(g.center).length()-6378137)
+ const upper=[]
+ for(let i=0;i<g.wall.length/2;i++){
+  const metres=h(i)
+  if(metres<35)continue
+  assert.ok(g.wall[i*2+1]>8,'use window coordinates on the sloping glass face')
+  assert.equal(metres,g.uv[2*i]===128/4096?55:417)
+  upper.push(metres)
+ }
+ assert.ok(upper.length>=9)
+ const highs=upper.filter(n=>n===417)
+ assert.equal(highs.length,6)
+})
+
+test('an OSM roof bearing is clockwise from north and unresolved slopes retain their footprint',()=>{
+ const props={height:31,roof_direction:0,'@geometry_source':'OpenStreetMap',roof_height:8,roof_shape:'skillion'}
+ const fit=(p,rings=[square])=>extrude(tile,{building:layer([polygon(p,...rings)])},()=>0)
+ const grid=fit(props)
+ assert.equal(grid.roofs,1)
+ for(let i=0;i<4;i++){
+  const point=new Vector3().fromArray(grid.positions,3*i).add(grid.center)
+  assert.equal(Math.round(point.length()-6378137),grid.uv[i*2+1]===0?23:31)
+ }
+ assert.equal(fit({...props,roof_direction:undefined}).roofs,0)
+ assert.equal(fit({...props,roof_height:32}).roofs,0)
+ assert.equal(fit({...props,'@geometry_source':'unspecified'}).roofs,0)
+ assert.equal(fit(props,[square,hole]).roofs,0)
+})
+test('a convex mast tapers to a single apex and a concave roof stays flat',()=>{
+ const ring=[[12,0],[24,0],[36,12],[36,24],[24,36],[12,36],[0,24],[0,12],[12,0]]
+ const props={height:541,min_height:420,roof_height:80,roof_shape:'pyramidal',facade_material:'metal'}
+ const get=ring=>extrude(tile,{building_part:layer([polygon(props,ring)])},()=>0)
+ const g=get(ring)
+ assert.equal(g.roofs,1)
+ const heights=[]
+ for(let i=0;i<g.positions.length/3;i++)heights.push(Math.round(new Vector3().fromArray(g.positions,3*i).add(g.center).length()-6378137))
+ assert.equal(heights.filter(n=>n===541).length,1)
+ assert.equal(heights.filter(n=>n===461).length,24)
+ assert.equal(g.indices.length,8*3+8*6)
+ assert.equal(get([[0,0],[36,0],[36,36],[12,8],[0,36],[0,0]]).roofs,0)
+})
+test('connected high-rise parts share a support and a storey pitch on sloping ground',()=>{
+ const group={height:115,min_height:35,building_id:'A',facade_material:'glass'}
+ const edge=[[128,0],[176,64],[128,128],[128,0]]
+ const result=extrude(tile,{building_part:layer([
+  polygon({...group,roof_direction:90,roof_height:71,roof_shape:'skillion',roof_material:'glass','@geometry_source':'OpenStreetMap'},edge),
+  polygon({...group,num_floors:20},square)
+ ])},u=>u*520)
+ const rise=[],top=[]
+ for(let i=0;i<result.positions.length/3;i++)if(result.uv[2*i]===128/4096&&result.wall[i*2+1]>8){
+  rise.push(result.wall[i*2+1])
+  top.push(new Vector3().fromArray(result.positions,3*i).add(result.center).length())
+ }
+ assert.ok(rise.length>=8)
+ assert.ok(Math.max(...top)-Math.min(...top)<.02)
+ assert.ok(rise.every(y=>Math.abs(y-(8+20*3.2))<.001))
+})
