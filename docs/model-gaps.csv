@@ -1,0 +1,651 @@
+region,snapshot_utc,reason,icao_type,operator_prefix,reports
+Alps,2026-12-26T23:08:08.001Z,no model,TWR,,1
+Alps,2026-12-26T23:08:08.001Z,other substitute,LJ40,,1
+Alps,2026-12-26T23:08:08.001Z,no matching paint,A21N,AEE,1
+Alps,2026-12-26T23:08:08.001Z,no matching paint,B789,AIC,1
+Alps,2026-12-26T23:08:08.001Z,no matching paint,A320,AIZ,1
+Alps,2026-12-26T23:08:08.001Z,no matching paint,B77L,CMA,1
+Alps,2026-12-26T23:08:08.001Z,no matching paint,B789,EJU,1
+Alps,2026-12-26T23:08:08.001Z,no matching paint,DA42,EJU,1
+Alps,2026-12-26T23:08:08.001Z,no matching paint,B788,ETH,1
+Alps,2026-12-26T23:08:08.001Z,no matching paint,B789,GFA,1
+Alps,2026-12-26T23:08:08.001Z,no matching paint,GLF5,HER,1
+Alps,2026-12-26T23:08:08.001Z,no matching paint,A20N,KMM,1
+Alps,2026-12-26T23:08:08.001Z,no matching paint,A20N,MSR,1
+Alps,2026-12-26T23:08:08.001Z,no matching paint,B38M,NOS,1
+Alps,2026-12-26T23:08:08.001Z,no matching paint,B738,NSZ,1
+Alps,2026-12-26T23:08:08.001Z,no matching paint,B788,QTR,1
+Alps,2026-12-26T23:08:08.001Z,no matching paint,B789,SVA,1
+Alps,2026-12-26T23:08:08.001Z,no matching paint,B77W,THA,1
+Alps,2026-12-26T23:08:08.001Z,no matching paint,A21N,THY,1
+Alps,2026-12-26T23:08:08.001Z,no matching paint,GL7T,ULC,1
+Alps,2026-12-26T23:08:08.001Z,no matching paint,LJ40,VND,1
+Alps,2026-12-26T23:08:08.001Z,no operator identified,CL35,,1
+Brazil,2026-12-26T23:08:10.501Z,family substitute,E35L,,1
+Brazil,2026-12-26T23:08:10.501Z,other substitute,B350,,2
+Brazil,2026-12-26T23:08:10.501Z,other substitute,C680,,1
+Brazil,2026-12-26T23:08:10.501Z,other substitute,F2TH,,1
+Brazil,2026-12-26T23:08:10.501Z,other substitute,LJ40,,1
+Brazil,2026-12-26T23:08:10.501Z,other substitute,unknown,,2
+Brazil,2026-12-26T23:08:10.501Z,no matching paint,B38M,ARG,1
+Brazil,2026-12-26T23:08:10.501Z,no matching paint,A21N,JAT,1
+Brazil,2026-12-26T23:08:10.501Z,no matching paint,B763,LAE,1
+Brazil,2026-12-26T23:08:10.501Z,no matching paint,unknown,TAM,1
+Brazil,2026-12-26T23:08:10.501Z,no operator identified,A20N,,1
+Brazil,2026-12-26T23:08:10.501Z,no operator identified,B350,,2
+Brazil,2026-12-26T23:08:10.501Z,no operator identified,C680,,1
+Brazil,2026-12-26T23:08:10.501Z,no operator identified,E35L,,1
+Brazil,2026-12-26T23:08:10.501Z,no operator identified,E50P,,1
+Brazil,2026-12-26T23:08:10.501Z,no operator identified,EC35,,1
+Brazil,2026-12-26T23:08:10.501Z,no operator identified,F2TH,,1
+Brazil,2026-12-26T23:08:10.501Z,no operator identified,GLF5,,1
+Brazil,2026-12-26T23:08:10.501Z,no operator identified,LJ40,,1
+Brazil,2026-12-26T23:08:10.501Z,no operator identified,PC24,,1
+Brazil,2026-12-26T23:08:10.501Z,no operator identified,SIRA,,2
+Brazil,2026-12-26T23:08:10.501Z,no operator identified,unknown,,1
+Dubai,2026-12-26T23:08:12.001Z,other substitute,PA31,,1
+Dubai,2026-12-26T23:08:12.001Z,other substitute,unknown,,2
+Dubai,2026-12-26T23:08:12.001Z,no matching paint,A20N,AIC,1
+Dubai,2026-12-26T23:08:12.001Z,no matching paint,unknown,AIC,1
+Dubai,2026-12-26T23:08:12.001Z,no matching paint,B788,BBC,1
+Dubai,2026-12-26T23:08:12.001Z,no matching paint,A21N,ETD,1
+Dubai,2026-12-26T23:08:12.001Z,no matching paint,A35K,ETD,1
+Dubai,2026-12-26T23:08:12.001Z,no matching paint,unknown,ETD,1
+Dubai,2026-12-26T23:08:12.001Z,no matching paint,A20N,KNE,2
+Dubai,2026-12-26T23:08:12.001Z,no matching paint,A359,UAE,1
+Dubai,2026-12-26T23:08:12.001Z,no matching paint,B77L,UAE,1
+Dubai,2026-12-26T23:08:12.001Z,no matching paint,A333,UBG,1
+Dubai,2026-12-26T23:08:12.001Z,no operator identified,A332,,1
+Dubai,2026-12-26T23:08:12.001Z,no operator identified,B762,,3
+Dubai,2026-12-26T23:08:12.001Z,no operator identified,PA31,,1
+London,2026-12-26T23:08:03.501Z,no matching paint,B744,AAE,1
+London,2026-12-26T23:08:03.501Z,no matching paint,B763,AHY,1
+London,2026-12-26T23:08:03.501Z,no matching paint,A320,AIZ,1
+London,2026-12-26T23:08:03.501Z,no matching paint,B788,AMX,1
+London,2026-12-26T23:08:03.501Z,no matching paint,B789,AMX,1
+London,2026-12-26T23:08:03.501Z,no matching paint,B738,DAH,1
+London,2026-12-26T23:08:03.501Z,no matching paint,A320,EFW,2
+London,2026-12-26T23:08:03.501Z,no matching paint,A321,EFW,1
+London,2026-12-26T23:08:03.501Z,no matching paint,A21N,EXS,1
+London,2026-12-26T23:08:03.501Z,no matching paint,GLF5,HER,1
+London,2026-12-26T23:08:03.501Z,no matching paint,A21N,HYS,1
+London,2026-12-26T23:08:03.501Z,no matching paint,E295,KLC,1
+London,2026-12-26T23:08:03.501Z,no matching paint,A359,MSR,2
+London,2026-12-26T23:08:03.501Z,no matching paint,B38M,NOZ,1
+London,2026-12-26T23:08:03.501Z,no matching paint,E190,TAP,1
+London,2026-12-26T23:08:03.501Z,no matching paint,EC35,UKP,1
+San Francisco,2026-12-26T23:08:06.501Z,family substitute,AT46,,2
+San Francisco,2026-12-26T23:08:06.501Z,family substitute,C25A,,1
+San Francisco,2026-12-26T23:08:06.501Z,family substitute,C25C,,1
+San Francisco,2026-12-26T23:08:06.501Z,family substitute,C82S,,1
+San Francisco,2026-12-26T23:08:06.501Z,family substitute,E135,,1
+San Francisco,2026-12-26T23:08:06.501Z,family substitute,GL5T,,1
+San Francisco,2026-12-26T23:08:06.501Z,family substitute,M20P,,1
+San Francisco,2026-12-26T23:08:06.501Z,other substitute,AC68,,1
+San Francisco,2026-12-26T23:08:06.501Z,other substitute,BE40,,1
+San Francisco,2026-12-26T23:08:06.501Z,other substitute,C240,,1
+San Francisco,2026-12-26T23:08:06.501Z,other substitute,C501,,1
+San Francisco,2026-12-26T23:08:06.501Z,other substitute,C510,,1
+San Francisco,2026-12-26T23:08:06.501Z,other substitute,DH3T,,1
+San Francisco,2026-12-26T23:08:06.501Z,other substitute,LJ45,,1
+San Francisco,2026-12-26T23:08:06.501Z,other substitute,PA32,,1
+San Francisco,2026-12-26T23:08:06.501Z,other substitute,T206,,1
+San Francisco,2026-12-26T23:08:06.501Z,other substitute,TB20,,1
+San Francisco,2026-12-26T23:08:06.501Z,other substitute,TOBA,,1
+San Francisco,2026-12-26T23:08:06.501Z,no matching paint,DH3T,ACA,1
+San Francisco,2026-12-26T23:08:06.501Z,no matching paint,B77L,ANA,1
+San Francisco,2026-12-26T23:08:06.501Z,no matching paint,CL35,CNK,1
+San Francisco,2026-12-26T23:08:06.501Z,no matching paint,PC12,CNS,1
+San Francisco,2026-12-26T23:08:06.501Z,no matching paint,LJ45,DLX,1
+San Francisco,2026-12-26T23:08:06.501Z,no matching paint,GL5T,EJA,1
+San Francisco,2026-12-26T23:08:06.501Z,no matching paint,E195,ENY,1
+San Francisco,2026-12-26T23:08:06.501Z,no matching paint,C25B,JRE,1
+San Francisco,2026-12-26T23:08:06.501Z,no matching paint,AT46,JSX,1
+San Francisco,2026-12-26T23:08:06.501Z,no matching paint,E135,JSX,1
+San Francisco,2026-12-26T23:08:06.501Z,no matching paint,E145,JSX,1
+San Francisco,2026-12-26T23:08:06.501Z,no matching paint,E55P,JTZ,1
+San Francisco,2026-12-26T23:08:06.501Z,no matching paint,A388,KAL,1
+San Francisco,2026-12-26T23:08:06.501Z,no matching paint,E55P,LXJ,1
+San Francisco,2026-12-26T23:08:06.501Z,no matching paint,GLF6,LXJ,1
+San Francisco,2026-12-26T23:08:06.501Z,no matching paint,CL35,POD,1
+San Francisco,2026-12-26T23:08:06.501Z,no matching paint,CRJ9,SKW,1
+San Francisco,2026-12-26T23:08:06.501Z,no matching paint,CL60,TWY,1
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,AC68,,1
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,AT46,,1
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,BE20,,1
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,BE35,,1
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,BE40,,1
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,C150,,2
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,C172,,1
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,C182,,3
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,C208,,1
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,C240,,1
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,C25A,,1
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,C25C,,1
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,C501,,1
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,C510,,1
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,C550,,1
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,C700,,1
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,C82S,,1
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,CL60,,3
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,DA40,,1
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,FA50,,1
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,M20P,,1
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,P28A,,2
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,PA32,,1
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,PC12,,3
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,SR22,,1
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,T206,,1
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,TB20,,1
+San Francisco,2026-12-26T23:08:06.501Z,no operator identified,TOBA,,1
+Singapore,2026-12-26T23:08:13.001Z,no matching paint,A332,AHK,1
+Singapore,2026-12-26T23:08:13.001Z,no matching paint,B789,AJX,1
+Singapore,2026-12-26T23:08:13.001Z,no matching paint,A20N,CES,1
+Singapore,2026-12-26T23:08:13.001Z,no matching paint,B789,CES,1
+Singapore,2026-12-26T23:08:13.001Z,no matching paint,A20N,CQH,1
+Singapore,2026-12-26T23:08:13.001Z,no matching paint,AT75,FFM,1
+Singapore,2026-12-26T23:08:13.001Z,no matching paint,A339,LNI,1
+Singapore,2026-12-26T23:08:13.001Z,no matching paint,A339,MAS,1
+Singapore,2026-12-26T23:08:13.001Z,no matching paint,A359,MAS,1
+Singapore,2026-12-26T23:08:13.001Z,no matching paint,B738,MXD,1
+Singapore,2026-12-26T23:08:13.001Z,no matching paint,B789,OMA,1
+Singapore,2026-12-26T23:08:13.001Z,no matching paint,B38M,SIA,1
+Singapore,2026-12-26T23:08:13.001Z,no matching paint,A320,SJV,1
+Singapore,2026-12-26T23:08:13.001Z,no matching paint,A321,TNU,1
+Singapore,2026-12-26T23:08:13.001Z,no operator identified,GALX,,1
+Singapore,2026-12-26T23:08:13.001Z,no operator identified,GLF5,,1
+Sydney,2026-12-26T23:08:09.001Z,family substitute,C25A,,1
+Sydney,2026-12-26T23:08:09.001Z,family substitute,M20P,,1
+Sydney,2026-12-26T23:08:09.001Z,family substitute,P28R,,1
+Sydney,2026-12-26T23:08:09.001Z,family substitute,S22T,,2
+Sydney,2026-12-26T23:08:09.001Z,other substitute,A139,,2
+Sydney,2026-12-26T23:08:09.001Z,other substitute,AP32,,1
+Sydney,2026-12-26T23:08:09.001Z,other substitute,B407,,1
+Sydney,2026-12-26T23:08:09.001Z,other substitute,BE36,,1
+Sydney,2026-12-26T23:08:09.001Z,other substitute,BL8,,1
+Sydney,2026-12-26T23:08:09.001Z,other substitute,C177,,1
+Sydney,2026-12-26T23:08:09.001Z,other substitute,C501,,1
+Sydney,2026-12-26T23:08:09.001Z,other substitute,DHC2,,1
+Sydney,2026-12-26T23:08:09.001Z,other substitute,E300,,1
+Sydney,2026-12-26T23:08:09.001Z,other substitute,EC20,,1
+Sydney,2026-12-26T23:08:09.001Z,other substitute,H500,,1
+Sydney,2026-12-26T23:08:09.001Z,other substitute,unknown,,1
+Sydney,2026-12-26T23:08:09.001Z,no matching paint,BE20,CFH,1
+Sydney,2026-12-26T23:08:09.001Z,no matching paint,A333,CRK,1
+Sydney,2026-12-26T23:08:09.001Z,no matching paint,unknown,MAS,1
+Sydney,2026-12-26T23:08:09.001Z,no matching paint,B38M,MXD,1
+Sydney,2026-12-26T23:08:09.001Z,no matching paint,R22,QFA,1
+Sydney,2026-12-26T23:08:09.001Z,no matching paint,BCS3,QLK,2
+Sydney,2026-12-26T23:08:09.001Z,no matching paint,E190,QLK,1
+Sydney,2026-12-26T23:08:09.001Z,no operator identified,A139,,2
+Sydney,2026-12-26T23:08:09.001Z,no operator identified,AP32,,1
+Sydney,2026-12-26T23:08:09.001Z,no operator identified,B06,,1
+Sydney,2026-12-26T23:08:09.001Z,no operator identified,B407,,1
+Sydney,2026-12-26T23:08:09.001Z,no operator identified,BE36,,1
+Sydney,2026-12-26T23:08:09.001Z,no operator identified,BL8,,1
+Sydney,2026-12-26T23:08:09.001Z,no operator identified,C172,,2
+Sydney,2026-12-26T23:08:09.001Z,no operator identified,C177,,1
+Sydney,2026-12-26T23:08:09.001Z,no operator identified,C208,,3
+Sydney,2026-12-26T23:08:09.001Z,no operator identified,C25A,,1
+Sydney,2026-12-26T23:08:09.001Z,no operator identified,C25B,,1
+Sydney,2026-12-26T23:08:09.001Z,no operator identified,C501,,1
+Sydney,2026-12-26T23:08:09.001Z,no operator identified,C550,,1
+Sydney,2026-12-26T23:08:09.001Z,no operator identified,DHC2,,1
+Sydney,2026-12-26T23:08:09.001Z,no operator identified,E300,,1
+Sydney,2026-12-26T23:08:09.001Z,no operator identified,EC20,,1
+Sydney,2026-12-26T23:08:09.001Z,no operator identified,H500,,1
+Sydney,2026-12-26T23:08:09.001Z,no operator identified,M20P,,1
+Sydney,2026-12-26T23:08:09.001Z,no operator identified,P28A,,5
+Sydney,2026-12-26T23:08:09.001Z,no operator identified,P28R,,1
+Sydney,2026-12-26T23:08:09.001Z,no operator identified,PA24,,1
+Sydney,2026-12-26T23:08:09.001Z,no operator identified,PC12,,1
+Sydney,2026-12-26T23:08:09.001Z,no operator identified,R44,,2
+Sydney,2026-12-26T23:08:09.001Z,no operator identified,S22T,,2
+Tokyo,2026-12-26T23:08:05.001Z,family substitute,GL5T,,1
+Tokyo,2026-12-26T23:08:05.001Z,other substitute,unknown,,1
+Tokyo,2026-12-26T23:08:05.001Z,no matching paint,B737,ADO,1
+Tokyo,2026-12-26T23:08:05.001Z,no matching paint,DH8D,ANA,1
+Tokyo,2026-12-26T23:08:05.001Z,no matching paint,B738,CDG,1
+Tokyo,2026-12-26T23:08:05.001Z,no matching paint,B744,CKS,1
+Tokyo,2026-12-26T23:08:05.001Z,no matching paint,A320,EOK,1
+Tokyo,2026-12-26T23:08:05.001Z,no matching paint,B77L,EVA,2
+Tokyo,2026-12-26T23:08:05.001Z,no matching paint,E170,FDA,1
+Tokyo,2026-12-26T23:08:05.001Z,no matching paint,A333,GIA,2
+Tokyo,2026-12-26T23:08:05.001Z,no matching paint,B744,GTI,1
+Tokyo,2026-12-26T23:08:05.001Z,no matching paint,B738,JJA,1
+Tokyo,2026-12-26T23:08:05.001Z,no matching paint,A333,MXD,1
+Tokyo,2026-12-26T23:08:05.001Z,no matching paint,A321,PAL,1
+Tokyo,2026-12-26T23:08:05.001Z,no matching paint,A20N,SFJ,1
+Tokyo,2026-12-26T23:08:05.001Z,no matching paint,A320,SFJ,1
+Tokyo,2026-12-26T23:08:05.001Z,no matching paint,unknown,SFJ,1
+Tokyo,2026-12-26T23:08:05.001Z,no matching paint,B78X,SIA,1
+Tokyo,2026-12-26T23:08:05.001Z,no matching paint,A321,SJO,1
+Tokyo,2026-12-26T23:08:05.001Z,no matching paint,B38M,SKY,1
+Tokyo,2026-12-26T23:08:05.001Z,no matching paint,B789,THY,1
+Tokyo,2026-12-26T23:08:05.001Z,no matching paint,A21N,VJC,1
+Tokyo,2026-12-26T23:08:05.001Z,no operator identified,CRJ7,,1
+Tokyo,2026-12-26T23:08:05.001Z,no operator identified,GL5T,,1
+New York,2026-12-26T20:54:30.001Z,family substitute,C82R,,1
+New York,2026-12-26T20:54:30.001Z,family substitute,C82T,,1
+New York,2026-12-26T20:54:30.001Z,family substitute,E35L,,1
+New York,2026-12-26T20:54:30.001Z,family substitute,E45X,,1
+New York,2026-12-26T20:54:30.001Z,family substitute,GL5T,,3
+New York,2026-12-26T20:54:30.001Z,family substitute,M20P,,2
+New York,2026-12-26T20:54:30.001Z,family substitute,P210,,1
+New York,2026-12-26T20:54:30.001Z,family substitute,P28B,,1
+New York,2026-12-26T20:54:30.001Z,family substitute,P28R,,1
+New York,2026-12-26T20:54:30.001Z,family substitute,S22T,,2
+New York,2026-12-26T20:54:30.001Z,family substitute,SR20,,3
+New York,2026-12-26T20:54:30.001Z,other substitute,AA5,,4
+New York,2026-12-26T20:54:30.001Z,other substitute,AS50,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,B407,,6
+New York,2026-12-26T20:54:30.001Z,other substitute,BE23,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,BE24,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,BE36,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,BE40,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,BE58,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,BL8,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,C140,,2
+New York,2026-12-26T20:54:30.001Z,other substitute,C17,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,C680,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,C77R,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,COL4,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,CRUZ,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,DV20,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,EC45,,2
+New York,2026-12-26T20:54:30.001Z,other substitute,F260,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,F2TH,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,F900,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,FA7X,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,G150,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,G280,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,HDJT,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,LJ60,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,M600,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,PA30,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,PA31,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,PA32,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,PA44,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,PA46,,3
+New York,2026-12-26T20:54:30.001Z,other substitute,R66,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,RV10,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,SLG2,,1
+New York,2026-12-26T20:54:30.001Z,other substitute,unknown,,5
+New York,2026-12-26T20:54:30.001Z,no matching paint,B789,AMX,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,B788,BAW,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,E190,BMA,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,C172,CAP,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,GLF4,CEY,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,B77W,CKS,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,PC12,CNS,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,P28A,CXK,4
+New York,2026-12-26T20:54:30.001Z,no matching paint,A21N,DJT,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,A21N,EIN,2
+New York,2026-12-26T20:54:30.001Z,no matching paint,E545,EJA,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,C750,EJM,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,GA5C,EJM,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,PC12,GPD,2
+New York,2026-12-26T20:54:30.001Z,no matching paint,CL60,HRT,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,B744,ICL,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,E145,JSX,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,FA7X,JTL,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,A359,KAY,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,C750,KOW,2
+New York,2026-12-26T20:54:30.001Z,no matching paint,CL30,KOW,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,B788,KQA,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,E55P,LXJ,2
+New York,2026-12-26T20:54:30.001Z,no matching paint,A332,NCR,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,CL35,NJM,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,G150,NJM,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,C680,NWF,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,B763,OAE,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,GL5T,OBD,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,C56X,PJC,2
+New York,2026-12-26T20:54:30.001Z,no matching paint,C17,RCH,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,A21N,SAS,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,CRJ2,SGX,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,C750,TCN,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,B77L,THY,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,B789,THY,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,GA5C,TWY,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,unknown,UAL,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,E45X,UCA,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,LJ60,UWD,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,C56X,VTE,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,B737,VXP,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,CL30,WUP,1
+New York,2026-12-26T20:54:30.001Z,no matching paint,E55P,WUP,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,AA5,,4
+New York,2026-12-26T20:54:30.001Z,no operator identified,AS50,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,B407,,6
+New York,2026-12-26T20:54:30.001Z,no operator identified,BE23,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,BE24,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,BE35,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,BE36,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,BE40,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,BE58,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,BL8,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,C140,,2
+New York,2026-12-26T20:54:30.001Z,no operator identified,C150,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,C152,,2
+New York,2026-12-26T20:54:30.001Z,no operator identified,C172,,36
+New York,2026-12-26T20:54:30.001Z,no operator identified,C182,,2
+New York,2026-12-26T20:54:30.001Z,no operator identified,C210,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,C25B,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,C421,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,C68A,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,C77R,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,C82R,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,C82T,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,CL30,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,CL35,,2
+New York,2026-12-26T20:54:30.001Z,no operator identified,CL60,,3
+New York,2026-12-26T20:54:30.001Z,no operator identified,COL4,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,CRUZ,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,DA40,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,DA42,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,DV20,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,E35L,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,E55P,,2
+New York,2026-12-26T20:54:30.001Z,no operator identified,EC45,,2
+New York,2026-12-26T20:54:30.001Z,no operator identified,F260,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,F2TH,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,F900,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,FA50,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,G280,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,GL5T,,2
+New York,2026-12-26T20:54:30.001Z,no operator identified,GLF4,,2
+New York,2026-12-26T20:54:30.001Z,no operator identified,GLF5,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,GLF6,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,HDJT,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,M20P,,2
+New York,2026-12-26T20:54:30.001Z,no operator identified,M600,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,P210,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,P28A,,32
+New York,2026-12-26T20:54:30.001Z,no operator identified,P28B,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,P28R,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,P32R,,2
+New York,2026-12-26T20:54:30.001Z,no operator identified,PA24,,3
+New York,2026-12-26T20:54:30.001Z,no operator identified,PA30,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,PA31,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,PA32,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,PA44,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,PA46,,3
+New York,2026-12-26T20:54:30.001Z,no operator identified,R44,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,R66,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,RV10,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,S22T,,2
+New York,2026-12-26T20:54:30.001Z,no operator identified,S76,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,SLG2,,1
+New York,2026-12-26T20:54:30.001Z,no operator identified,SR20,,3
+New York,2026-12-26T20:54:30.001Z,no operator identified,SR22,,2
+New York,2026-12-26T20:54:30.001Z,no operator identified,unknown,,4
+Atlanta,2026-12-26T20:45:56.500Z,family substitute,C25A,,7
+Atlanta,2026-12-26T20:45:56.500Z,family substitute,C25C,,3
+Atlanta,2026-12-26T20:45:56.500Z,family substitute,C525,,3
+Atlanta,2026-12-26T20:45:56.500Z,family substitute,C560,,3
+Atlanta,2026-12-26T20:45:56.500Z,family substitute,C82R,,4
+Atlanta,2026-12-26T20:45:56.500Z,family substitute,C82S,,6
+Atlanta,2026-12-26T20:45:56.500Z,family substitute,C82T,,6
+Atlanta,2026-12-26T20:45:56.500Z,family substitute,E45X,,1
+Atlanta,2026-12-26T20:45:56.500Z,family substitute,GL5T,,2
+Atlanta,2026-12-26T20:45:56.500Z,family substitute,M20P,,7
+Atlanta,2026-12-26T20:45:56.500Z,family substitute,P28B,,2
+Atlanta,2026-12-26T20:45:56.500Z,family substitute,P28R,,5
+Atlanta,2026-12-26T20:45:56.500Z,family substitute,S22T,,9
+Atlanta,2026-12-26T20:45:56.500Z,family substitute,SR20,,7
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,AA5,,5
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,AC11,,2
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,AC50,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,ACAM,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,B350,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,B407,,2
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,B505,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,B58T,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,BE30,,2
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,BE33,,2
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,BE36,,6
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,BE40,,3
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,BE55,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,BE58,,4
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,BE95,,2
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,BE9L,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,BK17,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,C177,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,C240,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,C414,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,C501,,2
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,C510,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,C650,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,C680,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,C72R,,3
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,C77R,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,CC11,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,CH60,,2
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,CH75,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,CH7A,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,CRUZ,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,DA62,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,DV20,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,E550,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,E6,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,EC30,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,EC45,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,EFOX,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,F2TH,,3
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,FA20,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,FDF2,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,G280,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,G3,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,GA6C,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,GC1,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,GLST,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,GX,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,H46,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,HIGH,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,LJ45,,5
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,LJ60,,6
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,M600,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,M7,,3
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,M700,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,MU2,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,P28T,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,P32T,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,P46T,,3
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,PA30,,2
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,PA31,,2
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,PA32,,4
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,PA34,,2
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,PA44,,2
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,PA46,,3
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,PIAT,,2
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,PRM1,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,RV10,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,RV12,,3
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,RV4,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,RV7,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,SB20,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,SF50,,3
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,T206,,4
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,TBM7,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,TBM8,,1
+Atlanta,2026-12-26T20:45:56.500Z,other substitute,unknown,,3
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,C25B,ASP,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,E55P,ASP,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,C172,AVL,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,CRJ2,AWI,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,E50P,AXO,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,C172,BPX,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,C82T,CAP,2
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,CL30,CNK,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,PC12,CNS,2
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,PC24,CNS,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,P28A,CTX,2
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,P28A,CXK,2
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,PA44,CXK,2
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,CL30,DOW,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,C56X,EJA,3
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,GL5T,EJA,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,CL30,EJM,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,GLF5,EJM,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,A35K,ETD,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,unknown,FFT,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,SB20,FRG,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,LJ60,FTD,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,C750,HER,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,GLF4,HER,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,F2TH,HTL,2
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,BE40,JCM,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,LJ45,JRT,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,E145,JSX,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,GALX,JTL,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,C750,KOW,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,LJ45,LKF,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,GLF5,LRT,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,E55P,LXJ,2
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,C25C,MAD,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,E55P,MJR,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,C750,NDL,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,CL60,NEW,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,C56X,NJM,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,C680,NJM,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,CL30,NJM,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,H25B,NUS,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,C25B,NXC,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,B772,OAE,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,GLF4,PRD,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,FA20,RAX,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,C550,SCJ,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,C750,SCJ,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,CL30,SGX,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,CL35,SGX,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,E190,SLI,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,LJ45,STY,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,A320,TAI,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,E45X,UCA,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,C56X,VNT,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,E145,VTE,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,E55P,WUP,1
+Atlanta,2026-12-26T20:45:56.500Z,no matching paint,E55P,YEL,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,AA5,,5
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,AC11,,2
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,AC50,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,ACAM,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,B06,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,B350,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,B407,,2
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,B505,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,B58T,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,BE20,,4
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,BE30,,2
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,BE33,,2
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,BE35,,6
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,BE36,,6
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,BE40,,2
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,BE55,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,BE58,,4
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,BE95,,2
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,BE9L,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,BK17,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C150,,2
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C172,,38
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C177,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C182,,9
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C208,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C210,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C240,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C25A,,7
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C25B,,5
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C25C,,2
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C310,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C414,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C421,,2
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C501,,2
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C510,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C525,,3
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C550,,2
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C560,,3
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C56X,,3
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C650,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C68A,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C72R,,3
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C750,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C77R,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C82R,,4
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C82S,,6
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,C82T,,4
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,CC11,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,CH60,,2
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,CH75,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,CH7A,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,CL30,,2
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,CL35,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,CL60,,2
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,CRUZ,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,DA40,,2
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,DA62,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,DV20,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,E50P,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,E550,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,E55P,,3
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,E6,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,EC30,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,EC35,,2
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,EC45,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,EFOX,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,EPIC,,2
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,F2TH,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,FA50,,3
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,FDF2,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,G280,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,G3,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,GA6C,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,GALX,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,GC1,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,GL5T,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,GLF4,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,GLF6,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,GLST,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,GX,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,H25B,,4
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,H46,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,HIGH,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,LJ45,,2
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,LJ60,,5
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,M20P,,7
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,M20T,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,M600,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,M7,,3
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,M700,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,MU2,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,P28A,,22
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,P28B,,2
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,P28R,,5
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,P28T,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,P32R,,4
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,P32T,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,P46T,,3
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,PA24,,4
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,PA30,,2
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,PA31,,2
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,PA32,,4
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,PA34,,2
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,PA46,,3
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,PC12,,4
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,PC24,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,PIAT,,2
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,PRM1,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,R44,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,RV10,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,RV12,,3
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,RV4,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,RV7,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,S22T,,9
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,SF50,,3
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,SIRA,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,SR20,,7
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,SR22,,23
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,T206,,4
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,TBM7,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,TBM8,,1
+Atlanta,2026-12-26T20:45:56.500Z,no operator identified,unknown,,2

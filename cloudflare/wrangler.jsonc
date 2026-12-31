@@ -1,0 +1,16 @@
+{
+  "name": "3dair-traffic-preview",
+  "main": "traffic.mjs",
+  "compatibility_date": "2026-04-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "env": {
+    "production": {
+      "name": "3dair-traffic",
+      "workers_dev": false,
+      "preview_urls": false,
+      "vars": { "ADSB_LOL_PLAN": "clearance" }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "name": "3dair",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5183 --strictPort",
+    "start": "npm run dev",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 5183 --strictPort",
+    "assets": "uv run tools/community/assets.py",
+    "assets:all": "uv run tools/community/assets.py --all",
+    "assets:verify": "node tools/community/verify-web.mjs",
+    "assets:verify-private": "uv run tools/community/assets.py --all --verify",
+    "sources:install": "uv run --python 3.13 tools/community/install-inputs.py",
+    "sources:verify": "uv run --python 3.13 tools/community/install-inputs.py --verify",
+    "sources:public": "uv run --python 3.13 tools/aircraft-sources.py --fetch && uv run --python 3.13 tools/sfo-download.py && uv run --python 3.13 tools/sfo-upstreams.py && node tools/sfo-reference.mjs",
+    "sources:base": "uv run --python 3.13 tools/aircraft-sources.py --base-only --fetch",
+    "test:code": "node tools/community/test-code.mjs",
+    "docs:evaluation": "node tools/community/evaluation.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@mapbox/vector-tile": "^3.0.0",
+    "cesium": "^1.148.1",
+    "egm96-universal": "^1.2.1",
+    "leaflet": "^1.9.4",
+    "lucide": "^1.96.0",
+    "pbf": "^5.2.1",
+    "pmtiles": "^4.5.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "gltf-pipeline": "^4.3.1",
+    "meshoptimizer": "^1.1.1",
+    "playwright": "^1.66.1",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.6",
+    "vite-plugin-static-copy": "^4.1.1"
+  }
+}

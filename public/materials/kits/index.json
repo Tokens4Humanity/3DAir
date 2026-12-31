@@ -1,0 +1,41 @@
+{
+  "notice": "Derived exterior templates. Removed airline-specific artwork and normalized the base color. See the aircraft catalog, fleet credits and GPL notices in the viewer for licensing and sources.",
+  "sources": {
+    "a20n": {
+      "source": "A320 unpainted fuselage via FlightGear / FR24",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 197364
+    },
+    "a321": {
+      "source": "A321neo panel detail via LiveSFO, a21n-delta",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 76620
+    },
+    "b738": {
+      "source": "Boeing 737-800 paint kit via FlightGear / FR24",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 104310
+    },
+    "b38m": {
+      "source": "Boeing 737 MAX paint kit via REXO-77",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 382772
+    },
+    "leap": {
+      "source": "CFM LEAP-1B engine paint kit via REXO-77",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 43948
+    },
+    "b78": {
+      "source": "Boeing 787-8 wing surface via LiveSFO, b788-zipair",
+      "width": 4096,
+      "height": 4096,
+      "bytes": 202272
+    }
+  }
+}

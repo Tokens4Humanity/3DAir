@@ -1,0 +1,3714 @@
+{
+  "name": "3Dair exterior fleet",
+  "build": "2026-12-26",
+  "source": "https://github.com/LiveSFO/fleet-source/releases/tag/index-2026-12-25",
+  "changes": "Built from GPL source with Blender 5.2.6. Source-resolution PNG textures, retained mesh detail, exterior scene filtering, corrected UVs, procedural material and lighting changes. Credit for photo-derived paints below.",
+  "packages": {
+    "livefly/e195-e2": {
+      "id": "livefly/e195-e2",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": true,
+      "sources": [
+        {
+          "id": "livefly/e195-e2",
+          "own": true,
+          "repo": "LiveFly.net",
+          "url": "https://github.com/LiveSFO/fleet-source",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GNU General Public License, version 2 or (at your option) any later version: the author’s own grant",
+          "source": "scripts/build_reference_jets.py"
+        }
+      ]
+    },
+    "preparation/757-200": {
+      "id": "preparation/757-200",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/757-200",
+          "repo": "FGMEMBERS/757-200",
+          "url": "https://github.com/FGMEMBERS/757-200",
+          "rev": "873a9a12ec1a2451ece37dff3bc1fbc888615042",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/757-200/upstream/AUTHORS",
+            "preparation/757-200/upstream/LICENSE",
+            "preparation/757-200/upstream/README",
+            "preparation/757-200/upstream/README.md"
+          ],
+          "source": "preparation/757-200/upstream"
+        }
+      ]
+    },
+    "preparation/757-200+preparation/Pilot2938-FG-liveries": {
+      "id": "preparation/757-200+preparation/Pilot2938-FG-liveries",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/757-200",
+          "repo": "FGMEMBERS/757-200",
+          "url": "https://github.com/FGMEMBERS/757-200",
+          "rev": "873a9a12ec1a2451ece37dff3bc1fbc888615042",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/757-200/upstream/AUTHORS",
+            "preparation/757-200/upstream/LICENSE",
+            "preparation/757-200/upstream/README",
+            "preparation/757-200/upstream/README.md"
+          ],
+          "source": "preparation/757-200/upstream"
+        },
+        {
+          "id": "preparation/Pilot2938-FG-liveries",
+          "repo": "Pilot2938/Pilot2938-FG-liveries",
+          "url": "https://github.com/Pilot2938/Pilot2938-FG-liveries",
+          "rev": "2edd25282b93a3a2d2d155864aecc2b781e75ad3",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/Pilot2938-FG-liveries/upstream/LICENSE",
+            "preparation/Pilot2938-FG-liveries/upstream/README.md"
+          ],
+          "source": "preparation/Pilot2938-FG-liveries/upstream"
+        }
+      ]
+    },
+    "preparation/CRJ700-family": {
+      "id": "preparation/CRJ700-family",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/CRJ700-family",
+          "repo": "FGMEMBERS/CRJ700-family",
+          "url": "https://github.com/FGMEMBERS/CRJ700-family",
+          "rev": "4862db2fe6e4ebab817ccf387c63f847bcf49c5a",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "Upstream LICENSE explicitly covers models, textures, markup and scripts under GPL v2 or later. Docs/ has separate GFDL terms.",
+          "notices": [
+            "preparation/CRJ700-family/upstream/LICENSE",
+            "preparation/CRJ700-family/upstream/README.md"
+          ],
+          "source": "preparation/CRJ700-family/upstream"
+        }
+      ]
+    },
+    "preparation/737-Next-Generation+preparation/CRJ200": {
+      "id": "preparation/737-Next-Generation+preparation/CRJ200",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/737-Next-Generation",
+          "repo": "omega13a/737-Next-Generation",
+          "url": "https://github.com/omega13a/737-Next-Generation",
+          "rev": "f0cbdc58213a4a29e3a7b48d87dc8bdabab96458",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/737-Next-Generation/upstream/LICENSE",
+            "preparation/737-Next-Generation/upstream/README.md",
+            "preparation/737-Next-Generation/upstream/THANKS"
+          ],
+          "source": "preparation/737-Next-Generation/upstream"
+        },
+        {
+          "id": "preparation/CRJ200",
+          "repo": "FGMEMBERS/CRJ200",
+          "url": "https://github.com/FGMEMBERS/CRJ200",
+          "rev": "4ae57306711bb54757b7c0767b53edc2b5e6bc46",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/CRJ200/upstream/LICENSE",
+            "preparation/CRJ200/upstream/README.md"
+          ],
+          "source": "preparation/CRJ200/upstream"
+        }
+      ]
+    },
+    "preparation/787-family+preparation/naviat-liveries": {
+      "id": "preparation/787-family+preparation/naviat-liveries",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/787-family",
+          "repo": "IskenderWang/787-family",
+          "url": "https://github.com/IskenderWang/787-family",
+          "rev": "02626b5b659d89b9399943ee167bbb0b46f0c871",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/787-family/upstream/Authors.md",
+            "preparation/787-family/upstream/LICENSE",
+            "preparation/787-family/upstream/README",
+            "preparation/787-family/upstream/README.md"
+          ],
+          "source": "preparation/787-family/upstream"
+        },
+        {
+          "id": "preparation/naviat-liveries",
+          "repo": "naviat-dev/FG-Liveries",
+          "url": "https://github.com/naviat-dev/FG-Liveries",
+          "rev": "eae9eaf1d079afd4a558ad115209d25cf9346205",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/naviat-liveries/upstream/LICENSE",
+            "preparation/naviat-liveries/upstream/README.md"
+          ],
+          "source": "preparation/naviat-liveries/upstream"
+        }
+      ]
+    },
+    "preparation/787-family": {
+      "id": "preparation/787-family",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/787-family",
+          "repo": "IskenderWang/787-family",
+          "url": "https://github.com/IskenderWang/787-family",
+          "rev": "02626b5b659d89b9399943ee167bbb0b46f0c871",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/787-family/upstream/Authors.md",
+            "preparation/787-family/upstream/LICENSE",
+            "preparation/787-family/upstream/README",
+            "preparation/787-family/upstream/README.md"
+          ],
+          "source": "preparation/787-family/upstream"
+        }
+      ]
+    },
+    "preparation/Boeing-777-Flightgear": {
+      "id": "preparation/Boeing-777-Flightgear",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/Boeing-777-Flightgear",
+          "repo": "franck-vmd/Boeing-777-Flightgear",
+          "url": "https://github.com/franck-vmd/Boeing-777-Flightgear",
+          "rev": "cfa61378d1210a33e0520d4459d0baf1cf1511f5",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/Boeing-777-Flightgear/upstream/LICENSE",
+            "preparation/Boeing-777-Flightgear/upstream/README.md"
+          ],
+          "source": "preparation/Boeing-777-Flightgear/upstream"
+        }
+      ]
+    },
+    "preparation/737-Next-Generation+preparation/Boeing-777-Flightgear": {
+      "id": "preparation/737-Next-Generation+preparation/Boeing-777-Flightgear",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/737-Next-Generation",
+          "repo": "omega13a/737-Next-Generation",
+          "url": "https://github.com/omega13a/737-Next-Generation",
+          "rev": "f0cbdc58213a4a29e3a7b48d87dc8bdabab96458",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/737-Next-Generation/upstream/LICENSE",
+            "preparation/737-Next-Generation/upstream/README.md",
+            "preparation/737-Next-Generation/upstream/THANKS"
+          ],
+          "source": "preparation/737-Next-Generation/upstream"
+        },
+        {
+          "id": "preparation/Boeing-777-Flightgear",
+          "repo": "franck-vmd/Boeing-777-Flightgear",
+          "url": "https://github.com/franck-vmd/Boeing-777-Flightgear",
+          "rev": "cfa61378d1210a33e0520d4459d0baf1cf1511f5",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/Boeing-777-Flightgear/upstream/LICENSE",
+            "preparation/Boeing-777-Flightgear/upstream/README.md"
+          ],
+          "source": "preparation/Boeing-777-Flightgear/upstream"
+        }
+      ]
+    },
+    "preparation/767-300-modern+preparation/naviat-liveries": {
+      "id": "preparation/767-300-modern+preparation/naviat-liveries",
+      "licences": [
+        "gpl-3.0",
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/767-300-modern",
+          "repo": "dogsaysmoo/767-300",
+          "url": "https://github.com/dogsaysmoo/767-300",
+          "rev": "bc582834f42d8853e1dc1fc1ad12c147bf611e6f",
+          "licence": "gpl-3.0",
+          "evidence": "GPL version 3 text; see file-specific grants",
+          "notices": [
+            "preparation/767-300-modern/upstream/LICENCE",
+            "preparation/767-300-modern/upstream/README",
+            "preparation/767-300-modern/upstream/Thanks.txt"
+          ],
+          "source": "preparation/767-300-modern/upstream"
+        },
+        {
+          "id": "preparation/naviat-liveries",
+          "repo": "naviat-dev/FG-Liveries",
+          "url": "https://github.com/naviat-dev/FG-Liveries",
+          "rev": "eae9eaf1d079afd4a558ad115209d25cf9346205",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/naviat-liveries/upstream/LICENSE",
+            "preparation/naviat-liveries/upstream/README.md"
+          ],
+          "source": "preparation/naviat-liveries/upstream"
+        }
+      ]
+    },
+    "preparation/767-300-modern": {
+      "id": "preparation/767-300-modern",
+      "licences": [
+        "gpl-3.0"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/767-300-modern",
+          "repo": "dogsaysmoo/767-300",
+          "url": "https://github.com/dogsaysmoo/767-300",
+          "rev": "bc582834f42d8853e1dc1fc1ad12c147bf611e6f",
+          "licence": "gpl-3.0",
+          "evidence": "GPL version 3 text; see file-specific grants",
+          "notices": [
+            "preparation/767-300-modern/upstream/LICENCE",
+            "preparation/767-300-modern/upstream/README",
+            "preparation/767-300-modern/upstream/Thanks.txt"
+          ],
+          "source": "preparation/767-300-modern/upstream"
+        }
+      ]
+    },
+    "preparation/747-8i": {
+      "id": "preparation/747-8i",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/747-8i",
+          "repo": "LincolnWorks-FlightGear/747-8i",
+          "url": "https://github.com/LincolnWorks-FlightGear/747-8i",
+          "rev": "322e77bb5a454e04faea5cae6df2dd1daa9187f5",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/747-8i/upstream/LICENSE",
+            "preparation/747-8i/upstream/README"
+          ],
+          "source": "preparation/747-8i/upstream"
+        }
+      ]
+    },
+    "preparation/747-400+preparation/747-8i": {
+      "id": "preparation/747-400+preparation/747-8i",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/747-400",
+          "repo": "FGMEMBERS/747-400",
+          "url": "https://github.com/FGMEMBERS/747-400",
+          "rev": "887ff4746c373e7167e664457200165fb6dfaa22",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/747-400/upstream/AUTHORS",
+            "preparation/747-400/upstream/COPYING"
+          ],
+          "source": "preparation/747-400/upstream"
+        },
+        {
+          "id": "preparation/747-8i",
+          "repo": "LincolnWorks-FlightGear/747-8i",
+          "url": "https://github.com/LincolnWorks-FlightGear/747-8i",
+          "rev": "322e77bb5a454e04faea5cae6df2dd1daa9187f5",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/747-8i/upstream/LICENSE",
+            "preparation/747-8i/upstream/README"
+          ],
+          "source": "preparation/747-8i/upstream"
+        }
+      ]
+    },
+    "preparation/737-Next-Generation+preparation/naviat-liveries": {
+      "id": "preparation/737-Next-Generation+preparation/naviat-liveries",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/737-Next-Generation",
+          "repo": "omega13a/737-Next-Generation",
+          "url": "https://github.com/omega13a/737-Next-Generation",
+          "rev": "f0cbdc58213a4a29e3a7b48d87dc8bdabab96458",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/737-Next-Generation/upstream/LICENSE",
+            "preparation/737-Next-Generation/upstream/README.md",
+            "preparation/737-Next-Generation/upstream/THANKS"
+          ],
+          "source": "preparation/737-Next-Generation/upstream"
+        },
+        {
+          "id": "preparation/naviat-liveries",
+          "repo": "naviat-dev/FG-Liveries",
+          "url": "https://github.com/naviat-dev/FG-Liveries",
+          "rev": "eae9eaf1d079afd4a558ad115209d25cf9346205",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/naviat-liveries/upstream/LICENSE",
+            "preparation/naviat-liveries/upstream/README.md"
+          ],
+          "source": "preparation/naviat-liveries/upstream"
+        }
+      ]
+    },
+    "preparation/737-Next-Generation": {
+      "id": "preparation/737-Next-Generation",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/737-Next-Generation",
+          "repo": "omega13a/737-Next-Generation",
+          "url": "https://github.com/omega13a/737-Next-Generation",
+          "rev": "f0cbdc58213a4a29e3a7b48d87dc8bdabab96458",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/737-Next-Generation/upstream/LICENSE",
+            "preparation/737-Next-Generation/upstream/README.md",
+            "preparation/737-Next-Generation/upstream/THANKS"
+          ],
+          "source": "preparation/737-Next-Generation/upstream"
+        }
+      ]
+    },
+    "preparation/A380-omega": {
+      "id": "preparation/A380-omega",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/A380-omega",
+          "repo": "FGMEMBERS/A380-omega",
+          "url": "https://github.com/FGMEMBERS/A380-omega",
+          "rev": "0d1e6ad7e33853a9eb94e2f590cdb86411fb5c2b",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/A380-omega/upstream/COPYING",
+            "preparation/A380-omega/upstream/README.md"
+          ],
+          "source": "preparation/A380-omega/upstream"
+        }
+      ]
+    },
+    "preparation/IDG-A33X": {
+      "id": "preparation/IDG-A33X",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/IDG-A33X",
+          "repo": "FGDATA/IDG-A33X",
+          "url": "https://github.com/FGDATA/IDG-A33X",
+          "rev": "1956d9b49272e510295949c8bf63b3f4bcd1c572",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/IDG-A33X/upstream/LICENSE",
+            "preparation/IDG-A33X/upstream/README.md",
+            "preparation/IDG-A33X/upstream/THANKS.md"
+          ],
+          "source": "preparation/IDG-A33X/upstream"
+        }
+      ]
+    },
+    "preparation/A320Family-modern": {
+      "id": "preparation/A320Family-modern",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/A320Family-modern",
+          "repo": "Bombbird2001/A320Family",
+          "url": "https://github.com/Bombbird2001/A320Family",
+          "rev": "f30d0f9c5d35072f1ffa0a45cd0dadcc3fe4a9e3",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/A320Family-modern/upstream/LICENSE",
+            "preparation/A320Family-modern/upstream/README.md"
+          ],
+          "source": "preparation/A320Family-modern/upstream"
+        }
+      ]
+    },
+    "preparation/A320Family-modern+preparation/naviat-liveries": {
+      "id": "preparation/A320Family-modern+preparation/naviat-liveries",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/A320Family-modern",
+          "repo": "Bombbird2001/A320Family",
+          "url": "https://github.com/Bombbird2001/A320Family",
+          "rev": "f30d0f9c5d35072f1ffa0a45cd0dadcc3fe4a9e3",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/A320Family-modern/upstream/LICENSE",
+            "preparation/A320Family-modern/upstream/README.md"
+          ],
+          "source": "preparation/A320Family-modern/upstream"
+        },
+        {
+          "id": "preparation/naviat-liveries",
+          "repo": "naviat-dev/FG-Liveries",
+          "url": "https://github.com/naviat-dev/FG-Liveries",
+          "rev": "eae9eaf1d079afd4a558ad115209d25cf9346205",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/naviat-liveries/upstream/LICENSE",
+            "preparation/naviat-liveries/upstream/README.md"
+          ],
+          "source": "preparation/naviat-liveries/upstream"
+        }
+      ]
+    },
+    "preparation/CSeries-modern": {
+      "id": "preparation/CSeries-modern",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/CSeries-modern",
+          "repo": "GodBoyBr/CSeries",
+          "url": "https://github.com/GodBoyBr/CSeries",
+          "rev": "867b3cc7bb062e1f2634aeb3abb3aea99374f641",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/CSeries-modern/upstream/COPYING",
+            "preparation/CSeries-modern/upstream/README.md"
+          ],
+          "source": "preparation/CSeries-modern/upstream"
+        }
+      ]
+    },
+    "b738+preparation/E-jet-family": {
+      "id": "b738+preparation/E-jet-family",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "b738",
+          "repo": "YV3399/737-800YV",
+          "url": "https://github.com/YV3399/737-800YV",
+          "rev": "9d967d89dd2ee0ae1bf01d00c49839a574aa9da5",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "b738/upstream/LICENSE",
+            "b738/upstream/README.md",
+            "b738/upstream/THANKS"
+          ],
+          "source": "b738/upstream"
+        },
+        {
+          "id": "preparation/E-jet-family",
+          "repo": "FGMEMBERS/E-jet-family",
+          "url": "https://github.com/FGMEMBERS/E-jet-family",
+          "rev": "tree 45be9f83c479c5df6a03b117513aae740ffe9cc3",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/E-jet-family/upstream/License.txt",
+            "preparation/E-jet-family/upstream/README.txt",
+            "preparation/E-jet-family/upstream/Thanks.txt"
+          ],
+          "source": "preparation/E-jet-family/upstream"
+        }
+      ]
+    },
+    "preparation/E-jet-family": {
+      "id": "preparation/E-jet-family",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/E-jet-family",
+          "repo": "FGMEMBERS/E-jet-family",
+          "url": "https://github.com/FGMEMBERS/E-jet-family",
+          "rev": "tree 45be9f83c479c5df6a03b117513aae740ffe9cc3",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/E-jet-family/upstream/License.txt",
+            "preparation/E-jet-family/upstream/README.txt",
+            "preparation/E-jet-family/upstream/Thanks.txt"
+          ],
+          "source": "preparation/E-jet-family/upstream"
+        }
+      ]
+    },
+    "preparation/737-Next-Generation+preparation/E-jet-family": {
+      "id": "preparation/737-Next-Generation+preparation/E-jet-family",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/737-Next-Generation",
+          "repo": "omega13a/737-Next-Generation",
+          "url": "https://github.com/omega13a/737-Next-Generation",
+          "rev": "f0cbdc58213a4a29e3a7b48d87dc8bdabab96458",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/737-Next-Generation/upstream/LICENSE",
+            "preparation/737-Next-Generation/upstream/README.md",
+            "preparation/737-Next-Generation/upstream/THANKS"
+          ],
+          "source": "preparation/737-Next-Generation/upstream"
+        },
+        {
+          "id": "preparation/E-jet-family",
+          "repo": "FGMEMBERS/E-jet-family",
+          "url": "https://github.com/FGMEMBERS/E-jet-family",
+          "rev": "tree 45be9f83c479c5df6a03b117513aae740ffe9cc3",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/E-jet-family/upstream/License.txt",
+            "preparation/E-jet-family/upstream/README.txt",
+            "preparation/E-jet-family/upstream/Thanks.txt"
+          ],
+          "source": "preparation/E-jet-family/upstream"
+        }
+      ]
+    },
+    "preparation/A350XWB": {
+      "id": "preparation/A350XWB",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/A350XWB",
+          "repo": "FGMEMBERS/A350XWB",
+          "url": "https://github.com/FGMEMBERS/A350XWB",
+          "rev": "04da937ab1ba0b07dabfd71d91aa33eb38316b90",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/A350XWB/upstream/COPYING",
+            "preparation/A350XWB/upstream/README.md"
+          ],
+          "source": "preparation/A350XWB/upstream"
+        }
+      ]
+    },
+    "preparation/A350XWB+preparation/Pilot2938-FG-liveries": {
+      "id": "preparation/A350XWB+preparation/Pilot2938-FG-liveries",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/A350XWB",
+          "repo": "FGMEMBERS/A350XWB",
+          "url": "https://github.com/FGMEMBERS/A350XWB",
+          "rev": "04da937ab1ba0b07dabfd71d91aa33eb38316b90",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/A350XWB/upstream/COPYING",
+            "preparation/A350XWB/upstream/README.md"
+          ],
+          "source": "preparation/A350XWB/upstream"
+        },
+        {
+          "id": "preparation/Pilot2938-FG-liveries",
+          "repo": "Pilot2938/Pilot2938-FG-liveries",
+          "url": "https://github.com/Pilot2938/Pilot2938-FG-liveries",
+          "rev": "2edd25282b93a3a2d2d155864aecc2b781e75ad3",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/Pilot2938-FG-liveries/upstream/LICENSE",
+            "preparation/Pilot2938-FG-liveries/upstream/README.md"
+          ],
+          "source": "preparation/Pilot2938-FG-liveries/upstream"
+        }
+      ]
+    },
+    "preparation/A350XWB+preparation/naviat-liveries": {
+      "id": "preparation/A350XWB+preparation/naviat-liveries",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/A350XWB",
+          "repo": "FGMEMBERS/A350XWB",
+          "url": "https://github.com/FGMEMBERS/A350XWB",
+          "rev": "04da937ab1ba0b07dabfd71d91aa33eb38316b90",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/A350XWB/upstream/COPYING",
+            "preparation/A350XWB/upstream/README.md"
+          ],
+          "source": "preparation/A350XWB/upstream"
+        },
+        {
+          "id": "preparation/naviat-liveries",
+          "repo": "naviat-dev/FG-Liveries",
+          "url": "https://github.com/naviat-dev/FG-Liveries",
+          "rev": "eae9eaf1d079afd4a558ad115209d25cf9346205",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/naviat-liveries/upstream/LICENSE",
+            "preparation/naviat-liveries/upstream/README.md"
+          ],
+          "source": "preparation/naviat-liveries/upstream"
+        }
+      ]
+    },
+    "preparation/787-9+preparation/787-family": {
+      "id": "preparation/787-9+preparation/787-family",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/787-9",
+          "repo": "FGMEMBERS/787-9",
+          "url": "https://github.com/FGMEMBERS/787-9",
+          "rev": "f58fce9fa08517f2fb1c19fc39bbb11773d4473c",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/787-9/upstream/787-9-authors.md",
+            "preparation/787-9/upstream/Authors-of-the-787-8.txt",
+            "preparation/787-9/upstream/COPYING",
+            "preparation/787-9/upstream/LICENSE",
+            "preparation/787-9/upstream/README",
+            "preparation/787-9/upstream/README-wingflexer"
+          ],
+          "source": "preparation/787-9/upstream"
+        },
+        {
+          "id": "preparation/787-family",
+          "repo": "IskenderWang/787-family",
+          "url": "https://github.com/IskenderWang/787-family",
+          "rev": "02626b5b659d89b9399943ee167bbb0b46f0c871",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/787-family/upstream/Authors.md",
+            "preparation/787-family/upstream/LICENSE",
+            "preparation/787-family/upstream/README",
+            "preparation/787-family/upstream/README.md"
+          ],
+          "source": "preparation/787-family/upstream"
+        }
+      ]
+    },
+    "preparation/737-MAX+preparation/737-Next-Generation": {
+      "id": "preparation/737-MAX+preparation/737-Next-Generation",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/737-MAX",
+          "repo": "REXO-77/737-MAX",
+          "url": "https://github.com/REXO-77/737-MAX",
+          "rev": "fc4316a01c1ec488789725bb54ed2f454f931ac6",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/737-MAX/upstream/LICENSE",
+            "preparation/737-MAX/upstream/README.md"
+          ],
+          "source": "preparation/737-MAX/upstream"
+        },
+        {
+          "id": "preparation/737-Next-Generation",
+          "repo": "omega13a/737-Next-Generation",
+          "url": "https://github.com/omega13a/737-Next-Generation",
+          "rev": "f0cbdc58213a4a29e3a7b48d87dc8bdabab96458",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/737-Next-Generation/upstream/LICENSE",
+            "preparation/737-Next-Generation/upstream/README.md",
+            "preparation/737-Next-Generation/upstream/THANKS"
+          ],
+          "source": "preparation/737-Next-Generation/upstream"
+        }
+      ]
+    },
+    "preparation/737-MAX": {
+      "id": "preparation/737-MAX",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/737-MAX",
+          "repo": "REXO-77/737-MAX",
+          "url": "https://github.com/REXO-77/737-MAX",
+          "rev": "fc4316a01c1ec488789725bb54ed2f454f931ac6",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/737-MAX/upstream/LICENSE",
+            "preparation/737-MAX/upstream/README.md"
+          ],
+          "source": "preparation/737-MAX/upstream"
+        }
+      ]
+    },
+    "b738+preparation/737-MAX": {
+      "id": "b738+preparation/737-MAX",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "b738",
+          "repo": "YV3399/737-800YV",
+          "url": "https://github.com/YV3399/737-800YV",
+          "rev": "9d967d89dd2ee0ae1bf01d00c49839a574aa9da5",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "b738/upstream/LICENSE",
+            "b738/upstream/README.md",
+            "b738/upstream/THANKS"
+          ],
+          "source": "b738/upstream"
+        },
+        {
+          "id": "preparation/737-MAX",
+          "repo": "REXO-77/737-MAX",
+          "url": "https://github.com/REXO-77/737-MAX",
+          "rev": "fc4316a01c1ec488789725bb54ed2f454f931ac6",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/737-MAX/upstream/LICENSE",
+            "preparation/737-MAX/upstream/README.md"
+          ],
+          "source": "preparation/737-MAX/upstream"
+        }
+      ]
+    },
+    "b738": {
+      "id": "b738",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "b738",
+          "repo": "YV3399/737-800YV",
+          "url": "https://github.com/YV3399/737-800YV",
+          "rev": "9d967d89dd2ee0ae1bf01d00c49839a574aa9da5",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "b738/upstream/LICENSE",
+            "b738/upstream/README.md",
+            "b738/upstream/THANKS"
+          ],
+          "source": "b738/upstream"
+        }
+      ]
+    },
+    "preparation/Boeing-777-Flightgear+air-china-777-b2031": {
+      "id": "preparation/Boeing-777-Flightgear+air-china-777-b2031",
+      "licences": [
+        "gpl-2.0-or-later",
+        "cc-by-2.0"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/Boeing-777-Flightgear",
+          "repo": "franck-vmd/Boeing-777-Flightgear",
+          "url": "https://github.com/franck-vmd/Boeing-777-Flightgear",
+          "rev": "cfa61378d1210a33e0520d4459d0baf1cf1511f5",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/Boeing-777-Flightgear/upstream/LICENSE",
+            "preparation/Boeing-777-Flightgear/upstream/README.md"
+          ],
+          "source": "preparation/Boeing-777-Flightgear/upstream"
+        },
+        {
+          "id": "air-china-777-b2031",
+          "repo": "B-2031 photo by beltz6 (calligraphy and phoenix masks adapted by livesfo)",
+          "url": "https://commons.wikimedia.org/wiki/File:Air_China_Boeing_777_at_LAX_(22935762725).jpg",
+          "licence": "cc-by-2.0"
+        }
+      ]
+    },
+    "preparation/A320Family-modern+preparation/CSeries-modern": {
+      "id": "preparation/A320Family-modern+preparation/CSeries-modern",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/A320Family-modern",
+          "repo": "Bombbird2001/A320Family",
+          "url": "https://github.com/Bombbird2001/A320Family",
+          "rev": "f30d0f9c5d35072f1ffa0a45cd0dadcc3fe4a9e3",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/A320Family-modern/upstream/LICENSE",
+            "preparation/A320Family-modern/upstream/README.md"
+          ],
+          "source": "preparation/A320Family-modern/upstream"
+        },
+        {
+          "id": "preparation/CSeries-modern",
+          "repo": "GodBoyBr/CSeries",
+          "url": "https://github.com/GodBoyBr/CSeries",
+          "rev": "867b3cc7bb062e1f2634aeb3abb3aea99374f641",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/CSeries-modern/upstream/COPYING",
+            "preparation/CSeries-modern/upstream/README.md"
+          ],
+          "source": "preparation/CSeries-modern/upstream"
+        }
+      ]
+    },
+    "preparation/A320Family-modern+preparation/IDG-A33X": {
+      "id": "preparation/A320Family-modern+preparation/IDG-A33X",
+      "licences": [
+        "gpl-2.0-or-later"
+      ],
+      "authored": false,
+      "sources": [
+        {
+          "id": "preparation/A320Family-modern",
+          "repo": "Bombbird2001/A320Family",
+          "url": "https://github.com/Bombbird2001/A320Family",
+          "rev": "f30d0f9c5d35072f1ffa0a45cd0dadcc3fe4a9e3",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/A320Family-modern/upstream/LICENSE",
+            "preparation/A320Family-modern/upstream/README.md"
+          ],
+          "source": "preparation/A320Family-modern/upstream"
+        },
+        {
+          "id": "preparation/IDG-A33X",
+          "repo": "FGDATA/IDG-A33X",
+          "url": "https://github.com/FGDATA/IDG-A33X",
+          "rev": "1956d9b49272e510295949c8bf63b3f4bcd1c572",
+          "licence": "gpl-2.0-or-later",
+          "evidence": "GPL version 2 text / version 2 or later grants; inspect exact notices",
+          "notices": [
+            "preparation/IDG-A33X/upstream/LICENSE",
+            "preparation/IDG-A33X/upstream/README.md",
+            "preparation/IDG-A33X/upstream/THANKS.md"
+          ],
+          "source": "preparation/IDG-A33X/upstream"
+        }
+      ]
+    }
+  },
+  "aircraft": {
+    "e295-porter": {
+      "selector": "e295/porter",
+      "credits": "livefly/e195-e2"
+    },
+    "b753-united": {
+      "selector": "b753/united",
+      "credits": "preparation/757-200"
+    },
+    "b752-delta": {
+      "selector": "b752/delta",
+      "credits": "preparation/757-200+preparation/Pilot2938-FG-liveries"
+    },
+    "b752-united": {
+      "selector": "b752/united",
+      "credits": "preparation/757-200"
+    },
+    "crj900-air-canada-express": {
+      "selector": "crj900/air-canada-express",
+      "credits": "preparation/CRJ700-family"
+    },
+    "crj200-united": {
+      "selector": "crj200/united",
+      "credits": "preparation/737-Next-Generation+preparation/CRJ200"
+    },
+    "b78x-klm": {
+      "selector": "b78x/klm",
+      "credits": "preparation/787-family+preparation/naviat-liveries"
+    },
+    "b78x-korean-air": {
+      "selector": "b78x/korean-air",
+      "credits": "preparation/787-family"
+    },
+    "b788-zipair": {
+      "selector": "b788/zipair",
+      "credits": "preparation/787-family"
+    },
+    "b77f-china-airlines-cargo": {
+      "selector": "b77f/china-airlines-cargo",
+      "credits": "preparation/Boeing-777-Flightgear"
+    },
+    "b772-united": {
+      "selector": "b772/united",
+      "credits": "preparation/737-Next-Generation+preparation/Boeing-777-Flightgear"
+    },
+    "b763f-abx-air": {
+      "selector": "b763f/abx-air",
+      "credits": "preparation/767-300-modern+preparation/naviat-liveries"
+    },
+    "b763f-amazon-air": {
+      "selector": "b763f/amazon-air",
+      "credits": "preparation/767-300-modern+preparation/naviat-liveries"
+    },
+    "b763f-fedex": {
+      "selector": "b763f/fedex",
+      "credits": "preparation/767-300-modern+preparation/naviat-liveries"
+    },
+    "b763-delta": {
+      "selector": "b763/delta",
+      "credits": "preparation/767-300-modern"
+    },
+    "b763-united": {
+      "selector": "b763/united",
+      "credits": "preparation/767-300-modern+preparation/naviat-liveries"
+    },
+    "b762f-abx-air": {
+      "selector": "b762f/abx-air",
+      "credits": "preparation/767-300-modern+preparation/naviat-liveries"
+    },
+    "b748f-korean-air-cargo": {
+      "selector": "b748f/korean-air-cargo",
+      "credits": "preparation/747-8i"
+    },
+    "b744f-airzeta": {
+      "selector": "b744f/airzeta",
+      "credits": "preparation/747-400+preparation/747-8i"
+    },
+    "b739-alaska": {
+      "selector": "b739/alaska",
+      "credits": "preparation/737-Next-Generation+preparation/naviat-liveries"
+    },
+    "b739-delta": {
+      "selector": "b739/delta",
+      "credits": "preparation/737-Next-Generation"
+    },
+    "b739-united": {
+      "selector": "b739/united",
+      "credits": "preparation/737-Next-Generation+preparation/naviat-liveries"
+    },
+    "b737-southwest": {
+      "selector": "b737/southwest",
+      "credits": "preparation/737-Next-Generation"
+    },
+    "b737-united": {
+      "selector": "b737/united",
+      "credits": "preparation/737-Next-Generation+preparation/naviat-liveries"
+    },
+    "a388-british-airways": {
+      "selector": "a388/british-airways",
+      "credits": "preparation/A380-omega"
+    },
+    "a388-emirates": {
+      "selector": "a388/emirates",
+      "credits": "preparation/A380-omega"
+    },
+    "a339-tap-portugal": {
+      "selector": "a339/tap-portugal",
+      "credits": "preparation/IDG-A33X"
+    },
+    "a333-fiji-airways": {
+      "selector": "a333/fiji-airways",
+      "credits": "preparation/IDG-A33X"
+    },
+    "a332-ge-aer-lingus": {
+      "selector": "a332-ge/aer-lingus",
+      "credits": "preparation/IDG-A33X"
+    },
+    "a332-hawaiian": {
+      "selector": "a332/hawaiian",
+      "credits": "preparation/IDG-A33X"
+    },
+    "a319-delta": {
+      "selector": "a319/delta",
+      "credits": "preparation/A320Family-modern"
+    },
+    "a319-united": {
+      "selector": "a319/united",
+      "credits": "preparation/A320Family-modern+preparation/naviat-liveries"
+    },
+    "a221-delta": {
+      "selector": "a221/delta",
+      "credits": "preparation/CSeries-modern"
+    },
+    "e75l-alaska": {
+      "selector": "e75l/alaska",
+      "credits": "b738+preparation/E-jet-family"
+    },
+    "e75l-american": {
+      "selector": "e75l/american",
+      "credits": "b738+preparation/E-jet-family"
+    },
+    "e75l-delta": {
+      "selector": "e75l/delta",
+      "credits": "preparation/E-jet-family"
+    },
+    "e75l-united": {
+      "selector": "e75l/united",
+      "credits": "preparation/737-Next-Generation+preparation/E-jet-family"
+    },
+    "a35k-philippine-airlines": {
+      "selector": "a35k/philippine-airlines",
+      "credits": "preparation/A350XWB"
+    },
+    "a35k-philippine-airlines-85-years": {
+      "selector": "a35k/philippine-airlines-85-years",
+      "credits": "preparation/A350XWB"
+    },
+    "a359-asiana": {
+      "selector": "a359/asiana",
+      "credits": "preparation/A350XWB"
+    },
+    "a359-french-bee": {
+      "selector": "a359/french-bee",
+      "credits": "preparation/A350XWB"
+    },
+    "a359-lufthansa": {
+      "selector": "a359/lufthansa",
+      "credits": "preparation/A350XWB+preparation/Pilot2938-FG-liveries"
+    },
+    "a359-singapore-airlines": {
+      "selector": "a359/singapore-airlines",
+      "credits": "preparation/A350XWB+preparation/naviat-liveries"
+    },
+    "a359-starlux": {
+      "selector": "a359/starlux",
+      "credits": "preparation/A350XWB"
+    },
+    "a359-turkish-airlines": {
+      "selector": "a359/turkish-airlines",
+      "credits": "preparation/A350XWB+preparation/naviat-liveries"
+    },
+    "a359-vietnam-airlines": {
+      "selector": "a359/vietnam-airlines",
+      "credits": "preparation/A350XWB"
+    },
+    "b789-current-air-new-zealand": {
+      "selector": "b789-current/air-new-zealand",
+      "credits": "preparation/787-9+preparation/787-family"
+    },
+    "b789-current-air-premia": {
+      "selector": "b789-current/air-premia",
+      "credits": "preparation/787-family"
+    },
+    "b789-current-eva-air": {
+      "selector": "b789-current/eva-air",
+      "credits": "preparation/787-family"
+    },
+    "b789-current-qantas": {
+      "selector": "b789-current/qantas",
+      "credits": "preparation/787-family"
+    },
+    "b789-current-japan-airlines": {
+      "selector": "b789-current/japan-airlines",
+      "credits": "preparation/787-9+preparation/787-family"
+    },
+    "b789-current-united": {
+      "selector": "b789-current/united",
+      "credits": "preparation/787-family+preparation/naviat-liveries"
+    },
+    "b789-current-virgin-atlantic": {
+      "selector": "b789-current/virgin-atlantic",
+      "credits": "preparation/787-family"
+    },
+    "b39m-aeromexico": {
+      "selector": "b39m/aeromexico",
+      "credits": "preparation/737-MAX+preparation/737-Next-Generation"
+    },
+    "b39m-alaska": {
+      "selector": "b39m/alaska",
+      "credits": "preparation/737-MAX"
+    },
+    "b39m-copa": {
+      "selector": "b39m/copa",
+      "credits": "preparation/737-MAX"
+    },
+    "b39m-united": {
+      "selector": "b39m/united",
+      "credits": "preparation/737-MAX"
+    },
+    "b38m-aeromexico": {
+      "selector": "b38m/aeromexico",
+      "credits": "preparation/737-MAX+preparation/737-Next-Generation"
+    },
+    "b38m-alaska": {
+      "selector": "b38m/alaska",
+      "credits": "b738+preparation/737-MAX"
+    },
+    "b38m-american": {
+      "selector": "b38m/american",
+      "credits": "b738+preparation/737-MAX"
+    },
+    "b38m-flair": {
+      "selector": "b38m/flair",
+      "credits": "preparation/737-MAX"
+    },
+    "b38m-southwest": {
+      "selector": "b38m/southwest",
+      "credits": "b738+preparation/737-MAX"
+    },
+    "b38m-united": {
+      "selector": "b38m/united",
+      "credits": "preparation/737-MAX+preparation/737-Next-Generation"
+    },
+    "b738-current-american-aircal": {
+      "selector": "b738-current/american-aircal",
+      "credits": "preparation/737-Next-Generation"
+    },
+    "b738-current-flair": {
+      "selector": "b738-current/flair",
+      "credits": "preparation/737-Next-Generation"
+    },
+    "b738-current-united": {
+      "selector": "b738-current/united",
+      "credits": "preparation/737-Next-Generation"
+    },
+    "b738-current-united-star-alliance": {
+      "selector": "b738-current/united-star-alliance",
+      "credits": "preparation/737-Next-Generation"
+    },
+    "b738-alaska": {
+      "selector": "b738/alaska",
+      "credits": "b738"
+    },
+    "b738-american": {
+      "selector": "b738/american",
+      "credits": "b738"
+    },
+    "b738-delta": {
+      "selector": "b738/delta",
+      "credits": "b738"
+    },
+    "b738-southwest": {
+      "selector": "b738/southwest",
+      "credits": "b738"
+    },
+    "b738-ryanair": {
+      "selector": "b738/ryanair",
+      "credits": "b738"
+    },
+    "a20n-avianca": {
+      "selector": "a20n/avianca",
+      "credits": "preparation/A320Family-modern"
+    },
+    "a321-air-canada": {
+      "selector": "a321/air-canada",
+      "credits": "preparation/A320Family-modern"
+    },
+    "a321-american": {
+      "selector": "a321/american",
+      "credits": "preparation/A320Family-modern"
+    },
+    "a321-delta": {
+      "selector": "a321/delta",
+      "credits": "preparation/A320Family-modern+preparation/naviat-liveries"
+    },
+    "a321-jetblue": {
+      "selector": "a321/jetblue",
+      "credits": "preparation/A320Family-modern"
+    },
+    "b77w-air-china": {
+      "selector": "b77w/air-china",
+      "credits": "preparation/Boeing-777-Flightgear+air-china-777-b2031"
+    },
+    "b77w-air-france": {
+      "selector": "b77w/air-france",
+      "credits": "preparation/Boeing-777-Flightgear"
+    },
+    "b77w-air-india": {
+      "selector": "b77w/air-india",
+      "credits": "preparation/Boeing-777-Flightgear"
+    },
+    "b77w-ana": {
+      "selector": "b77w/ana",
+      "credits": "preparation/Boeing-777-Flightgear"
+    },
+    "b77w-british-airways": {
+      "selector": "b77w/british-airways",
+      "credits": "preparation/Boeing-777-Flightgear"
+    },
+    "b77w-cathay-pacific": {
+      "selector": "b77w/cathay-pacific",
+      "credits": "preparation/Boeing-777-Flightgear"
+    },
+    "b77w-china-airlines": {
+      "selector": "b77w/china-airlines",
+      "credits": "preparation/Boeing-777-Flightgear"
+    },
+    "b77w-eva-air": {
+      "selector": "b77w/eva-air",
+      "credits": "preparation/Boeing-777-Flightgear"
+    },
+    "b77w-japan-airlines": {
+      "selector": "b77w/japan-airlines",
+      "credits": "preparation/Boeing-777-Flightgear"
+    },
+    "b77w-swiss": {
+      "selector": "b77w/swiss",
+      "credits": "preparation/Boeing-777-Flightgear"
+    },
+    "b77w-united": {
+      "selector": "b77w/united",
+      "credits": "preparation/737-Next-Generation+preparation/Boeing-777-Flightgear"
+    },
+    "a223-air-canada": {
+      "selector": "a223/air-canada",
+      "credits": "preparation/A320Family-modern+preparation/CSeries-modern"
+    },
+    "a223-breeze": {
+      "selector": "a223/breeze",
+      "credits": "preparation/CSeries-modern"
+    },
+    "a223-delta": {
+      "selector": "a223/delta",
+      "credits": "preparation/CSeries-modern"
+    },
+    "a320-american": {
+      "selector": "a320/american",
+      "credits": "preparation/A320Family-modern"
+    },
+    "a320-united": {
+      "selector": "a320/united",
+      "credits": "preparation/A320Family-modern+preparation/naviat-liveries"
+    },
+    "a320-united-friend-ship": {
+      "selector": "a320/united-friend-ship",
+      "credits": "preparation/A320Family-modern"
+    },
+    "a320-jetblue": {
+      "selector": "a320/jetblue",
+      "credits": "preparation/A320Family-modern"
+    },
+    "a320-delta": {
+      "selector": "a320/delta",
+      "credits": "preparation/A320Family-modern"
+    },
+    "a21n-american": {
+      "selector": "a21n/american",
+      "credits": "preparation/A320Family-modern+preparation/naviat-liveries"
+    },
+    "a21n-delta": {
+      "selector": "a21n/delta",
+      "credits": "preparation/A320Family-modern+preparation/naviat-liveries"
+    },
+    "a21n-hawaiian": {
+      "selector": "a21n/hawaiian",
+      "credits": "preparation/A320Family-modern+preparation/IDG-A33X"
+    },
+    "a21n-jetblue": {
+      "selector": "a21n/jetblue",
+      "credits": "preparation/A320Family-modern"
+    },
+    "a21n-united": {
+      "selector": "a21n/united",
+      "credits": "preparation/A320Family-modern+preparation/naviat-liveries"
+    },
+    "a321-ual-rb": {
+      "selector": "a321/air-canada",
+      "credits": "preparation/A320Family-modern",
+      "source": "a321-air-canada",
+      "livery": "GPL paint of a21n-united",
+      "from": "bake:a21n-united",
+      "licence": "GPL-2.0"
+    },
+    "a320-dal-rb": {
+      "selector": "a320/american",
+      "credits": "preparation/A320Family-modern",
+      "source": "a320-american",
+      "livery": "GPL paint of a321-delta",
+      "from": "bake:a321-delta",
+      "licence": "GPL-2.0"
+    },
+    "a320-ava-rb": {
+      "selector": "a320/american",
+      "credits": "preparation/A320Family-modern",
+      "source": "a320-american",
+      "livery": "GPL paint of a20n-avianca",
+      "from": "bake:a20n-avianca",
+      "licence": "GPL-2.0"
+    },
+    "a359-cpa-rb": {
+      "selector": "a359/asiana",
+      "credits": "preparation/A350XWB",
+      "source": "a359-asiana",
+      "livery": "GPL paint of b77w-cathay-pacific",
+      "from": "bake:b77w-cathay-pacific",
+      "licence": "GPL-2.0"
+    },
+    "b763f-ups-rb": {
+      "selector": "b763f/abx-air",
+      "credits": "preparation/767-300-modern+preparation/naviat-liveries",
+      "source": "b763f-abx-air",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:UPS-B763F",
+      "photos": [
+        {
+          "title": "File:UPS Boeing 767-300F N339UP on final approach to Boston July 2026 1.jpg",
+          "author": "4300streetcar",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:UPS_Boeing_767-300F_N339UP_on_final_approach_to_Boston_July_2026_1.jpg"
+        },
+        {
+          "title": "File:UPS 767-300F at ATL (52983674375).jpg",
+          "author": "Tim from Boston, MA",
+          "licence": "CC0",
+          "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "page": "https://commons.wikimedia.org/wiki/File:UPS_767-300F_at_ATL_(52983674375).jpg"
+        },
+        {
+          "title": "File:UPS 767 taxiing at ANC (6311108734).jpg",
+          "author": "Frank Kovalchek from Anchorage, Alaska, USA",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:UPS_767_taxiing_at_ANC_(6311108734).jpg"
+        },
+        {
+          "title": "File:N305UP ANC landing.jpg",
+          "author": "Frank Kovalchek from Anchorage, Alaska, USA",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:N305UP_ANC_landing.jpg"
+        },
+        {
+          "title": "File:UPS Boeing 767-300F N315UP after take off Boston Feb 2025.jpg",
+          "author": "4300streetcar",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:UPS_Boeing_767-300F_N315UP_after_take_off_Boston_Feb_2025.jpg"
+        },
+        {
+          "title": "File:N349UP - Boeing 767-34AF(ER) - UPS STN 030723.jpg",
+          "author": "kitmasterbloke",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:N349UP_-_Boeing_767-34AF(ER)_-_UPS_STN_030723.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a359-sas-rb": {
+      "selector": "a359/asiana",
+      "credits": "preparation/A350XWB",
+      "source": "a359-asiana",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:SAS-A359",
+      "photos": [
+        {
+          "title": "File:(JPN-Tokyo) Scandinavian Airlines Airbus A350-941 SE-RSF @ RJTT 2026-06-10.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:(JPN-Tokyo)_Scandinavian_Airlines_Airbus_A350-941_SE-RSF_@_RJTT_2026-06-10.jpg"
+        },
+        {
+          "title": "File:Scandinavian Airlines System (49606868433).jpg",
+          "author": "Dylan T",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:Scandinavian_Airlines_System_(49606868433).jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a333-ein-rb": {
+      "selector": "a333/fiji-airways",
+      "credits": "preparation/IDG-A33X",
+      "source": "a333-fiji-airways",
+      "livery": "GPL paint of a332-ge-aer-lingus",
+      "from": "bake:a332-ge-aer-lingus",
+      "licence": "GPL-2.0"
+    },
+    "a388-dlh-rb": {
+      "selector": "a388/british-airways",
+      "credits": "preparation/A380-omega",
+      "source": "a388-british-airways",
+      "livery": "GPL paint of a359-lufthansa",
+      "from": "bake:a359-lufthansa",
+      "licence": "GPL-2.0"
+    },
+    "a21n-fft-rb": {
+      "selector": "a21n/jetblue",
+      "credits": "preparation/A320Family-modern",
+      "source": "a21n-jetblue",
+      "livery": "CC0 (traced from photos)",
+      "from": "trace:FFT-A20N",
+      "photos": [
+        {
+          "title": "File:N395FR @ SJU, 2023-02-06.jpg",
+          "author": "Tim",
+          "licence": "CC0",
+          "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "page": "https://commons.wikimedia.org/wiki/File:N395FR_@_SJU,_2023-02-06.jpg"
+        },
+        {
+          "title": "File:N375FR @ SJU, 2023-02-06.jpg",
+          "author": "Tim",
+          "licence": "CC0",
+          "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "page": "https://commons.wikimedia.org/wiki/File:N375FR_@_SJU,_2023-02-06.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a20n-fft-rb": {
+      "selector": "a20n/avianca",
+      "credits": "preparation/A320Family-modern",
+      "source": "a20n-avianca",
+      "livery": "CC0 (traced from photos)",
+      "from": "trace:FFT-A20N",
+      "photos": [
+        {
+          "title": "File:N395FR @ SJU, 2023-02-06.jpg",
+          "author": "Tim",
+          "licence": "CC0",
+          "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "page": "https://commons.wikimedia.org/wiki/File:N395FR_@_SJU,_2023-02-06.jpg"
+        },
+        {
+          "title": "File:N375FR @ SJU, 2023-02-06.jpg",
+          "author": "Tim",
+          "licence": "CC0",
+          "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "page": "https://commons.wikimedia.org/wiki/File:N375FR_@_SJU,_2023-02-06.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a320-fft-rb": {
+      "selector": "a320/american",
+      "credits": "preparation/A320Family-modern",
+      "source": "a320-american",
+      "livery": "CC0 (traced from photos)",
+      "from": "trace:FFT-A20N",
+      "photos": [
+        {
+          "title": "File:N395FR @ SJU, 2023-02-06.jpg",
+          "author": "Tim",
+          "licence": "CC0",
+          "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "page": "https://commons.wikimedia.org/wiki/File:N395FR_@_SJU,_2023-02-06.jpg"
+        },
+        {
+          "title": "File:N375FR @ SJU, 2023-02-06.jpg",
+          "author": "Tim",
+          "licence": "CC0",
+          "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "page": "https://commons.wikimedia.org/wiki/File:N375FR_@_SJU,_2023-02-06.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a321-fft-rb": {
+      "selector": "a321/air-canada",
+      "credits": "preparation/A320Family-modern",
+      "source": "a321-air-canada",
+      "livery": "CC0 (traced from photos)",
+      "from": "trace:FFT-A20N",
+      "photos": [
+        {
+          "title": "File:N395FR @ SJU, 2023-02-06.jpg",
+          "author": "Tim",
+          "licence": "CC0",
+          "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "page": "https://commons.wikimedia.org/wiki/File:N395FR_@_SJU,_2023-02-06.jpg"
+        },
+        {
+          "title": "File:N375FR @ SJU, 2023-02-06.jpg",
+          "author": "Tim",
+          "licence": "CC0",
+          "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "page": "https://commons.wikimedia.org/wiki/File:N375FR_@_SJU,_2023-02-06.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a20n-voi-rb": {
+      "selector": "a20n/avianca",
+      "credits": "preparation/A320Family-modern",
+      "source": "a20n-avianca",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:VOI-A20N",
+      "photos": [
+        {
+          "title": "File:XA-VRY A320neo, Volaris, Miami 02-19-26 (55146609679).jpg",
+          "author": "DUNCAN KIRK from Coeur d'Alene, United States",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:XA-VRY_A320neo,_Volaris,_Miami_02-19-26_(55146609679).jpg"
+        },
+        {
+          "title": "File:XA-VLF - Airbus A320-233 - Volaris SJO 220126.jpg",
+          "author": "kitmasterbloke",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:XA-VLF_-_Airbus_A320-233_-_Volaris_SJO_220126.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a21n-voi-rb": {
+      "selector": "a21n/jetblue",
+      "credits": "preparation/A320Family-modern",
+      "source": "a21n-jetblue",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:VOI-A20N",
+      "photos": [
+        {
+          "title": "File:XA-VRY A320neo, Volaris, Miami 02-19-26 (55146609679).jpg",
+          "author": "DUNCAN KIRK from Coeur d'Alene, United States",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:XA-VRY_A320neo,_Volaris,_Miami_02-19-26_(55146609679).jpg"
+        },
+        {
+          "title": "File:XA-VLF - Airbus A320-233 - Volaris SJO 220126.jpg",
+          "author": "kitmasterbloke",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:XA-VLF_-_Airbus_A320-233_-_Volaris_SJO_220126.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a320-voi-rb": {
+      "selector": "a320/american",
+      "credits": "preparation/A320Family-modern",
+      "source": "a320-american",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:VOI-A20N",
+      "photos": [
+        {
+          "title": "File:XA-VRY A320neo, Volaris, Miami 02-19-26 (55146609679).jpg",
+          "author": "DUNCAN KIRK from Coeur d'Alene, United States",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:XA-VRY_A320neo,_Volaris,_Miami_02-19-26_(55146609679).jpg"
+        },
+        {
+          "title": "File:XA-VLF - Airbus A320-233 - Volaris SJO 220126.jpg",
+          "author": "kitmasterbloke",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:XA-VLF_-_Airbus_A320-233_-_Volaris_SJO_220126.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a339-ity-rb": {
+      "selector": "a339/tap-portugal",
+      "credits": "preparation/IDG-A33X",
+      "source": "a339-tap-portugal",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:ITY-A339",
+      "photos": [
+        {
+          "title": "File:ITA Airways Airbus A330-900 EI-HPA departing Boston June 2025 3.jpg",
+          "author": "4300streetcar",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:ITA_Airways_Airbus_A330-900_EI-HPA_departing_Boston_June_2025_3.jpg"
+        },
+        {
+          "title": "File:ITA Airbus A330-900 EI-HJS departing Boston August 2025 1.jpg",
+          "author": "4300streetcar",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:ITA_Airbus_A330-900_EI-HJS_departing_Boston_August_2025_1.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a35k-qtr-rb": {
+      "selector": "a35k/philippine-airlines",
+      "credits": "preparation/A350XWB",
+      "source": "a35k-philippine-airlines",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:QTR-A35K",
+      "photos": [
+        {
+          "title": "File:(GBR-Greater Manchester) Qatar Airways Airbus A350-1041 A7-AOC @ EGCC 2025-06-09.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:(GBR-Greater_Manchester)_Qatar_Airways_Airbus_A350-1041_A7-AOC_@_EGCC_2025-06-09.jpg"
+        },
+        {
+          "title": "File:EGVA - Airbus A350 - Qatar Airways - A7-ANB (44009959712).jpg",
+          "author": "Steve Lynes from Sandshurst, United Kingdom",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:EGVA_-_Airbus_A350_-_Qatar_Airways_-_A7-ANB_(44009959712).jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b77w-ces-rb": {
+      "selector": "b77w/air-china",
+      "credits": "preparation/Boeing-777-Flightgear+air-china-777-b2031",
+      "source": "b77w-air-china",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:CES-B77W",
+      "photos": [
+        {
+          "title": "File:China Eastern Boeing 777-300ER B-2025 on final approach to Shanghai Hongqiao May 2026 1.jpg",
+          "author": "4300streetcar",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:China_Eastern_Boeing_777-300ER_B-2025_on_final_approach_to_Shanghai_Hongqiao_May_2026_1.jpg"
+        },
+        {
+          "title": "File:B-2001 - Boeing 777-39P(ER) - China Eastern Airlines (36090813174).jpg",
+          "author": "Colin Brown from St Ann, MO, USA",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:B-2001_-_Boeing_777-39P(ER)_-_China_Eastern_Airlines_(36090813174).jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b77w-csn-rb": {
+      "selector": "b77w/air-china",
+      "credits": "preparation/Boeing-777-Flightgear+air-china-777-b2031",
+      "source": "b77w-air-china",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:CSN-B77W",
+      "photos": [
+        {
+          "title": "File:China Southern Airlines Boeing 777-300ER (B-2009) at LAX (22517416667).jpg",
+          "author": "Glenn Beltz from Goleta, USA",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:China_Southern_Airlines_Boeing_777-300ER_(B-2009)_at_LAX_(22517416667).jpg"
+        },
+        {
+          "title": "File:China Southern Boeing 777-300ER B-2048 on final approach to Taoyuan February 2026.jpg",
+          "author": "4300streetcar",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:China_Southern_Boeing_777-300ER_B-2048_on_final_approach_to_Taoyuan_February_2026.jpg"
+        },
+        {
+          "title": "File:China Southern Airlines Boeing 777-300ER (B-2009) at LAX (22314628713).jpg",
+          "author": "Glenn Beltz from Goleta, USA",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:China_Southern_Airlines_Boeing_777-300ER_(B-2009)_at_LAX_(22314628713).jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b738-amx-rb": {
+      "selector": "b738/alaska",
+      "credits": "b738",
+      "source": "b738-alaska",
+      "livery": "GPL paint of b38m-aeromexico",
+      "from": "bake:b38m-aeromexico",
+      "licence": "GPL-2.0"
+    },
+    "b77w-anz-rb": {
+      "selector": "b77w/air-china",
+      "credits": "preparation/Boeing-777-Flightgear+air-china-777-b2031",
+      "source": "b77w-air-china",
+      "livery": "GPL paint of b789-current-air-new-zealand",
+      "from": "bake:b789-current-air-new-zealand",
+      "licence": "GPL-2.0"
+    },
+    "b77f-fdx-rb": {
+      "selector": "b77f/china-airlines-cargo",
+      "credits": "preparation/Boeing-777-Flightgear",
+      "source": "b77f-china-airlines-cargo",
+      "livery": "GPL paint of b763f-fedex",
+      "from": "bake:b763f-fedex",
+      "licence": "GPL-2.0"
+    },
+    "a320-jbu-rb": {
+      "selector": "a320/american",
+      "credits": "preparation/A320Family-modern",
+      "source": "a320-american",
+      "livery": "GPL paint of a321-jetblue",
+      "from": "bake:a321-jetblue",
+      "licence": "GPL-2.0"
+    },
+    "a319-aal-rb": {
+      "selector": "a319/delta",
+      "credits": "preparation/A320Family-modern",
+      "source": "a319-delta",
+      "livery": "GPL paint of a320-american",
+      "from": "bake:a320-american",
+      "licence": "GPL-2.0"
+    },
+    "b78x-ual-rb": {
+      "selector": "b78x/korean-air",
+      "credits": "preparation/787-family",
+      "source": "b78x-korean-air",
+      "livery": "GPL paint of b789-current-united",
+      "from": "bake:b789-current-united",
+      "licence": "GPL-2.0"
+    },
+    "b737-asa-rb": {
+      "selector": "b737/southwest",
+      "credits": "preparation/737-Next-Generation",
+      "source": "b737-southwest",
+      "livery": "GPL paint of b738-alaska",
+      "from": "bake:b738-alaska",
+      "licence": "GPL-2.0"
+    },
+    "a339-dal-rb": {
+      "selector": "a339/tap-portugal",
+      "credits": "preparation/IDG-A33X",
+      "source": "a339-tap-portugal",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:DAL-A339",
+      "photos": [
+        {
+          "title": "File:Airbus A330 (N436DX) Taxiing in Boston, March 2026.jpg",
+          "author": "Fletcher",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:Airbus_A330_(N436DX)_Taxiing_in_Boston,_March_2026.jpg"
+        },
+        {
+          "title": "File:Delta Airbus A330-900 N402DX departing Boston June 2025 1.jpg",
+          "author": "4300streetcar",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:Delta_Airbus_A330-900_N402DX_departing_Boston_June_2025_1.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a223-jbu-rb": {
+      "selector": "a223/delta",
+      "credits": "preparation/CSeries-modern",
+      "source": "a223-delta",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:JBU-BCS3",
+      "photos": [
+        {
+          "title": "File:JetBlue Airways A220-371, N3102J, named Do You, Blue.jpg",
+          "author": "Charles",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:JetBlue_Airways_A220-371,_N3102J,_named_Do_You,_Blue.jpg"
+        },
+        {
+          "title": "File:JetBlue A220-300 (N3102J) arriving at Boston.jpg",
+          "author": "Tim",
+          "licence": "CC0",
+          "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "page": "https://commons.wikimedia.org/wiki/File:JetBlue_A220-300_(N3102J)_arriving_at_Boston.jpg"
+        },
+        {
+          "title": "File:JetBlue A220-300 (N3121J) at Boston 4-28-23.jpg",
+          "author": "Tim",
+          "licence": "CC0",
+          "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "page": "https://commons.wikimedia.org/wiki/File:JetBlue_A220-300_(N3121J)_at_Boston_4-28-23.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b789-current-ely-rb": {
+      "selector": "b789-current/air-premia",
+      "credits": "preparation/787-family",
+      "source": "b789-current-air-premia",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:ELY-B789",
+      "photos": [
+        {
+          "title": "File:4X-EDH EL AL ISRAEL AIRLINES BOEING 787-9 DREAMLINER (51199372702).jpg",
+          "author": "km30192002",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:4X-EDH_EL_AL_ISRAEL_AIRLINES_BOEING_787-9_DREAMLINER_(51199372702).jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b77w-aal-rb": {
+      "selector": "b77w/air-china",
+      "credits": "preparation/Boeing-777-Flightgear+air-china-777-b2031",
+      "source": "b77w-air-china",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:AAL-B77W",
+      "photos": [
+        {
+          "title": "File:N734AR - Boeing 777-323(ER) - American Airlines LHR 310326.jpg",
+          "author": "kitmasterbloke",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:N734AR_-_Boeing_777-323(ER)_-_American_Airlines_LHR_310326.jpg"
+        },
+        {
+          "title": "File:American Airlines Boeing 777-300ER (N719AN) at Frankfurt Airport (2).jpg",
+          "author": "tjdarmstadt",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:American_Airlines_Boeing_777-300ER_(N719AN)_at_Frankfurt_Airport_(2).jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a320-aca-rb": {
+      "selector": "a320/american",
+      "credits": "preparation/A320Family-modern",
+      "source": "a320-american",
+      "livery": "GPL paint of a321-air-canada",
+      "from": "bake:a321-air-canada",
+      "licence": "GPL-2.0"
+    },
+    "crj900-dal-rb": {
+      "selector": "crj900/air-canada-express",
+      "credits": "preparation/CRJ700-family",
+      "source": "crj900-air-canada-express",
+      "livery": "GPL paint of e75l-delta",
+      "from": "bake:e75l-delta",
+      "licence": "GPL-2.0"
+    },
+    "b788-aal-rb": {
+      "selector": "b788/zipair",
+      "credits": "preparation/787-family",
+      "source": "b788-zipair",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:AAL-B77W",
+      "photos": [
+        {
+          "title": "File:N734AR - Boeing 777-323(ER) - American Airlines LHR 310326.jpg",
+          "author": "kitmasterbloke",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:N734AR_-_Boeing_777-323(ER)_-_American_Airlines_LHR_310326.jpg"
+        },
+        {
+          "title": "File:American Airlines Boeing 777-300ER (N719AN) at Frankfurt Airport (2).jpg",
+          "author": "tjdarmstadt",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:American_Airlines_Boeing_777-300ER_(N719AN)_at_Frankfurt_Airport_(2).jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a359-aic-rb": {
+      "selector": "a359/asiana",
+      "credits": "preparation/A350XWB",
+      "source": "a359-asiana",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:AIC-A359",
+      "photos": [
+        {
+          "title": "File:Air India A350-941, VT-JRI, MSN 594 (11 2023), as AI 161 Delhi (DEL) - London (LHR), Flight time 9 42 (54895341887).jpg",
+          "author": "Charles from Port Chester, New York",
+          "licence": "CC0",
+          "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "page": "https://commons.wikimedia.org/wiki/File:Air_India_A350-941,_VT-JRI,_MSN_594_(11_2023),_as_AI_161_Delhi_(DEL)_-_London_(LHR),_Flight_time_9_42_(54895341887).jpg"
+        },
+        {
+          "title": "File:(GBR-London) Air India Airbus A350-941 VT-JRB @ EGLL 2025-06-18.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:(GBR-London)_Air_India_Airbus_A350-941_VT-JRB_@_EGLL_2025-06-18.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "e75l-aca-rb": {
+      "selector": "e75l/american",
+      "credits": "b738+preparation/E-jet-family",
+      "source": "e75l-american",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:ACA-E75L",
+      "photos": [
+        {
+          "title": "File:C-FEIQ - Embraer ERJ-175SU - Air Canada Express.jpg",
+          "author": "Colin Brown Photography",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:C-FEIQ_-_Embraer_ERJ-175SU_-_Air_Canada_Express.jpg"
+        },
+        {
+          "title": "File:Air Canada Express Embraer 175 C-FEJP departing Boston June 2025.jpg",
+          "author": "4300streetcar",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:Air_Canada_Express_Embraer_175_C-FEJP_departing_Boston_June_2025.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b789-current-aal-rb": {
+      "selector": "b789-current/air-premia",
+      "credits": "preparation/787-family",
+      "source": "b789-current-air-premia",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:AAL-B77W",
+      "photos": [
+        {
+          "title": "File:N734AR - Boeing 777-323(ER) - American Airlines LHR 310326.jpg",
+          "author": "kitmasterbloke",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:N734AR_-_Boeing_777-323(ER)_-_American_Airlines_LHR_310326.jpg"
+        },
+        {
+          "title": "File:American Airlines Boeing 777-300ER (N719AN) at Frankfurt Airport (2).jpg",
+          "author": "tjdarmstadt",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:American_Airlines_Boeing_777-300ER_(N719AN)_at_Frankfurt_Airport_(2).jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "crj900-ual-rb": {
+      "selector": "crj900/air-canada-express",
+      "credits": "preparation/CRJ700-family",
+      "source": "crj900-air-canada-express",
+      "livery": "GPL paint of e75l-united",
+      "from": "bake:e75l-united",
+      "licence": "GPL-2.0"
+    },
+    "crj900-aal-rb": {
+      "selector": "crj900/air-canada-express",
+      "credits": "preparation/CRJ700-family",
+      "source": "crj900-air-canada-express",
+      "livery": "GPL paint of e75l-american",
+      "from": "bake:e75l-american",
+      "licence": "GPL-2.0"
+    },
+    "b753-dal-rb": {
+      "selector": "b753/united",
+      "credits": "preparation/757-200",
+      "source": "b753-united",
+      "livery": "GPL paint of b752-delta",
+      "from": "bake:b752-delta",
+      "licence": "GPL-2.0"
+    },
+    "b738-cmp-rb": {
+      "selector": "b738/alaska",
+      "credits": "b738",
+      "source": "b738-alaska",
+      "livery": "GPL paint of b39m-copa",
+      "from": "bake:b39m-copa",
+      "licence": "GPL-2.0"
+    },
+    "b38m-cmp-rb": {
+      "selector": "b38m/american",
+      "credits": "b738+preparation/737-MAX",
+      "source": "b38m-american",
+      "livery": "GPL paint of b39m-copa",
+      "from": "bake:b39m-copa",
+      "licence": "GPL-2.0"
+    },
+    "b772-baw-rb": {
+      "selector": "b772/united",
+      "credits": "preparation/737-Next-Generation+preparation/Boeing-777-Flightgear",
+      "source": "b772-united",
+      "livery": "GPL paint of b77w-british-airways",
+      "from": "bake:b77w-british-airways",
+      "licence": "GPL-2.0"
+    },
+    "b78x-eva-rb": {
+      "selector": "b78x/korean-air",
+      "credits": "preparation/787-family",
+      "source": "b78x-korean-air",
+      "livery": "GPL paint of b789-current-eva-air",
+      "from": "bake:b789-current-eva-air",
+      "licence": "GPL-2.0"
+    },
+    "crj200-dal-rb": {
+      "selector": "crj200/united",
+      "credits": "preparation/737-Next-Generation+preparation/CRJ200",
+      "source": "crj200-united",
+      "livery": "GPL paint of e75l-delta",
+      "from": "bake:e75l-delta",
+      "licence": "GPL-2.0"
+    },
+    "b772-aal-rb": {
+      "selector": "b772/united",
+      "credits": "preparation/737-Next-Generation+preparation/Boeing-777-Flightgear",
+      "source": "b772-united",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:AAL-B77W",
+      "photos": [
+        {
+          "title": "File:N734AR - Boeing 777-323(ER) - American Airlines LHR 310326.jpg",
+          "author": "kitmasterbloke",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:N734AR_-_Boeing_777-323(ER)_-_American_Airlines_LHR_310326.jpg"
+        },
+        {
+          "title": "File:American Airlines Boeing 777-300ER (N719AN) at Frankfurt Airport (2).jpg",
+          "author": "tjdarmstadt",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:American_Airlines_Boeing_777-300ER_(N719AN)_at_Frankfurt_Airport_(2).jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b738-scx-rb": {
+      "selector": "b738/alaska",
+      "credits": "b738",
+      "source": "b738-alaska",
+      "livery": "CC0 (traced from photos)",
+      "from": "trace:SCX-B738",
+      "photos": [
+        {
+          "title": "File:N846SY @ SAN, 2025-10-15.jpg",
+          "author": "Tim",
+          "licence": "CC0",
+          "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "page": "https://commons.wikimedia.org/wiki/File:N846SY_@_SAN,_2025-10-15.jpg"
+        },
+        {
+          "title": "File:Sun Country Airlines B737-800.jpg",
+          "author": "Siyuan He",
+          "licence": "Public domain",
+          "licenceUrl": null,
+          "page": "https://commons.wikimedia.org/wiki/File:Sun_Country_Airlines_B737-800.jpg"
+        },
+        {
+          "title": "File:N851SY @ SAN, 2026-04-02.jpg",
+          "author": "Tim",
+          "licence": "CC0",
+          "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "page": "https://commons.wikimedia.org/wiki/File:N851SY_@_SAN,_2026-04-02.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b739-scx-rb": {
+      "selector": "b739/delta",
+      "credits": "preparation/737-Next-Generation",
+      "source": "b739-delta",
+      "livery": "CC0 (traced from photos)",
+      "from": "trace:SCX-B738",
+      "photos": [
+        {
+          "title": "File:N846SY @ SAN, 2025-10-15.jpg",
+          "author": "Tim",
+          "licence": "CC0",
+          "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "page": "https://commons.wikimedia.org/wiki/File:N846SY_@_SAN,_2025-10-15.jpg"
+        },
+        {
+          "title": "File:Sun Country Airlines B737-800.jpg",
+          "author": "Siyuan He",
+          "licence": "Public domain",
+          "licenceUrl": null,
+          "page": "https://commons.wikimedia.org/wiki/File:Sun_Country_Airlines_B737-800.jpg"
+        },
+        {
+          "title": "File:N851SY @ SAN, 2026-04-02.jpg",
+          "author": "Tim",
+          "licence": "CC0",
+          "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "page": "https://commons.wikimedia.org/wiki/File:N851SY_@_SAN,_2026-04-02.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a320-aay-rb": {
+      "selector": "a320/american",
+      "credits": "preparation/A320Family-modern",
+      "source": "a320-american",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:AAY-A320",
+      "photos": [
+        {
+          "title": "File:N284NV - KSWF - 13-3-25.jpg",
+          "author": "Coldstreamer20",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:N284NV_-_KSWF_-_13-3-25.jpg"
+        },
+        {
+          "title": "File:N286NV - KSWF - 9-3-25.jpg",
+          "author": "Coldstreamer20",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:N286NV_-_KSWF_-_9-3-25.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a319-aay-rb": {
+      "selector": "a319/delta",
+      "credits": "preparation/A320Family-modern",
+      "source": "a319-delta",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:AAY-A320",
+      "photos": [
+        {
+          "title": "File:N284NV - KSWF - 13-3-25.jpg",
+          "author": "Coldstreamer20",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:N284NV_-_KSWF_-_13-3-25.jpg"
+        },
+        {
+          "title": "File:N286NV - KSWF - 9-3-25.jpg",
+          "author": "Coldstreamer20",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:N286NV_-_KSWF_-_9-3-25.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a21n-nks-rb": {
+      "selector": "a21n/jetblue",
+      "credits": "preparation/A320Family-modern",
+      "source": "a21n-jetblue",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:NKS-A21N",
+      "photos": [
+        {
+          "title": "File:N717NK A321, Spirit, SeaTac 08-31-24 (55177888507).jpg",
+          "author": "DUNCAN KIRK from Coeur d'Alene, United States",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:N717NK_A321,_Spirit,_SeaTac_08-31-24_(55177888507).jpg"
+        },
+        {
+          "title": "File:Spirit Airbus A320neo N967NK on final approach to Boston Feb 2025.jpg",
+          "author": "4300streetcar",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:Spirit_Airbus_A320neo_N967NK_on_final_approach_to_Boston_Feb_2025.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a20n-nks-rb": {
+      "selector": "a20n/avianca",
+      "credits": "preparation/A320Family-modern",
+      "source": "a20n-avianca",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:NKS-A21N",
+      "photos": [
+        {
+          "title": "File:N717NK A321, Spirit, SeaTac 08-31-24 (55177888507).jpg",
+          "author": "DUNCAN KIRK from Coeur d'Alene, United States",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:N717NK_A321,_Spirit,_SeaTac_08-31-24_(55177888507).jpg"
+        },
+        {
+          "title": "File:Spirit Airbus A320neo N967NK on final approach to Boston Feb 2025.jpg",
+          "author": "4300streetcar",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:Spirit_Airbus_A320neo_N967NK_on_final_approach_to_Boston_Feb_2025.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b738-vxp-rb": {
+      "selector": "b738/alaska",
+      "credits": "b738",
+      "source": "b738-alaska",
+      "livery": "CC0 (traced from photos)",
+      "from": "trace:VXP-B738",
+      "photos": [
+        {
+          "title": "File:N809VL @ BOS, 2023-09-20.jpg",
+          "author": "Tim",
+          "licence": "CC0",
+          "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "page": "https://commons.wikimedia.org/wiki/File:N809VL_@_BOS,_2023-09-20.jpg"
+        },
+        {
+          "title": "File:Avelo Airlines 737-800 at HVN.jpg",
+          "author": "Tim",
+          "licence": "CC0",
+          "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "page": "https://commons.wikimedia.org/wiki/File:Avelo_Airlines_737-800_at_HVN.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a333-dal-rb": {
+      "selector": "a333/fiji-airways",
+      "credits": "preparation/IDG-A33X",
+      "source": "a333-fiji-airways",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:DAL-A333",
+      "photos": [
+        {
+          "title": "File:Delta Airbus A330-300 N806NW at Boston.jpg",
+          "author": "4300streetcar",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:Delta_Airbus_A330-300_N806NW_at_Boston.jpg"
+        },
+        {
+          "title": "File:Delta Air Lines Airbus A330-300 N809NW at Dublin May 2025.jpg",
+          "author": "4300streetcar",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:Delta_Air_Lines_Airbus_A330-300_N809NW_at_Dublin_May_2025.jpg"
+        },
+        {
+          "title": "File:Delta Air Lines Airbus A330-300 N830NW departing Boston July 2026 3.jpg",
+          "author": "4300streetcar",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:Delta_Air_Lines_Airbus_A330-300_N830NW_departing_Boston_July_2026_3.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a320-ezy-rb": {
+      "selector": "a320/american",
+      "credits": "preparation/A320Family-modern",
+      "source": "a320-american",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:EZY-A320",
+      "photos": [
+        {
+          "title": "File:G-EZPV easyJet A320 EGCC.jpg",
+          "author": "Oscaracton",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-EZPV_easyJet_A320_EGCC.jpg"
+        },
+        {
+          "title": "File:G-EZUC easyJet A320 EGPH.jpg",
+          "author": "Oscaracton",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-EZUC_easyJet_A320_EGPH.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a20n-baw-rb": {
+      "selector": "a20n/avianca",
+      "credits": "preparation/A320Family-modern",
+      "source": "a20n-avianca",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:BAW-A20N",
+      "photos": [
+        {
+          "title": "File:G-TTNS - Airbus A320-251N - British Airways LHR 200326.jpg",
+          "author": "kitmasterbloke",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-TTNS_-_Airbus_A320-251N_-_British_Airways_LHR_200326.jpg"
+        },
+        {
+          "title": "File:G-TTNK British Airways A20N EGPH.jpg",
+          "author": "Oscaracton",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-TTNK_British_Airways_A20N_EGPH.jpg"
+        },
+        {
+          "title": "File:G-TTNV British Airways A20N EGCC.jpg",
+          "author": "Oscaracton",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-TTNV_British_Airways_A20N_EGCC.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a20n-ezy-rb": {
+      "selector": "a20n/avianca",
+      "credits": "preparation/A320Family-modern",
+      "source": "a20n-avianca",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:EZY-A320",
+      "photos": [
+        {
+          "title": "File:G-EZPV easyJet A320 EGCC.jpg",
+          "author": "Oscaracton",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-EZPV_easyJet_A320_EGCC.jpg"
+        },
+        {
+          "title": "File:G-EZUC easyJet A320 EGPH.jpg",
+          "author": "Oscaracton",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-EZUC_easyJet_A320_EGPH.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a320-baw-rb": {
+      "selector": "a320/american",
+      "credits": "preparation/A320Family-modern",
+      "source": "a320-american",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:BAW-A20N",
+      "photos": [
+        {
+          "title": "File:G-TTNS - Airbus A320-251N - British Airways LHR 200326.jpg",
+          "author": "kitmasterbloke",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-TTNS_-_Airbus_A320-251N_-_British_Airways_LHR_200326.jpg"
+        },
+        {
+          "title": "File:G-TTNK British Airways A20N EGPH.jpg",
+          "author": "Oscaracton",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-TTNK_British_Airways_A20N_EGPH.jpg"
+        },
+        {
+          "title": "File:G-TTNV British Airways A20N EGCC.jpg",
+          "author": "Oscaracton",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-TTNV_British_Airways_A20N_EGCC.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a319-ezy-rb": {
+      "selector": "a319/delta",
+      "credits": "preparation/A320Family-modern",
+      "source": "a319-delta",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:EZY-A320",
+      "photos": [
+        {
+          "title": "File:G-EZPV easyJet A320 EGCC.jpg",
+          "author": "Oscaracton",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-EZPV_easyJet_A320_EGCC.jpg"
+        },
+        {
+          "title": "File:G-EZUC easyJet A320 EGPH.jpg",
+          "author": "Oscaracton",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-EZUC_easyJet_A320_EGPH.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a319-baw-rb": {
+      "selector": "a319/delta",
+      "credits": "preparation/A320Family-modern",
+      "source": "a319-delta",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:BAW-A20N",
+      "photos": [
+        {
+          "title": "File:G-TTNS - Airbus A320-251N - British Airways LHR 200326.jpg",
+          "author": "kitmasterbloke",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-TTNS_-_Airbus_A320-251N_-_British_Airways_LHR_200326.jpg"
+        },
+        {
+          "title": "File:G-TTNK British Airways A20N EGPH.jpg",
+          "author": "Oscaracton",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-TTNK_British_Airways_A20N_EGPH.jpg"
+        },
+        {
+          "title": "File:G-TTNV British Airways A20N EGCC.jpg",
+          "author": "Oscaracton",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-TTNV_British_Airways_A20N_EGCC.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a21n-ezy-rb": {
+      "selector": "a21n/american",
+      "credits": "preparation/A320Family-modern+preparation/naviat-liveries",
+      "source": "a21n-american",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:EZY-A320",
+      "photos": [
+        {
+          "title": "File:G-EZPV easyJet A320 EGCC.jpg",
+          "author": "Oscaracton",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-EZPV_easyJet_A320_EGCC.jpg"
+        },
+        {
+          "title": "File:G-EZUC easyJet A320 EGPH.jpg",
+          "author": "Oscaracton",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-EZUC_easyJet_A320_EGPH.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a21n-baw-rb": {
+      "selector": "a21n/jetblue",
+      "credits": "preparation/A320Family-modern",
+      "source": "a21n-jetblue",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:BAW-A20N",
+      "photos": [
+        {
+          "title": "File:G-TTNS - Airbus A320-251N - British Airways LHR 200326.jpg",
+          "author": "kitmasterbloke",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-TTNS_-_Airbus_A320-251N_-_British_Airways_LHR_200326.jpg"
+        },
+        {
+          "title": "File:G-TTNK British Airways A20N EGPH.jpg",
+          "author": "Oscaracton",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-TTNK_British_Airways_A20N_EGPH.jpg"
+        },
+        {
+          "title": "File:G-TTNV British Airways A20N EGCC.jpg",
+          "author": "Oscaracton",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-TTNV_British_Airways_A20N_EGCC.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a321-baw-rb": {
+      "selector": "a321/air-canada",
+      "credits": "preparation/A320Family-modern",
+      "source": "a321-air-canada",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:BAW-A20N",
+      "photos": [
+        {
+          "title": "File:G-TTNS - Airbus A320-251N - British Airways LHR 200326.jpg",
+          "author": "kitmasterbloke",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-TTNS_-_Airbus_A320-251N_-_British_Airways_LHR_200326.jpg"
+        },
+        {
+          "title": "File:G-TTNK British Airways A20N EGPH.jpg",
+          "author": "Oscaracton",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-TTNK_British_Airways_A20N_EGPH.jpg"
+        },
+        {
+          "title": "File:G-TTNV British Airways A20N EGCC.jpg",
+          "author": "Oscaracton",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-TTNV_British_Airways_A20N_EGCC.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a339-vir-rb": {
+      "selector": "a339/tap-portugal",
+      "credits": "preparation/IDG-A33X",
+      "source": "a339-tap-portugal",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:VIR-A339",
+      "photos": [
+        {
+          "title": "File:Virgin Atlantic Airbus A330-900 G-VTOM taxiing at Boston July 2026 1.jpg",
+          "author": "4300streetcar",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:Virgin_Atlantic_Airbus_A330-900_G-VTOM_taxiing_at_Boston_July_2026_1.jpg"
+        },
+        {
+          "title": "File:G-VEII Virgin Atlantic Airbus A330-941 LHR 111223.jpg",
+          "author": "kitmasterbloke",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-VEII_Virgin_Atlantic_Airbus_A330-941_LHR_111223.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b789-current-baw-rb": {
+      "selector": "b789-current/air-premia",
+      "credits": "preparation/787-family",
+      "source": "b789-current-air-premia",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:BAW-B789",
+      "photos": [
+        {
+          "title": "File:G-ZBKB British Airways Boeing 787-9 Dreamliner (27352569483).jpg",
+          "author": "Tony Hisgett from Birmingham, UK",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-ZBKB_British_Airways_Boeing_787-9_Dreamliner_(27352569483).jpg"
+        },
+        {
+          "title": "File:G-ZBKC LHR 310325.jpg",
+          "author": "kitmasterbloke",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:G-ZBKC_LHR_310325.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a35k-baw-rb": {
+      "selector": "a35k/philippine-airlines",
+      "credits": "preparation/A350XWB",
+      "source": "a35k-philippine-airlines",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:BAW-A35K",
+      "photos": [
+        {
+          "title": "File:(JPN-Tokyo) British Airways Airbus A350-1041 G-XWBC @ RJTT 2026-06-10.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:(JPN-Tokyo)_British_Airways_Airbus_A350-1041_G-XWBC_@_RJTT_2026-06-10.jpg"
+        },
+        {
+          "title": "File:British Airways A350-1000 G-XWBF on final approach to Boston Aug 2020 2.jpg",
+          "author": "4300streetcar",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:British_Airways_A350-1000_G-XWBF_on_final_approach_to_Boston_Aug_2020_2.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b738-jal-rb": {
+      "selector": "b738/alaska",
+      "credits": "b738",
+      "source": "b738-alaska",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:JAL-B738",
+      "photos": [
+        {
+          "title": "File:Japan Airlines Boeing 737-800 JA312J taking off from Taoyuan February 2026.jpg",
+          "author": "4300streetcar",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:Japan_Airlines_Boeing_737-800_JA312J_taking_off_from_Taoyuan_February_2026.jpg"
+        },
+        {
+          "title": "File:Japan Airlines Boeing 737-800 JA312J at Taoyuan February 2026.jpg",
+          "author": "4300streetcar",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:Japan_Airlines_Boeing_737-800_JA312J_at_Taoyuan_February_2026.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a21n-ana-rb": {
+      "selector": "a21n/jetblue",
+      "credits": "preparation/A320Family-modern",
+      "source": "a21n-jetblue",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:ANA-A21N",
+      "photos": [
+        {
+          "title": "File:ANA A321neo JA139A 2023-08-27.jpg",
+          "author": "SuFlyer",
+          "licence": "CC0",
+          "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "page": "https://commons.wikimedia.org/wiki/File:ANA_A321neo_JA139A_2023-08-27.jpg"
+        },
+        {
+          "title": "File:(JPN-Hokkaido) All Nippon Airways Airbus A321-272N JA133A @ RJCC 2026-06-04.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:(JPN-Hokkaido)_All_Nippon_Airways_Airbus_A321-272N_JA133A_@_RJCC_2026-06-04.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a20n-ana-rb": {
+      "selector": "a20n/avianca",
+      "credits": "preparation/A320Family-modern",
+      "source": "a20n-avianca",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:ANA-A20N",
+      "photos": [
+        {
+          "title": "File:(JPN-Tokyo) All Nippon Airways Airbus A320-271N JA213A @ RJTT 2026-06-09.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:(JPN-Tokyo)_All_Nippon_Airways_Airbus_A320-271N_JA213A_@_RJTT_2026-06-09.jpg"
+        },
+        {
+          "title": "File:JA222A ANA Haneda Airport 30-5-2026.jpg",
+          "author": "BWard 1997",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:JA222A_ANA_Haneda_Airport_30-5-2026.jpg"
+        },
+        {
+          "title": "File:ANA JA212A A320-271N HND 17-09-2024 (1).jpg",
+          "author": "BWard 1997",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:ANA_JA212A_A320-271N_HND_17-09-2024_(1).jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a321-ana-rb": {
+      "selector": "a321/delta",
+      "credits": "preparation/A320Family-modern+preparation/naviat-liveries",
+      "source": "a321-delta",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:ANA-A21N",
+      "photos": [
+        {
+          "title": "File:ANA A321neo JA139A 2023-08-27.jpg",
+          "author": "SuFlyer",
+          "licence": "CC0",
+          "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "page": "https://commons.wikimedia.org/wiki/File:ANA_A321neo_JA139A_2023-08-27.jpg"
+        },
+        {
+          "title": "File:(JPN-Hokkaido) All Nippon Airways Airbus A321-272N JA133A @ RJCC 2026-06-04.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:(JPN-Hokkaido)_All_Nippon_Airways_Airbus_A321-272N_JA133A_@_RJCC_2026-06-04.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a359-jal-rb": {
+      "selector": "a359/asiana",
+      "credits": "preparation/A350XWB",
+      "source": "a359-asiana",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:JAL-A359",
+      "photos": [
+        {
+          "title": "File:(JPN-Tokyo) Japan Airlines Airbus A350-941 JA10XJ @ RJTT 2026-06-10.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:(JPN-Tokyo)_Japan_Airlines_Airbus_A350-941_JA10XJ_@_RJTT_2026-06-10.jpg"
+        },
+        {
+          "title": "File:(JPN-Tokyo) Japan Airlines Airbus A350-941 JA11XJ @ RJTT 2026-06-10.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:(JPN-Tokyo)_Japan_Airlines_Airbus_A350-941_JA11XJ_@_RJTT_2026-06-10.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b763-jal-rb": {
+      "selector": "b763/delta",
+      "credits": "preparation/767-300-modern",
+      "source": "b763-delta",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:JAL-B763",
+      "photos": [
+        {
+          "title": "File:Japan Airlines, B767-300, JA655J (21915272062).jpg",
+          "author": "lasta29",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:Japan_Airlines,_B767-300,_JA655J_(21915272062).jpg"
+        },
+        {
+          "title": "File:Japan Airlines, B767-300, JA8986 (18411368050).jpg",
+          "author": "lasta29",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:Japan_Airlines,_B767-300,_JA8986_(18411368050).jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b78x-ana-rb": {
+      "selector": "b78x/korean-air",
+      "credits": "preparation/787-family",
+      "source": "b78x-korean-air",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:ANA-B78X",
+      "photos": [
+        {
+          "title": "File:ANA JA902A 787-10 HND 26-09-2024.jpg",
+          "author": "BWard 1997",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:ANA_JA902A_787-10_HND_26-09-2024.jpg"
+        },
+        {
+          "title": "File:(JPN-Tokyo) All Nippon Airways Boeing 787-10 JA901A @ RJTT 2026-06-09.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:(JPN-Tokyo)_All_Nippon_Airways_Boeing_787-10_JA901A_@_RJTT_2026-06-09.jpg"
+        },
+        {
+          "title": "File:(JPN-Tokyo) All Nippon Airways Boeing 787-10 JA984A @ RJTT 2026-06-09.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:(JPN-Tokyo)_All_Nippon_Airways_Boeing_787-10_JA984A_@_RJTT_2026-06-09.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b738-ana-rb": {
+      "selector": "b738/alaska",
+      "credits": "b738",
+      "source": "b738-alaska",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:ANA-B738",
+      "photos": [
+        {
+          "title": "File:(JPN-Hokkaido) ANA Wings Boeing 737-881 JA53AN @ RJCC 2026-06-04 - 1.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:(JPN-Hokkaido)_ANA_Wings_Boeing_737-881_JA53AN_@_RJCC_2026-06-04_-_1.jpg"
+        },
+        {
+          "title": "File:(JPN-Hokkaido) ANA Wings Boeing 737-881 JA79AN @ RJCC 2026-06-04.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:(JPN-Hokkaido)_ANA_Wings_Boeing_737-881_JA79AN_@_RJCC_2026-06-04.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b788-ana-rb": {
+      "selector": "b788/zipair",
+      "credits": "preparation/787-family",
+      "source": "b788-zipair",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:ANA-B788",
+      "photos": [
+        {
+          "title": "File:(JPN-Chiba) All Nippon Airways Boeing 787-8 JA804A @ RJAA 2026-06-13.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:(JPN-Chiba)_All_Nippon_Airways_Boeing_787-8_JA804A_@_RJAA_2026-06-13.jpg"
+        },
+        {
+          "title": "File:ANA Boeing 787-8 JA838A taxiing at Taipei Songshan February 2026 3.jpg",
+          "author": "4300streetcar",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:ANA_Boeing_787-8_JA838A_taxiing_at_Taipei_Songshan_February_2026_3.jpg"
+        },
+        {
+          "title": "File:ANA Boeing 787-8 JA838A lining up at Taipei Songshan February 2026 1.jpg",
+          "author": "4300streetcar",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:ANA_Boeing_787-8_JA838A_lining_up_at_Taipei_Songshan_February_2026_1.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b788-jal-rb": {
+      "selector": "b788/zipair",
+      "credits": "preparation/787-family",
+      "source": "b788-zipair",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:JAL-B788",
+      "photos": [
+        {
+          "title": "File:(JPN-Tokyo) Japan Airlines Boeing 787-8 JA849J @ RJTT 2026-06-09.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:(JPN-Tokyo)_Japan_Airlines_Boeing_787-8_JA849J_@_RJTT_2026-06-09.jpg"
+        },
+        {
+          "title": "File:(JPN-Tokyo) Japan Airlines Boeing 787-8 JA846J @ RJTT 2026-06-10.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:(JPN-Tokyo)_Japan_Airlines_Boeing_787-8_JA846J_@_RJTT_2026-06-10.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b38m-aca-rb": {
+      "selector": "b38m/aeromexico",
+      "credits": "preparation/737-MAX+preparation/737-Next-Generation",
+      "source": "b38m-aeromexico",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:ACA-B38M",
+      "photos": [
+        {
+          "title": "File:Air Canada Boeing 737-8 MAX C-GEPB on final approach to Boston July 2022.jpg",
+          "author": "4300streetcar",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:Air_Canada_Boeing_737-8_MAX_C-GEPB_on_final_approach_to_Boston_July_2022.jpg"
+        },
+        {
+          "title": "File:C-GELQ at YUL 20260629.jpg",
+          "author": "VynedJ",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:C-GELQ_at_YUL_20260629.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b38m-rou-rb": {
+      "selector": "b38m/aeromexico",
+      "credits": "preparation/737-MAX+preparation/737-Next-Generation",
+      "source": "b38m-aeromexico",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:ACA-B38M",
+      "photos": [
+        {
+          "title": "File:Air Canada Boeing 737-8 MAX C-GEPB on final approach to Boston July 2022.jpg",
+          "author": "4300streetcar",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:Air_Canada_Boeing_737-8_MAX_C-GEPB_on_final_approach_to_Boston_July_2022.jpg"
+        },
+        {
+          "title": "File:C-GELQ at YUL 20260629.jpg",
+          "author": "VynedJ",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:C-GELQ_at_YUL_20260629.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b38m-wja-rb": {
+      "selector": "b38m/american",
+      "credits": "b738+preparation/737-MAX",
+      "source": "b38m-american",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:WJA-B38M",
+      "photos": [
+        {
+          "title": "File:C-GXJR @ LAS, 2026-10-13.jpg",
+          "author": "DUNCAN KIRK",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:C-GXJR_@_LAS,_2026-10-13.jpg"
+        },
+        {
+          "title": "File:C-GEWJ B737 MAX 8, WestJet, Cancun 03-08-26 (55174409871).jpg",
+          "author": "DUNCAN KIRK from Coeur d'Alene, United States",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:C-GEWJ_B737_MAX_8,_WestJet,_Cancun_03-08-26_(55174409871).jpg"
+        },
+        {
+          "title": "File:C-GWLK at YYZ 20260701.jpg",
+          "author": "VynedJ",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:C-GWLK_at_YYZ_20260701.jpg"
+        },
+        {
+          "title": "File:WestJet 737 Max 8 at LGW.jpg",
+          "author": "BOSSHEP",
+          "licence": "CC0",
+          "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "page": "https://commons.wikimedia.org/wiki/File:WestJet_737_Max_8_at_LGW.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b77w-aca-rb": {
+      "selector": "b77w/air-china",
+      "credits": "preparation/Boeing-777-Flightgear+air-china-777-b2031",
+      "source": "b77w-air-china",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:ACA-B77W",
+      "photos": [
+        {
+          "title": "File:Air Canada B777-333(ER), C-FIVX, MSN 1125 (07 2013), as AC 875 Paris (CDG) - Montréal (YUL), Flight time 7 04 (54897634127).jpg",
+          "author": "Charles from Port Chester, New York",
+          "licence": "CC0",
+          "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "page": "https://commons.wikimedia.org/wiki/File:Air_Canada_B777-333(ER),_C-FIVX,_MSN_1125_(07_2013),_as_AC_875_Paris_(CDG)_-_Montr%C3%A9al_(YUL),_Flight_time_7_04_(54897634127).jpg"
+        },
+        {
+          "title": "File:C-FIVX at YUL 20260629.jpg",
+          "author": "VynedJ",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:C-FIVX_at_YUL_20260629.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b737-wja-rb": {
+      "selector": "b737/united",
+      "credits": "preparation/737-Next-Generation+preparation/naviat-liveries",
+      "source": "b737-united",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:WJA-B737",
+      "photos": [
+        {
+          "title": "File:WestJet 737-700 (C-GVWJ) at Edmonton International Airport.jpg",
+          "author": "Quintin Soloviev",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:WestJet_737-700_(C-GVWJ)_at_Edmonton_International_Airport.jpg"
+        },
+        {
+          "title": "File:C-GQWJ B737-700, WestJet, Las Vegas 07-22-26.jpg",
+          "author": "DUNCAN KIRK",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:C-GQWJ_B737-700,_WestJet,_Las_Vegas_07-22-26.jpg"
+        },
+        {
+          "title": "File:C-FWSO at YYZ 20260624.jpg",
+          "author": "VynedJ",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:C-FWSO_at_YYZ_20260624.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b738-wja-rb": {
+      "selector": "b738/alaska",
+      "credits": "b738",
+      "source": "b738-alaska",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:WJA-B737",
+      "photos": [
+        {
+          "title": "File:WestJet 737-700 (C-GVWJ) at Edmonton International Airport.jpg",
+          "author": "Quintin Soloviev",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:WestJet_737-700_(C-GVWJ)_at_Edmonton_International_Airport.jpg"
+        },
+        {
+          "title": "File:C-GQWJ B737-700, WestJet, Las Vegas 07-22-26.jpg",
+          "author": "DUNCAN KIRK",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:C-GQWJ_B737-700,_WestJet,_Las_Vegas_07-22-26.jpg"
+        },
+        {
+          "title": "File:C-FWSO at YYZ 20260624.jpg",
+          "author": "VynedJ",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:C-FWSO_at_YYZ_20260624.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a321-rou-rb": {
+      "selector": "a321/air-canada",
+      "credits": "preparation/A320Family-modern",
+      "source": "a321-air-canada",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:ROU-A321",
+      "photos": [
+        {
+          "title": "File:C-GHPJ A321, Air Canada Rouge, Miami 02-19-26 (55146433763).jpg",
+          "author": "DUNCAN KIRK from Coeur d'Alene, United States",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:C-GHPJ_A321,_Air_Canada_Rouge,_Miami_02-19-26_(55146433763).jpg"
+        },
+        {
+          "title": "File:C-GHPJ at YUL 20260629.jpg",
+          "author": "VynedJ",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:C-GHPJ_at_YUL_20260629.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b789-current-aca-rb": {
+      "selector": "b789-current/air-premia",
+      "credits": "preparation/787-family",
+      "source": "b789-current-air-premia",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:ACA-B789",
+      "photos": [
+        {
+          "title": "File:Air Canada B787-9 C-FVND.jpg",
+          "author": "Steven He",
+          "licence": "Public domain",
+          "licenceUrl": null,
+          "page": "https://commons.wikimedia.org/wiki/File:Air_Canada_B787-9_C-FVND.jpg"
+        },
+        {
+          "title": "File:C-GYJW @ BHX, 2024-02-15.jpg",
+          "author": "Steve Knight",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:C-GYJW_@_BHX,_2024-02-15.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a21n-klm-rb": {
+      "selector": "a21n/american",
+      "credits": "preparation/A320Family-modern+preparation/naviat-liveries",
+      "source": "a21n-american",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:KLM-A21N",
+      "photos": [
+        {
+          "title": "File:PH-AXB at HEL 20260929.jpg",
+          "author": "VynedJ",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:PH-AXB_at_HEL_20260929.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a333-klm-rb": {
+      "selector": "a333/fiji-airways",
+      "credits": "preparation/IDG-A33X",
+      "source": "a333-fiji-airways",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:KLM-A333",
+      "photos": [
+        {
+          "title": "File:PH-AKA A300-300, KLM, Miami 02-19-26 (55146372991).jpg",
+          "author": "DUNCAN KIRK from Coeur d'Alene, United States",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:PH-AKA_A300-300,_KLM,_Miami_02-19-26_(55146372991).jpg"
+        },
+        {
+          "title": "File:PH-AKB A330-300, KLM, Miami 02-20-26 (55148389690).jpg",
+          "author": "DUNCAN KIRK from Coeur d'Alene, United States",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:PH-AKB_A330-300,_KLM,_Miami_02-20-26_(55148389690).jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "e75l-klm-rb": {
+      "selector": "e75l/american",
+      "credits": "b738+preparation/E-jet-family",
+      "source": "e75l-american",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:KLM-E75L",
+      "photos": [
+        {
+          "title": "File:PH-EXZ.jpg",
+          "author": "Gerard van der Schaaf",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:PH-EXZ.jpg"
+        },
+        {
+          "title": "File:KLM Embraer E175STD PH-EXZ Landed At Schipol Airport.jpg",
+          "author": "Aryan loves planes",
+          "licence": "CC0",
+          "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "page": "https://commons.wikimedia.org/wiki/File:KLM_Embraer_E175STD_PH-EXZ_Landed_At_Schipol_Airport.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b738-klm-rb": {
+      "selector": "b738/american",
+      "credits": "b738",
+      "source": "b738-american",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:KLM-B738",
+      "photos": [
+        {
+          "title": "File:PH-BCA at AMS 20260929.jpg",
+          "author": "VynedJ",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:PH-BCA_at_AMS_20260929.jpg"
+        },
+        {
+          "title": "File:PH-HSD at AMS 20261006.jpg",
+          "author": "VynedJ",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:PH-HSD_at_AMS_20261006.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b77w-klm-rb": {
+      "selector": "b77w/air-china",
+      "credits": "preparation/Boeing-777-Flightgear+air-china-777-b2031",
+      "source": "b77w-air-china",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:KLM-B77W",
+      "photos": [
+        {
+          "title": "File:(SGP-Singapore) KLM Boeing 777-306ER PH-BVS @ WSSS 2025-08-30.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:(SGP-Singapore)_KLM_Boeing_777-306ER_PH-BVS_@_WSSS_2025-08-30.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b772-ana-rb": {
+      "selector": "b772/united",
+      "credits": "preparation/737-Next-Generation+preparation/Boeing-777-Flightgear",
+      "source": "b772-united",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:ANA-B772",
+      "photos": [
+        {
+          "title": "File:All Nippon Airways, B777-200, JA741A (17353117681).jpg",
+          "author": "lasta29",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:All_Nippon_Airways,_B777-200,_JA741A_(17353117681).jpg"
+        },
+        {
+          "title": "File:All Nippon Airways, B777-200, JA741A (17165707438).jpg",
+          "author": "lasta29",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:All_Nippon_Airways,_B777-200,_JA741A_(17165707438).jpg"
+        },
+        {
+          "title": "File:All Nippon Airways, B777-200, JA741A (16730995284).jpg",
+          "author": "lasta29",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:All_Nippon_Airways,_B777-200,_JA741A_(16730995284).jpg"
+        },
+        {
+          "title": "File:All Nippon Airways, B777-200, JA741A (17353117721).jpg",
+          "author": "lasta29",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:All_Nippon_Airways,_B777-200,_JA741A_(17353117721).jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b763-ana-rb": {
+      "selector": "b763/delta",
+      "credits": "preparation/767-300-modern",
+      "source": "b763-delta",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:ANA-B763",
+      "photos": [
+        {
+          "title": "File:All Nippon Airways, B767-300, JA8357 (24932773045).jpg",
+          "author": "lasta29",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:All_Nippon_Airways,_B767-300,_JA8357_(24932773045).jpg"
+        },
+        {
+          "title": "File:All Nippon Airways Boeing 767 (JA620A) at Tokyo Haneda Airport.jpg",
+          "author": "Masahiro TAKAGI from Ichikawa, Chiba, Japan",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:All_Nippon_Airways_Boeing_767_(JA620A)_at_Tokyo_Haneda_Airport.jpg"
+        },
+        {
+          "title": "File:All Nippon Airways Boeing 767-300ER (JA609A) at Tokyo Haneda Airport.jpg",
+          "author": "Masahiro TAKAGI from Ichikawa, Chiba, Japan",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:All_Nippon_Airways_Boeing_767-300ER_(JA609A)_at_Tokyo_Haneda_Airport.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a35k-vir-rb": {
+      "selector": "a35k/philippine-airlines",
+      "credits": "preparation/A350XWB",
+      "source": "a35k-philippine-airlines",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:VIR-A35K",
+      "photos": [
+        {
+          "title": "File:Virgin Atlantic Airbus A350-1000 G-VPRD on final approach to Boston June 2026 1.jpg",
+          "author": "4300streetcar",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:Virgin_Atlantic_Airbus_A350-1000_G-VPRD_on_final_approach_to_Boston_June_2026_1.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a359-dal-rb": {
+      "selector": "a359/asiana",
+      "credits": "preparation/A350XWB",
+      "source": "a359-asiana",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:DAL-A359",
+      "photos": [
+        {
+          "title": "N505DN - Airbus A350-941 - Delta Air Lines",
+          "author": "Colin Brown Photography",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+          "page": "https://www.flickr.com/photos/145232442@N02/44669134715"
+        },
+        {
+          "title": "N502DN - Airbus A350-941 - Delta Air Lines (52025576370).jpg",
+          "author": "Colin Brown Photography",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+          "page": "https://commons.wikimedia.org/wiki/File:N502DN_-_Airbus_A350-941_-_Delta_Air_Lines_%2852025576370%29.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b77f-cao-rb": {
+      "selector": "b77f/china-airlines-cargo",
+      "credits": "preparation/Boeing-777-Flightgear",
+      "source": "b77f-china-airlines-cargo",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:CAO-B77L",
+      "photos": [
+        {
+          "title": "B-2098 - Boeing 777-FFT - Air China Cargo (31242677653).jpg",
+          "author": "Colin Brown Photography",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+          "page": "https://commons.wikimedia.org/wiki/File:B-2098_-_Boeing_777-FFT_-_Air_China_Cargo_%2831242677653%29.jpg"
+        },
+        {
+          "title": "B-2096 Air China Cargo Boeing 777-FFT AMS 031016 close",
+          "author": "kitmasterbloke",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+          "page": "https://www.flickr.com/photos/58415659@N00/30073174781"
+        },
+        {
+          "title": "B-2096 Air China Cargo Boeing 777-FFT AMS 031016",
+          "author": "kitmasterbloke",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+          "page": "https://www.flickr.com/photos/58415659@N00/29862229150"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b748f-nca-rb": {
+      "selector": "b748f/korean-air-cargo",
+      "credits": "preparation/747-8i",
+      "source": "b748f-korean-air-cargo",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:NCA-B748",
+      "photos": [
+        {
+          "title": "Nippon Cargo Airlines Boeing 747-8F (JA11KZ) - Tokyo Narita Airport.jpg",
+          "author": "Masahiro Takagi",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+          "page": "https://commons.wikimedia.org/wiki/File:Nippon_Cargo_Airlines_Boeing_747-8F_%28JA11KZ%29_-_Tokyo_Narita_Airport.jpg"
+        },
+        {
+          "title": "JA18KZ NIPPON CARGO AIRLINES BOEING 747-8F (50852246362).jpg",
+          "author": "km30192002",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+          "page": "https://commons.wikimedia.org/wiki/File:JA18KZ_NIPPON_CARGO_AIRLINES_BOEING_747-8F_%2850852246362%29.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b77f-afr-rb": {
+      "selector": "b77f/china-airlines-cargo",
+      "credits": "preparation/Boeing-777-Flightgear",
+      "source": "b77f-china-airlines-cargo",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:AFR-B77L",
+      "photos": [
+        {
+          "title": "777F Air France Cargo",
+          "author": "EPereira1",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:777F_Air_France_Cargo.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "e295-klm-rb": {
+      "selector": "e295/porter",
+      "credits": "livefly/e195-e2",
+      "source": "e295-porter",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:KLM-E295",
+      "photos": [
+        {
+          "title": "File:PH-NXA @ AMS, 2021-07-12.jpg",
+          "author": "jounigripen",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:PH-NXA_@_AMS,_2021-07-12.jpg"
+        },
+        {
+          "title": "File:PH-NXE @ AMS, 2023-07-22.jpg",
+          "author": "Gerard van der Schaaf",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:PH-NXE_@_AMS,_2023-07-22.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a21n-wzz-rb": {
+      "selector": "a21n/jetblue",
+      "credits": "preparation/A320Family-modern",
+      "source": "a21n-jetblue",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:WZZ-A21N",
+      "photos": [
+        {
+          "title": "File:9H-WDL @ BHX, 2023-11-02.jpg",
+          "author": "Steve Knight",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+          "page": "https://commons.wikimedia.org/wiki/File:9H-WDL_@_BHX,_2023-11-02.jpg"
+        },
+        {
+          "title": "File:9H-WNQ @ MXP, 2026-05-27.jpg",
+          "author": "Tim",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "page": "https://commons.wikimedia.org/wiki/File:9H-WNQ_@_MXP,_2026-05-27.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a321-wzz-rb": {
+      "selector": "a321/jetblue",
+      "credits": "preparation/A320Family-modern",
+      "source": "a321-jetblue",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:WZZ-A21N",
+      "photos": [
+        {
+          "title": "File:9H-WDL @ BHX, 2023-11-02.jpg",
+          "author": "Steve Knight",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+          "page": "https://commons.wikimedia.org/wiki/File:9H-WDL_@_BHX,_2023-11-02.jpg"
+        },
+        {
+          "title": "File:9H-WNQ @ MXP, 2026-05-27.jpg",
+          "author": "Tim",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "page": "https://commons.wikimedia.org/wiki/File:9H-WNQ_@_MXP,_2026-05-27.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a20n-wzz-rb": {
+      "selector": "a20n/avianca",
+      "credits": "preparation/A320Family-modern",
+      "source": "a20n-avianca",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:WZZ-A21N",
+      "photos": [
+        {
+          "title": "File:9H-WDL @ BHX, 2023-11-02.jpg",
+          "author": "Steve Knight",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+          "page": "https://commons.wikimedia.org/wiki/File:9H-WDL_@_BHX,_2023-11-02.jpg"
+        },
+        {
+          "title": "File:9H-WNQ @ MXP, 2026-05-27.jpg",
+          "author": "Tim",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "page": "https://commons.wikimedia.org/wiki/File:9H-WNQ_@_MXP,_2026-05-27.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a320-wzz-rb": {
+      "selector": "a320/american",
+      "credits": "preparation/A320Family-modern",
+      "source": "a320-american",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:WZZ-A21N",
+      "photos": [
+        {
+          "title": "File:9H-WDL @ BHX, 2023-11-02.jpg",
+          "author": "Steve Knight",
+          "licence": "CC BY 2.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+          "page": "https://commons.wikimedia.org/wiki/File:9H-WDL_@_BHX,_2023-11-02.jpg"
+        },
+        {
+          "title": "File:9H-WNQ @ MXP, 2026-05-27.jpg",
+          "author": "Tim",
+          "licence": "CC0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "page": "https://commons.wikimedia.org/wiki/File:9H-WNQ_@_MXP,_2026-05-27.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "b38m-ryr-rb": {
+      "selector": "b38m/aeromexico",
+      "credits": "preparation/737-MAX+preparation/737-Next-Generation",
+      "source": "b38m-aeromexico",
+      "livery": "GPL paint of b738-ryanair",
+      "from": "bake:b738-ryanair",
+      "licence": "GPL-2.0"
+    },
+    "b738-qfa-rb": {
+      "selector": "b738/american",
+      "credits": "b738",
+      "source": "b738-american",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:QFA-B738",
+      "photos": [
+        {
+          "title": "File:(AUS-Victoria) Qantas Boeing 737-838 VH-XZD @ YMML 2025-12-06.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "page": "https://commons.wikimedia.org/wiki/File:%28AUS-Victoria%29_Qantas_Boeing_737-838_VH-XZD_@_YMML_2025-12-06.jpg"
+        },
+        {
+          "title": "File:(AUS-South Australia) Qantas Boeing 737-838 VH-VYI @ YPAD 2025-12-15.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "page": "https://commons.wikimedia.org/wiki/File:%28AUS-South_Australia%29_Qantas_Boeing_737-838_VH-VYI_@_YPAD_2025-12-15.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a21n-qfa-rb": {
+      "selector": "a21n/jetblue",
+      "credits": "preparation/A320Family-modern",
+      "source": "a21n-jetblue",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:QFA-B738",
+      "photos": [
+        {
+          "title": "File:(AUS-Victoria) Qantas Boeing 737-838 VH-XZD @ YMML 2025-12-06.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "page": "https://commons.wikimedia.org/wiki/File:%28AUS-Victoria%29_Qantas_Boeing_737-838_VH-XZD_@_YMML_2025-12-06.jpg"
+        },
+        {
+          "title": "File:(AUS-South Australia) Qantas Boeing 737-838 VH-VYI @ YPAD 2025-12-15.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "page": "https://commons.wikimedia.org/wiki/File:%28AUS-South_Australia%29_Qantas_Boeing_737-838_VH-VYI_@_YPAD_2025-12-15.jpg"
+        },
+        {
+          "title": "File:Qantas A321XLR VH-OGA.jpg",
+          "author": "EamonM25",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "page": "https://commons.wikimedia.org/wiki/File:Qantas_A321XLR_VH-OGA.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a388-qfa-rb": {
+      "selector": "a388/british-airways",
+      "credits": "preparation/A380-omega",
+      "source": "a388-british-airways",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:QFA-B738",
+      "photos": [
+        {
+          "title": "File:(AUS-Victoria) Qantas Boeing 737-838 VH-XZD @ YMML 2025-12-06.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "page": "https://commons.wikimedia.org/wiki/File:%28AUS-Victoria%29_Qantas_Boeing_737-838_VH-XZD_@_YMML_2025-12-06.jpg"
+        },
+        {
+          "title": "File:(AUS-South Australia) Qantas Boeing 737-838 VH-VYI @ YPAD 2025-12-15.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "page": "https://commons.wikimedia.org/wiki/File:%28AUS-South_Australia%29_Qantas_Boeing_737-838_VH-VYI_@_YPAD_2025-12-15.jpg"
+        },
+        {
+          "title": "File:(SGP-Singapore) Qantas Airbus A380-842 VH-OQH @ WSSS 2025-01-21.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "page": "https://commons.wikimedia.org/wiki/File:%28SGP-Singapore%29_Qantas_Airbus_A380-842_VH-OQH_@_WSSS_2025-01-21.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    },
+    "a333-qfa-rb": {
+      "selector": "a333/fiji-airways",
+      "credits": "preparation/IDG-A33X",
+      "source": "a333-fiji-airways",
+      "livery": "CC BY 4.0 (traced from photos)",
+      "from": "trace:QFA-B738",
+      "photos": [
+        {
+          "title": "File:(AUS-Victoria) Qantas Boeing 737-838 VH-XZD @ YMML 2025-12-06.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "page": "https://commons.wikimedia.org/wiki/File:%28AUS-Victoria%29_Qantas_Boeing_737-838_VH-XZD_@_YMML_2025-12-06.jpg"
+        },
+        {
+          "title": "File:(AUS-South Australia) Qantas Boeing 737-838 VH-VYI @ YPAD 2025-12-15.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "page": "https://commons.wikimedia.org/wiki/File:%28AUS-South_Australia%29_Qantas_Boeing_737-838_VH-VYI_@_YPAD_2025-12-15.jpg"
+        },
+        {
+          "title": "File:(SGP-Singapore) Qantas Airbus A330-302 VH-QPK @ WSSS 2026-09-03.jpg",
+          "author": "S5A-0043",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "page": "https://commons.wikimedia.org/wiki/File:%28SGP-Singapore%29_Qantas_Airbus_A330-302_VH-QPK_@_WSSS_2026-09-03.jpg"
+        }
+      ],
+      "licence": "GPL-2.0"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+"""Build the neutral reference aircraft in a clean process via Blender MCP 5.2."""
+import bpy,subprocess
+from pathlib import Path
+assert bpy.app.version[:2]==(5,2)
+root=Path.home()/'Projects/3Dair'
+log=root/'.local/inspect/b712.log'
+with log.open('wb') as out:
+ p=subprocess.Popen([bpy.app.binary_path,'--background','--factory-startup','--disable-autoexec','--threads','4','--python-exit-code','1','--python',str(root/'tools/build-profiles.py'),'--','b712'],cwd=root,stdout=out,stderr=subprocess.STDOUT,start_new_session=True)
+print('Blender',bpy.app.version_string,'started isolated 3Dair build',p.pid)

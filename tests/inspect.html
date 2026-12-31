@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="/mark.svg"><style>*{margin:0}canvas{display:block;width:100vw;height:100vh;background:linear-gradient(155deg,#f5f8fa,#dbe4ec)}</style>
+<canvas></canvas><script type=module>
+import {Aircraft} from '../src/aircraft.js'
+import {Vector3} from 'three'
+const c=await fetch('/data/catalog.json').then(r=>r.json())
+const hd=await fetch('/data/detail.json').then(r=>r.json())
+window.hd=hd
+const renderer=window.inspectAircraft=new Aircraft(document.querySelector('canvas'))
+window.show=async(key,paint,angle=-62,elevation=14,zoom=1)=>{
+ const f={reg:window.registration??'N357NW',heading:0,track:0,rate:0,roll:0,gs:window.agl!=null?128:375}
+ const detail=hd.aircraft[key]
+ const brands=c.aircraft[key]?.profiles
+ await renderer.load(f,{key,profile:!!brands,coat:brands?.[paint],detail,paint:detail?detail.op:paint,engine:c.paint[key]?.[paint]?.engine})
+ if(!paint)renderer.toggle(false)
+ renderer.resize(innerWidth,innerHeight,1)
+ const d=renderer.span*1.1*zoom
+ const a=angle*Math.PI/180,e=elevation*Math.PI/180
+ renderer.draw(f,new Vector3(Math.sin(a)*Math.cos(e)*d,Math.sin(e)*d,-Math.cos(a)*Math.cos(e)*d),33,window.agl)
+ return [renderer.span,renderer.painted,renderer.renderer.info.render.triangles]
+}
+window.c=c
+</script>

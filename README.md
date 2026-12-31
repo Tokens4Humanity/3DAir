@@ -1,0 +1,90 @@
+# 3DAir
+
+Follow a live flight from a satellite map into a 3D view alongside the aircraft. Orbit the exterior, watch an approach, or open **Aircraft Lab** to inspect liveries, lights, engines, flaps and landing gear.
+
+[![A Delta Airbus A220-100 with landing gear extended in 3DAir Aircraft Lab](docs/exterior.png)](docs/FLYING.md#aircraft-library)
+
+**[Read AGENTS.md first](AGENTS.md)** · **[Run locally](#run-locally)** · **[Aircraft licenses](docs/AIRCRAFT-RIGHTS.md)** · **[Request editable Blender files](#request-private-files)** · [Flight tests and links](docs/EVALUATION.md) · [Open issues](https://github.com/Tokens4Humanity/3DAir/issues)
+
+## Contributing to 3DAir
+
+> **Every contributor must read [AGENTS.md](AGENTS.md) before starting.** It records the current engineering decisions, required checks and project history. If you change a strategy, update that handbook and its dated decision history in the same pull request.
+>
+> **3D development and iteration for this repository require GPT 6.3 Astra Persistent. No other AI model is accepted for this work. Use Blender 5.2 LTS only through Blender MCP.** If the connection fails, stop that step and ask for help. You can report issues, test performance and contribute documentation without those tools.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for what to include in a pull request. These are acceptance rules for the official project. Independent use of the GPL client follows the GPL.
+
+## What you can download
+
+**Clone the repository and you have the full web fleet.** Aircraft Lab and Air mode use the same files. No Blender session, Hugging Face login or separate aircraft download is needed to see the planes. The map and Aircraft Lab work without a Cesium key. Air mode needs one for the Earth.
+
+| Location | Contents |
+| --- | --- |
+| Public GitHub | About **1.12 GB** checked out. Includes **117 base aircraft, 206 detailed exports and 44 gear kits**, paint, textures, sound, scenery grids, motion tables, viewer, service, tools, tests, credits, sample flights and documentation. No private Blender files. |
+| [Private Hugging Face dataset](https://huggingface.co/datasets/tokens4humanity/3DAir) | About **2.35 GB** of reviewed files. Includes **185 editable Blender scenes**, paint inputs, verification records, technical indexes and the matching copies of the web assets. |
+| Local browser | The installed viewer loads the selected exterior and its textures. Anyone receiving those web files can retain and edit them. A web export omits the original Blender workspace and any authoring data excluded during export. |
+
+The full library represents **121 ICAO types and 1,036 selectable combinations**. Some aircraft share geometry. These are exterior reconstructions and adaptations from documented sources. A missing exact match is identified in the flight card.
+
+[See exactly what is in the download and what accounts for the larger development folder.](docs/STORAGE.md)
+
+### Request private files
+
+**[Request Hugging Face access](https://tokens4humanity.com/datasets)** through Tokens4Humanity. The dataset is private and can look missing until you have access. Preview [what’s inside](docs/STORAGE.md) or [browse all 104 supported types](http://127.0.0.1:5183/license.html?filter=editable) without signing in.
+
+In **Aircraft Lab**, click **Download** to see whether the selected type has private working files. The dialog links to the [private Blender license](BLENDER-LICENSE.md) and the request form. Ask Tokens4Humanity for written permission before downloading, copying, modifying or sharing its proprietary scenes. This process applies to private work. [Public build sources](docs/AIRCRAFT-RIGHTS.md) require no approval.
+
+1. Create a personal [Hugging Face account](https://huggingface.co/join) and read [AGENTS.md](AGENTS.md).
+2. Sign in with GitHub on [Datasets](https://tokens4humanity.com/datasets). Choose a verified email, enter your Hugging Face username and tell us what you want to test or improve. Your request is private. We check the existing list of merged contributions automatically. You can apply even if we find no match.
+3. Return to [Datasets](https://tokens4humanity.com/datasets) to check the decision. A maintainer reviews each request and can grant access through the Hugging Face gate. If an approved link still shows a missing page, contact the maintainer about visibility of the private repository. Approval covers the full reviewed collection. You can download just one aircraft to begin.
+
+## Run locally
+
+Use Node.js 24 or newer, Git and a hardware-accelerated WebGL 2 browser. The tested Node 22.x path starts at 22.17. Allow about 1.12 GB for the checkout plus space for Git history, dependencies and build output. The live map requires an internet connection.
+
+```sh
+git clone https://github.com/Tokens4Humanity/3DAir.git
+cd 3DAir
+npm ci
+npm run assets:verify
+npm run test:code
+npm run dev
+```
+
+Open the [local map](http://127.0.0.1:5183/). With no flight key configured, the server uses [anonymous adsb.lol access](https://www.adsb.lol/docs/open-data/api/). To use your own key, set `ADSB_LOL_KEY` in `.env.local` and set `ADSB_LOL_PLAN=clearance` only for that plan. The key stays on your server. Never add it to a browser variable or a commit.
+
+Open the [Delta A320 in Aircraft Lab](http://127.0.0.1:5183/fleet.html?model=a320%2FDAL&reg=N357NW) or the [License page](http://127.0.0.1:5183/license.html). The [public inventory](assets/web.lock.json) records the exact size and SHA-256 digest of every web asset.
+
+**Optional developer download.** After [approval](#request-private-files), use [uv](https://docs.astral.sh/uv/) and the [private installation instructions](CONTRIBUTING.md#choose-a-download) to add working files. Run `npm run assets:verify-private` to check a full private installation.
+
+**For Air mode**, add your own read-only `CESIUM_ION_TOKEN` to `.env.local` using [.env.example](.env.example). Restrict it to `http://127.0.0.1:5183/` and `http://localhost:5183/`. Enable Google Photorealistic 3D Tiles, World Terrain and OSM Buildings. This token reaches the browser. Check the provider’s terms and limits. Restart the server and [try the recorded flights](docs/FLYING.md).
+
+## Reproduce a flight or a rendering test
+
+Open [Flight tests](http://127.0.0.1:5183/evaluation.html) in **Map options** to search and copy a view. The [public test guide](docs/EVALUATION.md) lists all eight recordings, camera and layer controls, Aircraft Lab examples and [API routes](docs/EVALUATION.md#api-routes). The example links run on your own local server.
+
+To see what the globe contributes, try [Manhattan at 1×](http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day&tiles=globe) and [at 2×](http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day&tiles=globe&globeRadius=2). Wait for **Ready** with **0 flight tiles**, then choose **Show flight view**. Inspect the paused scene before choosing **Load full detail**. See [the caching strategy](AGENTS.md#globe-caching) and [measured results](docs/VERIFICATION.md#globe-only-and-return-tests-at-the-default-radius).
+
+## Why this is experimental
+
+Earth imagery and geometry arrive over the network while the GPU draws a moving scene. At 4K on an M4 Pro with 48 GB of memory, the Newark replay transferred about 192 MB on entry and took about 18 seconds to settle. The aircraft may appear much sooner. Cities, hardware and network conditions change the result. We have yet to establish a minimum computer specification.
+
+**Help wanted** for [faster first views](https://github.com/Tokens4Humanity/3DAir/issues/1), [minimum hardware tests](https://github.com/Tokens4Humanity/3DAir/issues/2), [the visual cost of each layer](https://github.com/Tokens4Humanity/3DAir/issues/3) and [sustained GPU load](https://github.com/Tokens4Humanity/3DAir/issues/4). Use the [same replay and camera](docs/PERFORMANCE.md) so results are comparable.
+
+You can also help design [historical replays by flight number, departure date and time](https://github.com/Tokens4Humanity/3DAir/issues/13), [synchronized ATC recordings](https://github.com/Tokens4Humanity/3DAir/issues/8), [remote GPU streaming](https://github.com/Tokens4Humanity/3DAir/issues/5) or [a WebGPU evaluation](https://github.com/Tokens4Humanity/3DAir/issues/6). These are open proposals.
+
+Live positions can be late, interrupted or estimated. Routes, paint, aircraft systems and ground clearance can be approximate. Never use 3DAir for navigation, air traffic control or safety decisions.
+
+## License and commercial use
+
+**[Look up a specific aircraft and finish](http://127.0.0.1:5183/license.html)** from the map footer or Aircraft Lab. The [source guide](docs/AIRCRAFT-RIGHTS.md) explains how to retrieve the public inputs and how our exteriors, paint, photo credits and branding differ.
+
+**Commercial use of the independent server, original standalone tools or project branding requires prior written permission.** Our evaluation license permits local, noncommercial evaluation and contributions. Other redistribution and deployment of those components require prior written permission, subject to the stated exceptions.
+
+The **browser client uses [GPLv3](public/models/GPL-3.0.txt)**, which permits commercial use under its terms. Two existing animation modules allow GPLv2 or later. Version 3 is compatible with the Apache 2.0 Geowatch layer. Aircraft, data, trademarks and dependencies keep their applicable terms. Private storage does not override anyone's rights to corresponding source. Read the [license map](LICENSE.md) and [third-party notices](THIRD_PARTY.md) before distributing anything.
+
+## Project guides
+
+[Architecture and streaming](docs/ARCHITECTURE.md) · [Controls and replays](docs/FLYING.md) · [Asset builds](docs/BUILD.md) · [Verification](docs/VERIFICATION.md) · [Coverage](docs/COVERAGE.md) · [Sources](docs/SOURCES.md) · [Cloudflare deployment plan](docs/CLOUDFLARE.md)
+
+Created by [Tokens4Humanity](https://tokens4humanity.com/).

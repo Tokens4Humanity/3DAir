@@ -1,0 +1,437 @@
+{
+  "source": "https://github.com/LiveSFO/fleet-source/releases/tag/index-2026-12-25",
+  "profile": "reference-jet-profiles.json",
+  "hash": "8a58af674750ddd5c0c3a0774d5a050fd704a573a4eed7762144b5dfd58e3950",
+  "notice": "Source files identified in the LiveFly.net E195-E2 GPL-2.0-or-later notice. Local study from measured sections, independent neutral finishes and browser registration. These additional models are not part of the 204 published liveries. Review mixed-source terms and individual rights before redistribution.",
+  "types": {
+    "E545": {
+      "type": "Embraer Praetor 500 · HTF7500E",
+      "reference": {
+        "method": "Original geometry from measured airframe stations",
+        "airframe": "https://www.embraer.com/media/a1ubdore/brochure-praetor-500e-electronic.pdf",
+        "drawing": "Brochure three-view and exterior render",
+        "paint": "https://flexjet.com/en-us/fleet/praetor-500"
+      },
+      "dimensions": {
+        "length": 19.68,
+        "span": 21.5,
+        "height": 6.43
+      },
+      "limitations": [
+        "Praetor 500 and 500E share the exterior outline in the manufacturer reference. Winglets, wide T-tail and engine profiles were measured separately.",
+        "Flexjet Red Label colors are reconstructed from the operator's fleet image. Interior and exact hardware serial details are outside the prop."
+      ],
+      "operators": {
+        "LXJ": "flexjet",
+        "FJO": "flexjet",
+        "FLJ": "flexjet"
+      }
+    },
+    "GALX": {
+      "type": "Gulfstream G200 Galaxy · PW306A",
+      "reference": {
+        "method": "Original geometry from measured airframe stations",
+        "airframe": "https://www.easa.europa.eu/en/downloads/7500/en",
+        "drawing": "https://www.guardianjet.com/hal/userfiles/files/Hal_specs/Gulfstream_G200/SN_66.pdf",
+        "paint": "https://virtualhangar.com/operators/blue-skies-aviation-%26-logistics-llc",
+        "operatorFleet": "https://www.flightradar24.com/data/airlines/njz/fleet"
+      },
+      "dimensions": {
+        "length": 18.97,
+        "span": 17.7,
+        "height": 6.53
+      },
+      "limitations": [
+        "G200 uses a lower cruciform tail with a long fin above it and a broad oval cabin. Profile and gear stations are traced from the published G200 three-view.",
+        "Paint follows the white and silver-gray N999NJ reference. Operator fleet association is representative. Registration of the captured movement was unavailable."
+      ],
+      "operators": {}
+    },
+    "C700": {
+      "type": "Cessna Citation Longitude · HTF7700L",
+      "reference": {
+        "method": "Original geometry from measured airframe stations",
+        "airframe": "https://cessna.txtav.com/en/citation/longitude",
+        "drawing": "Textron published exterior 360 profile and front views and dimensional specifications",
+        "paint": "https://www.netjets.com/en-us/cessna-citation-longitude"
+      },
+      "dimensions": {
+        "length": 22.3,
+        "span": 21.01,
+        "height": 5.9
+      },
+      "limitations": [
+        "Textron's dimensions and exterior reference views set the swept wing, T-tail, low nose and aft HTF7700L installation. The tailplane is the aft length datum.",
+        "NetJets reference paint is reconstructed with original colored bands on the lower fuselage and tail."
+      ],
+      "operators": {
+        "EJA": "netjets",
+        "NJE": "netjets",
+        "NJU": "netjets"
+      }
+    },
+    "CL60": {
+      "type": "Bombardier Challenger 650 · CF34-3B",
+      "reference": {
+        "method": "Original geometry from measured airframe stations",
+        "airframe": "https://bombardier.com/en/Bombardier-EPD-Challenger650-en.pdf?attachment=",
+        "drawing": "https://carrollcountyregionalairport.com/wp-content/uploads/2019/03/13063-DMW-Master-Plan-Update-June-2015-complete.pdf",
+        "paint": "https://www.netjets.com/en-us/bombardier-challenger-650",
+        "flight": "https://www.flightaware.com/live/airport/KSFO",
+        "operatorTypeEvidence": "https://www.flightradar24.com/data/aircraft/n246qs"
+      },
+      "dimensions": {
+        "length": 20.85,
+        "span": 19.61,
+        "height": 6.3
+      },
+      "limitations": [
+        "NetJets Challenger 650 is the documented fleet type for this callsign and CL60 assignment. Dated movement identifies CL60, with N246QS used as the representative paint reference.",
+        "The Challenger 605 factory three-view establishes the shared exterior outline. Nacelles and paint follow the 650 configuration."
+      ],
+      "operators": {
+        "EJA": "netjets",
+        "NJE": "netjets",
+        "NJU": "netjets"
+      }
+    },
+    "GLF5": {
+      "type": "Gulfstream G550 · BR710",
+      "reference": {
+        "method": "Original geometry from measured airframe stations",
+        "airframe": "https://www.exclusiveaircraft.co.uk/sites/default/files/brochure/Gulfstream-G550-Brochure_0.pdf",
+        "drawing": "https://d16bsf97ryvc45.cloudfront.net/Media/2013/01/g550.pdf",
+        "planform": "https://ntrs.nasa.gov/api/citations/20120012957/downloads/20120012957.pdf?attachment=true",
+        "paint": "https://commons.wikimedia.org/wiki/File:N550AG_(55106011334).jpg",
+        "flight": "https://planefinder.net/data/flight/SIS55/history/5-82822061"
+      },
+      "dimensions": {
+        "length": 29.39,
+        "span": 28.5,
+        "height": 7.9
+      },
+      "limitations": [
+        "Gulfstream G550 outline measured from the three-view, cross-checked against NASA's published planform and the manufacturer brochure.",
+        "Original black and silver paint reconstruction of N550AG. Liam Thompson's CC BY-SA 4.0 photograph was used as a visual reference."
+      ],
+      "operators": {}
+    },
+    "CL30": {
+      "type": "Bombardier Challenger 300 · HTF7000",
+      "reference": {
+        "method": "Original authored exterior station loft",
+        "airframe": "https://smartpubs.aero.bombardier.com/viewer/api/resources/sfp-page/CH350MM/SFP/CH350/ch350/system-description/06/index.html",
+        "variantBasis": "Published exterior proportions and dimensions. See fidelity notes."
+      },
+      "dimensions": {
+        "length": 20.92,
+        "span": 19.46,
+        "height": 6.2
+      },
+      "limitations": [
+        "Original exterior station curves and surface lofts, constrained by the cited manufacturer dimensions and published exterior proportions.",
+        "Gear linkages, fan sections and internal reverser details are illustrative. Registration paint and small antenna fittings require close-view comparison with the cited aircraft.",
+        "Manufacturer BD-100 three-view reproduced in official JST provisional report, page 15 figure 5: 7 ft 8 in / 2.34 m fuselage width. Circular section follows manufacturer CH350 ATA06 family description."
+      ],
+      "operators": {
+        "VJA": "vista-america"
+      }
+    },
+    "CL35": {
+      "type": "Bombardier Challenger 350 · HTF7350",
+      "reference": {
+        "method": "Original authored exterior station loft",
+        "airframe": "https://smartpubs.aero.bombardier.com/viewer/api/resources/sfp-page/CH350MM/SFP/CH350/ch350/system-description/06/index.html",
+        "variantBasis": "Published exterior proportions and dimensions. See fidelity notes."
+      },
+      "dimensions": {
+        "length": 20.92,
+        "span": 21,
+        "height": 6.12
+      },
+      "limitations": [
+        "Original exterior station curves and surface lofts, constrained by the cited manufacturer dimensions and published exterior proportions.",
+        "Gear linkages, fan sections and internal reverser details are illustrative. Registration paint and small antenna fittings require close-view comparison with the cited aircraft.",
+        "Retained BD-100 family 2.34 m cross-section, independently of the larger 350 winglets. Manufacturer describes a constant circular fuselage section."
+      ],
+      "operators": {
+        "LXJ": "flexjet",
+        "FJO": "flexjet",
+        "FLJ": "flexjet",
+        "EJA": "netjets",
+        "NJE": "netjets",
+        "NJU": "netjets",
+        "VJA": "vista-america"
+      }
+    },
+    "GLF4": {
+      "type": "Gulfstream G450 · Tay 611-8C",
+      "reference": {
+        "method": "Original authored exterior station loft",
+        "airframe": "https://flexjet.com/en-us/fleet/gulfstream-g450",
+        "variantBasis": "Published exterior proportions and dimensions. See fidelity notes."
+      },
+      "dimensions": {
+        "length": 27.23,
+        "span": 23.72,
+        "height": 7.67
+      },
+      "limitations": [
+        "Original exterior station curves and surface lofts, constrained by the cited manufacturer dimensions and published exterior proportions.",
+        "Gear linkages, fan sections and internal reverser details are illustrative. Registration paint and small antenna fittings require close-view comparison with the cited aircraft.",
+        "Approximate external section measured from the manufacturer front drawing, brochure page 19: 107/1044 of 23.72 m span = 2.43 m. Published 2.24 m cabin width is internal, not external. Figure estimate, not a type-certificate width."
+      ],
+      "operators": {
+        "LXJ": "flexjet",
+        "FJO": "flexjet",
+        "FLJ": "flexjet"
+      }
+    },
+    "GLF6": {
+      "type": "Gulfstream G650ER · BR725",
+      "reference": {
+        "method": "Original authored exterior station loft",
+        "airframe": "https://www.gulfstream.com/en/aircraft/gulfstream-g650er/",
+        "variantBasis": "Published exterior proportions and dimensions. See fidelity notes."
+      },
+      "dimensions": {
+        "length": 30.41,
+        "span": 30.36,
+        "height": 7.82
+      },
+      "limitations": [
+        "Original exterior station curves and surface lofts, constrained by the cited manufacturer dimensions and published exterior proportions.",
+        "Gear linkages, fan sections and internal reverser details are illustrative. Registration paint and small antenna fittings require close-view comparison with the cited aircraft.",
+        "Constant fuselage-section width corrected independently of wing span to 2.74 m, from EASA type-certificate dimensional data. Previous span-scaled fuselage width was 2.593 m."
+      ],
+      "operators": {}
+    },
+    "GA5C": {
+      "type": "Gulfstream G500 · PW814GA",
+      "reference": {
+        "method": "Original authored exterior station loft",
+        "airframe": "https://www.gulfstream.com/en/aircraft/gulfstream-g500/",
+        "variantBasis": "Published exterior proportions and dimensions. See fidelity notes."
+      },
+      "dimensions": {
+        "length": 27.78,
+        "span": 26.31,
+        "height": 7.87
+      },
+      "limitations": [
+        "Original exterior station curves and surface lofts, constrained by the cited manufacturer dimensions and published exterior proportions.",
+        "Gear linkages, fan sections and internal reverser details are illustrative. Registration paint and small antenna fittings require close-view comparison with the cited aircraft.",
+        "Constant fuselage-section width corrected independently of wing span to 2.57 m, from EASA type-certificate dimensional data. Previous span-scaled fuselage width was 2.247 m."
+      ],
+      "operators": {}
+    },
+    "GLEX": {
+      "type": "Bombardier Global 6000 · BR710",
+      "reference": {
+        "method": "Original authored exterior station loft",
+        "airframe": "https://bombardier.com/en/aircraft/global-6000",
+        "variantBasis": "Published exterior proportions and dimensions. See fidelity notes."
+      },
+      "dimensions": {
+        "length": 30.3,
+        "span": 28.65,
+        "height": 7.8
+      },
+      "limitations": [
+        "Original exterior station curves and surface lofts, constrained by the cited manufacturer dimensions and published exterior proportions.",
+        "Gear linkages, fan sections and internal reverser details are illustrative. Registration paint and small antenna fittings require close-view comparison with the cited aircraft."
+      ],
+      "operators": {
+        "EJA": "netjets",
+        "NJE": "netjets",
+        "NJU": "netjets",
+        "VJT": "vistajet",
+        "VJS": "vistajet"
+      }
+    },
+    "GL7T": {
+      "type": "Bombardier Global 7500 · Passport",
+      "reference": {
+        "method": "Original authored exterior station loft",
+        "airframe": "https://bombardier.com/en/aircraft/global-7500",
+        "variantBasis": "Published exterior proportions and dimensions. See fidelity notes."
+      },
+      "dimensions": {
+        "length": 33.88,
+        "span": 31.79,
+        "height": 8.2
+      },
+      "limitations": [
+        "Original exterior station curves and surface lofts, constrained by the cited manufacturer dimensions and published exterior proportions.",
+        "Gear linkages, fan sections and internal reverser details are illustrative. Registration paint and small antenna fittings require close-view comparison with the cited aircraft.",
+        "Global 7500 pane count/layout refined from manufacturer exterior photography; NetJets charcoal/red stripe layout reconstructed from operator imagery. Exact station coordinates, small fittings and registration-specific paint remain representative."
+      ],
+      "operators": {
+        "EJA": "netjets",
+        "NJE": "netjets",
+        "NJU": "netjets"
+      }
+    },
+    "C25B": {
+      "type": "Cessna Citation CJ3 · FJ44-3A",
+      "reference": {
+        "method": "Original authored exterior station loft",
+        "airframe": "https://cessna.txtav.com/citation/cj3",
+        "variantBasis": "Published exterior proportions and dimensions. See fidelity notes."
+      },
+      "dimensions": {
+        "length": 15.6,
+        "span": 16.26,
+        "height": 4.62
+      },
+      "limitations": [
+        "Original exterior station curves and surface lofts, constrained by the cited manufacturer dimensions and published exterior proportions.",
+        "Gear linkages, fan sections and internal reverser details are illustrative. Registration paint and small antenna fittings require close-view comparison with the cited aircraft."
+      ],
+      "operators": {
+        "JXA": "jet-access"
+      }
+    },
+    "C56X": {
+      "type": "Cessna Citation XLS · PW545",
+      "reference": {
+        "method": "Original authored exterior station loft",
+        "airframe": "https://cessna.txtav.com/en/citation/xls-gen2",
+        "variantBasis": "Published exterior proportions and dimensions. See fidelity notes."
+      },
+      "dimensions": {
+        "length": 16,
+        "span": 17.17,
+        "height": 5.23
+      },
+      "limitations": [
+        "Original exterior station curves and surface lofts, constrained by the cited manufacturer dimensions and published exterior proportions.",
+        "Gear linkages, fan sections and internal reverser details are illustrative. Registration paint and small antenna fittings require close-view comparison with the cited aircraft."
+      ],
+      "operators": {}
+    },
+    "E55P": {
+      "type": "Embraer Phenom 300 · PW535E",
+      "reference": {
+        "method": "Original authored exterior station loft",
+        "airframe": "https://embraer.com/media/b4lchr5u/phenom-300e-electronic.pdf",
+        "variantBasis": "Published exterior proportions and dimensions. See fidelity notes."
+      },
+      "dimensions": {
+        "length": 15.64,
+        "span": 15.91,
+        "height": 5.1
+      },
+      "limitations": [
+        "Original exterior station curves and surface lofts, constrained by the cited manufacturer dimensions and published exterior proportions.",
+        "Gear linkages, fan sections and internal reverser details are illustrative. Registration paint and small antenna fittings require close-view comparison with the cited aircraft."
+      ],
+      "operators": {
+        "EJA": "netjets",
+        "NJE": "netjets",
+        "NJU": "netjets"
+      }
+    },
+    "H25C": {
+      "type": "Hawker 1000 · PW305B",
+      "reference": {
+        "method": "Original authored exterior station loft",
+        "airframe": "https://www.easa.europa.eu/en/document-library/type-certificates",
+        "variantBasis": "Published exterior proportions and dimensions. See fidelity notes."
+      },
+      "dimensions": {
+        "length": 16.39,
+        "span": 15.66,
+        "height": 5.21
+      },
+      "limitations": [
+        "Original exterior station curves and surface lofts, constrained by the cited manufacturer dimensions and published exterior proportions.",
+        "Gear linkages, fan sections and internal reverser details are illustrative. Registration paint and small antenna fittings require close-view comparison with the cited aircraft."
+      ],
+      "operators": {}
+    },
+    "ASTR": {
+      "type": "IAI Astra · TFE731",
+      "reference": {
+        "method": "Original authored exterior station loft",
+        "airframe": "https://www.easa.europa.eu/en/document-library/type-certificates",
+        "variantBasis": "Published exterior proportions and dimensions. See fidelity notes."
+      },
+      "dimensions": {
+        "length": 16.94,
+        "span": 16.64,
+        "height": 5.53
+      },
+      "limitations": [
+        "Original exterior station curves and surface lofts, constrained by the cited manufacturer dimensions and published exterior proportions.",
+        "Gear linkages, fan sections and internal reverser details are illustrative. Registration paint and small antenna fittings require close-view comparison with the cited aircraft."
+      ],
+      "operators": {}
+    },
+    "EPIC": {
+      "type": "Epic E1000 · PT6A-67A",
+      "reference": {
+        "method": "Original exterior loft and solid propeller reconstruction",
+        "airframe": "https://epicaircraft.com/wp-content/uploads/2025/03/Epic-E1000-AX-Spec-Sheet-2025.pdf",
+        "paint": "https://www.airhistory.net/photo/919983/N999FN"
+      },
+      "dimensions": {
+        "length": 10.91,
+        "span": 13.11,
+        "height": 3.8
+      },
+      "limitations": [
+        "Exterior reconstructed from published Epic dimensions and proportions. AX and GX share the general exterior envelope. N999FN is the dated registration reference.",
+        "Blade pitch reverses around individual radial axes. Exact gear linkages and registration-specific stripe layout require further visual refinement."
+      ],
+      "operators": {}
+    },
+    "B712": {
+      "type": "Boeing 717-200 · Rolls-Royce BR715",
+      "reference": {
+        "method": "3Dair exterior sections and optical detail, measured using airport planning dimensions",
+        "airframe": "https://www.boeing.com/content/dam/boeing/v2/airports/acaps/717.pdf",
+        "drawing": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/717.zip",
+        "engine": "https://www.rolls-royce.com/products-and-services/civil-aerospace/narrowbody-and-regional/br715.aspx",
+        "paint": "https://www.delta.com/us/en/aircraft/boeing/717"
+      },
+      "dimensions": {
+        "length": 37.7952,
+        "span": 28.448,
+        "height": 8.85,
+        "fuselage": 34.3408
+      },
+      "limitations": [
+        "The airport drawing is a dimensional reference. Sections between stations, fan blade details and gear are modeled estimates.",
+        "The operator paint kit is drawn in the browser over a neutral surface. The actual aircraft may differ."
+      ],
+      "operators": {
+        "DAL": "delta"
+      }
+    },
+    "C68A": {
+      "type": "Cessna Citation Latitude · Model 680A",
+      "reference": {
+        "method": "Measured exterior sections normalized to the published dimensions",
+        "airframe": "https://cessna.txtav.com/citation/latitude",
+        "drawing": "Textron Latitude specifications and exterior views 0000, 0030, 0060 and 0090",
+        "data": "https://cessna.txtav.com/-/media/cessna/files/product-cards/citation/citation_latitude_product_card.ashx",
+        "paint": "https://netjets.com/en-us/cessna-citation-latitude"
+      },
+      "dimensions": {
+        "length": 19,
+        "height": 6.4,
+        "span": 22.05
+      },
+      "limitations": [
+        "The frontal and two lateral manufacturer views locate the tip, wing, tail, doors and nacelles. Intermediate sections, gear and moving surfaces are estimated.",
+        "NetJets stripes represent an operator scheme. Paint and typography may differ by aircraft."
+      ],
+      "operators": {
+        "EJA": "netjets",
+        "NJE": "netjets",
+        "NJU": "netjets"
+      }
+    }
+  }
+}

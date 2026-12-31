@@ -1,0 +1,26 @@
+{
+  "packs": {
+    "base": {
+      "bytes": 726863439,
+      "entries": 2221,
+      "file": "3DAir-base-inputs.zip",
+      "receipt": "f36830731c104a55393287d264eb19a140f2c47456cd6a0e17bdab6c7dc25d5b",
+      "sha256": "2cff1e74515ea422f03e4dd183e69961a87b45a9ae5359dd01ef9fe63358d86b"
+    },
+    "detailed": {
+      "bytes": 842443121,
+      "entries": 3014,
+      "file": "3DAir-detailed-inputs.zip",
+      "receipt": "6ed4daa7930dedf0466471c415d9de923b7ed9f8c5537c6acccb60b038268a74",
+      "sha256": "92ec522e45e9161a03f6f14131a6780469dbcd0fd584cf9168a6aec71380c240"
+    },
+    "paint": {
+      "bytes": 476194510,
+      "entries": 1559,
+      "file": "3DAir-paint-inputs.zip",
+      "receipt": "01c7c68c251e507a13f95c3f327b7222dea7db8e3d93223f37dc467b5ae1f781",
+      "sha256": "cbdba13ce7ce84d01bb6839ee54bde1f3fcdfd4586664b9f112f7f19404f5efd"
+    }
+  },
+  "url": "https://github.com/Tokens4Humanity/3DAir/releases/download/v0.1.0"
+}

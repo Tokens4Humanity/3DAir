@@ -1,0 +1,16 @@
+{
+  "source": "Registro Aeronáutico Brasileiro · Agência Nacional de Aviação Civil, Brasil",
+  "home": "https://sistemas.anac.gov.br/dadosabertos/Aeronaves/RAB/",
+  "url": "https://sistemas.anac.gov.br/dadosabertos/Aeronaves/RAB/dados_aeronaves.csv",
+  "date": "2026-12-26",
+  "sha256": "64a9494f92c238622fe32bf5b67938891b14b0c4c08636ddfe0ddde72b81b6bb",
+  "records": 15394,
+  "fields": [
+    "registration",
+    "ICAO aircraft type",
+    "normalized manufacturer",
+    "model",
+    "year"
+  ],
+  "changes": "Technical fields only. Cancellations, ambiguous entries and unrecognized manufacturers are excluded. Manufacturer names simplified. No owners, operators or financial records retained. This table does not supply Mode S codes."
+}

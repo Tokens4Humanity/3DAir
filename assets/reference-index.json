@@ -1,0 +1,755 @@
+[
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/707120b.zip",
+    "file": "Boeing/707120b.zip",
+    "bytes": 6961,
+    "sha256": "e15422c5f4f1a1e22eb882ca0246f1337550f4cce61251409bf0657b02af73d8",
+    "files": [
+      "707-120b.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/707320p.zip",
+    "file": "Boeing/707320p.zip",
+    "bytes": 9642,
+    "sha256": "ea04ada57d6f522d7c2a9127762d8b0c8784a6e381d546c4e883dba2ab3d1738",
+    "files": [
+      "707-320P.DWG"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/717.zip",
+    "file": "Boeing/717.zip",
+    "bytes": 54177,
+    "sha256": "b0dc187f90b7f54901ad3736a35da0c522b5b8e3949971baf6be9062d715763b",
+    "files": [
+      "717_3v.dxf"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7271p.zip",
+    "file": "Boeing/7271p.zip",
+    "bytes": 5240,
+    "sha256": "afe6bfb00a2c9aa48bd3c64fe2a2f15fa1ee3181bbc4e6a0fcd778089afb3101",
+    "files": [
+      "727-100P.DWG"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7272.zip",
+    "file": "Boeing/7272.zip",
+    "bytes": 99057,
+    "sha256": "e3792661720904a8123f49b60822844de41f8b229dbb16a51723fc4f93cc947e",
+    "files": [
+      "727-200.dxf"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7372.zip",
+    "file": "Boeing/7372.zip",
+    "bytes": 154462,
+    "sha256": "2621437d97dd43765db56e4895c708252ab92021fcae66ca8aed735c72ac94b6",
+    "files": [
+      "737-200.dxf"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7373.zip",
+    "file": "Boeing/7373.zip",
+    "bytes": 151880,
+    "sha256": "4a57ad4e20769ebddfc57a83b597f7ef5e0d1e01bd8c7987947110f93f9e0c70",
+    "files": [
+      "737-300.dxf"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7373w.zip",
+    "file": "Boeing/7373w.zip",
+    "bytes": 21660,
+    "sha256": "4ce63019693736b01378ad9e2a9838b5ddfabf564cb62976f7c15fc1faeb7b81",
+    "files": [
+      "737-300w.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7374.zip",
+    "file": "Boeing/7374.zip",
+    "bytes": 154175,
+    "sha256": "6c98af04691cd66526c832f8d23e2cbb5b77934b95299faa91de8e9c500008c3",
+    "files": [
+      "737-400.dxf"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7375.zip",
+    "file": "Boeing/7375.zip",
+    "bytes": 152110,
+    "sha256": "7678db82b6c967e4ccb6e126bc073b0366c1c0c1243b7b2f42a88adde9ba373a",
+    "files": [
+      "737-500.dxf"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7376.zip",
+    "file": "Boeing/7376.zip",
+    "bytes": 29793,
+    "sha256": "9270a132856635063901dc55dfe2008aaa9c140b0619bbc886da438d96d881a4",
+    "files": [
+      "737-600.dxf"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7377.zip",
+    "file": "Boeing/7377.zip",
+    "bytes": 33058,
+    "sha256": "015d6b351668c008a2b3cd099a878542caabacb887f7c6f26330efbc5b124ab5",
+    "files": [
+      "737-700.dxf"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7377w.zip",
+    "file": "Boeing/7377w.zip",
+    "bytes": 14614,
+    "sha256": "862328c63ad05e0a5f6babd7e143c7b004cc83e45364b9e3f569c40a3641a2d4",
+    "files": [
+      "737-700w.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7378.zip",
+    "file": "Boeing/7378.zip",
+    "bytes": 261987,
+    "sha256": "9fc1dd97b4f55632b2813085574c9315010132a5c0921671c46c2a6cf8ab2384",
+    "files": [
+      "737-800.dxf"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7378w.zip",
+    "file": "Boeing/7378w.zip",
+    "bytes": 16172,
+    "sha256": "84d3944891feef3d49428e644c8dac3cc15cc3c40ecee64615589d0a2ae37748",
+    "files": [
+      "737-800w.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7379.zip",
+    "file": "Boeing/7379.zip",
+    "bytes": 15296,
+    "sha256": "e58d8affae2924c371404a87355d4ed0fda505caa6647c9ca3efb649f54191c5",
+    "files": [
+      "737-900.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7379w.zip",
+    "file": "Boeing/7379w.zip",
+    "bytes": 22635,
+    "sha256": "67675a2ce178609c3537193dc7cbc7165a55085c0720708ce9b137948d8cab41",
+    "files": [
+      "7379w.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/737_max10.zip",
+    "file": "Boeing/737_max10.zip",
+    "bytes": 1766157,
+    "sha256": "d6803cd9254f571c86dee4f877277c76caa79e9778cd1333d3ee7261fea3f33a",
+    "files": [
+      "737-10_3VIEW.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/737_max7.zip",
+    "file": "Boeing/737_max7.zip",
+    "bytes": 1249662,
+    "sha256": "1c731dad3034dd68037646b025fa1d57416239a618818ac5c0f5b92362717ffc",
+    "files": [
+      "737-7_3VIEW.DWG"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/737_max8.zip",
+    "file": "Boeing/737_max8.zip",
+    "bytes": 1506732,
+    "sha256": "02638f0fe7a233522a2fa0d6210dad99a8db07a2a8ec5d4db8abf23b2067c6ba",
+    "files": [
+      "737-8_3VIEW.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/737_max9.zip",
+    "file": "Boeing/737_max9.zip",
+    "bytes": 1390300,
+    "sha256": "cd731b07eba0753b248c0655606067e20d8f9b1c5362372a57cd1227670dbaed",
+    "files": [
+      "737-9_3VIEW.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7472.zip",
+    "file": "Boeing/7472.zip",
+    "bytes": 128076,
+    "sha256": "d4e790a303d1ea7a45a2a094c28411c75f537402849db9e73c9cd502a6edf95e",
+    "files": [
+      "747-200.dxf"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7473.zip",
+    "file": "Boeing/7473.zip",
+    "bytes": 143519,
+    "sha256": "157921f2c567b3d2af7258afc878090c6dd53f53497fb2e14c3547015df64812",
+    "files": [
+      "747-300.dxf"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7474.zip",
+    "file": "Boeing/7474.zip",
+    "bytes": 88882,
+    "sha256": "004f8505b623ac80fd8c4225d60845b89af2e0f996e7de0ce52b2b337bb0c5ed",
+    "files": [
+      "747-400.dxf"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7478f.zip",
+    "file": "Boeing/7478f.zip",
+    "bytes": 416289,
+    "sha256": "d97fc71a1bc8f918a8d2ddb905fd08c4fab9706ea10cee9f3b96ee8de6a27b92",
+    "files": [
+      "7478f3vue.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7478p.zip",
+    "file": "Boeing/7478p.zip",
+    "bytes": 920753,
+    "sha256": "7740dc5a1e44791d3c946abd739d73684f768e3480391dde166f6c864472ff98",
+    "files": [
+      "7478p3vue.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/747sp.zip",
+    "file": "Boeing/747sp.zip",
+    "bytes": 125376,
+    "sha256": "df38aa2d4ee6197cc51ec67dc715c8deb94fca735bf0317e0704e6d60fabfc55",
+    "files": [
+      "747sp.dxf"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7572.zip",
+    "file": "Boeing/7572.zip",
+    "bytes": 115866,
+    "sha256": "541246837be38679cc355c042fadafdaacce50f6e0440fa28abb64aed295fc32",
+    "files": [
+      "757-200.dxf"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7572w.zip",
+    "file": "Boeing/7572w.zip",
+    "bytes": 110342,
+    "sha256": "95b1a8357549dfa432cddeec33501b26381864691305ecb11a1aac3e91a89915",
+    "files": [
+      "7572w.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7573.zip",
+    "file": "Boeing/7573.zip",
+    "bytes": 114716,
+    "sha256": "bfe4383547cf0cd766622c9b4c9bb47f5a74c162a4ab9266ac6f7b04a94b3efe",
+    "files": [
+      "757-300.dxf"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7672.zip",
+    "file": "Boeing/7672.zip",
+    "bytes": 87046,
+    "sha256": "63017413f2806b628bd9f1e5e41dbbc5ca537c80829fc04ca384f123c5c079a7",
+    "files": [
+      "767-200.dxf"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7673.zip",
+    "file": "Boeing/7673.zip",
+    "bytes": 162987,
+    "sha256": "b450d219490a93cb0593936cf1b71566b94a2682d6d7d298eb9b397fa729633e",
+    "files": [
+      "767-300.dxf"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7673w.zip",
+    "file": "Boeing/7673w.zip",
+    "bytes": 260341,
+    "sha256": "3f5f280f118812e35bcb8c36f59a95ba099ce04d7dfa53c64affd4a2625d8807",
+    "files": [
+      "7673w.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7674.zip",
+    "file": "Boeing/7674.zip",
+    "bytes": 216764,
+    "sha256": "4c2f88bf5e45a20ca227446e6dadba2b973e5fa290759da8241353f187fbd813",
+    "files": [
+      "767-400.dxf"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/777-8F.zip",
+    "file": "Boeing/777-8F.zip",
+    "bytes": 437434,
+    "sha256": "c03c5996b51ede5a1cd52c82c13333ba634c788988ad7553da19a03c4df6152a",
+    "files": [
+      "777-8F.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7772.zip",
+    "file": "Boeing/7772.zip",
+    "bytes": 61697,
+    "sha256": "a6af969f625f16f5001cfc58d920ef86f7fd19087962b016480b6e4d5bd22ff1",
+    "files": [
+      "777-200.dxf"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7772lr.zip",
+    "file": "Boeing/7772lr.zip",
+    "bytes": 35412,
+    "sha256": "c0a596f37790ff8c4224d0e47433ab426e004bd871636ca1e357da807bc3820f",
+    "files": [
+      "777-200LR.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7773.zip",
+    "file": "Boeing/7773.zip",
+    "bytes": 116272,
+    "sha256": "34b5d69718814c1f5438f8f7515f86fafe9e6c2745a0a917d404a0b3780f71ad",
+    "files": [
+      "777-3-3v.dxf"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7773er.zip",
+    "file": "Boeing/7773er.zip",
+    "bytes": 859210,
+    "sha256": "4544005a48a39f8974689378419104bfdce34d8aa8ac39c48059841924ecc91f",
+    "files": [
+      "777-300ER.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7779.zip",
+    "file": "Boeing/7779.zip",
+    "bytes": 424919,
+    "sha256": "d44319533e502a9a2c6e6cfd59e8596d0b07670f8adb93ad957c102d4ff20bad",
+    "files": [
+      "7779.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/777f.zip",
+    "file": "Boeing/777f.zip",
+    "bytes": 1824737,
+    "sha256": "014850b7cbe800298308953f2d20c490fc721bfadba2a5efa3bb10f5bda4570e",
+    "files": [
+      "777f.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/78710.zip",
+    "file": "Boeing/78710.zip",
+    "bytes": 1233868,
+    "sha256": "2daada6bc0fbc5816c3bd44feb80f9020465290ea1e0e00aa2a99c56a6dc6089",
+    "files": [
+      "787-10.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7878.zip",
+    "file": "Boeing/7878.zip",
+    "bytes": 1749495,
+    "sha256": "b4a2b302813c28a57d2403d111a121599d673ec87c3587bd1fa81e59f87d88ac",
+    "files": [
+      "7878.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/7879.zip",
+    "file": "Boeing/7879.zip",
+    "bytes": 1666071,
+    "sha256": "1f92f2c65f27cdc10a29dbc1f8f5f762cc0a8a0db7491a49d5416ae003ae3d91",
+    "files": [
+      "7879.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/BBJ3.zip",
+    "file": "Boeing/BBJ3.zip",
+    "bytes": 30128,
+    "sha256": "59917ba2e12224bf3684bb763c331d6c936fd97d1c33dd3cb43121eecb6ddc81",
+    "files": [
+      "BBJ3.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/bbj.zip",
+    "file": "Boeing/bbj.zip",
+    "bytes": 21390,
+    "sha256": "1694bb5102199476daf696f9b19c4d5f9b8b0bdfcaecdfda34bccc65f80b0a6f",
+    "files": [
+      "737-bbj.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/bbj2.zip",
+    "file": "Boeing/bbj2.zip",
+    "bytes": 15779,
+    "sha256": "baa88d4d3c811eaec07e9e3d5a2cad925dac7d3cc5fc82ef9e37fd0cf5d9b95a",
+    "files": [
+      "737-BBJ2.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/dc1010.zip",
+    "file": "Boeing/dc1010.zip",
+    "bytes": 11997,
+    "sha256": "5ae1b5370133ad577ff40d219f9fd5a26ea67ced9cb79a5f2f782c6263eabe91",
+    "files": [
+      "DC10.DWG"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/dc1030.zip",
+    "file": "Boeing/dc1030.zip",
+    "bytes": 942946,
+    "sha256": "898d3eaa0a9d844ad8ed957dfb98b10bcedc6c8afb2d2d372ec0b6814ab9ee0f",
+    "files": [
+      "dc10-30a.dxf"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/dc843.zip",
+    "file": "Boeing/dc843.zip",
+    "bytes": 71547,
+    "sha256": "6df434b7fa9f24025063d80c180fba2d333a032eb0d0ae59eed96f6e7405c9aa",
+    "files": [
+      "dc-8-43.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/dc855.zip",
+    "file": "Boeing/dc855.zip",
+    "bytes": 72285,
+    "sha256": "852f8098b02b1f4d2c5194cd71e2ab7348d10ae1dc341479f9834abeeee631e1",
+    "files": [
+      "dc-8-55.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/dc862.zip",
+    "file": "Boeing/dc862.zip",
+    "bytes": 72305,
+    "sha256": "ee0664f823de8f24cd3a0d85815e8f2e7bd020bdcbbd5e38f68364d24cc2d3e3",
+    "files": [
+      "dc-8-62.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/dc873.zip",
+    "file": "Boeing/dc873.zip",
+    "bytes": 126205,
+    "sha256": "619624c90600443f9b090e90e8359b6921d341d52229999e96cb741b8feaf278",
+    "files": [
+      "dc-8-73.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/dc915.zip",
+    "file": "Boeing/dc915.zip",
+    "bytes": 20606,
+    "sha256": "e74aaed7e15242b4cc6472a45a37420c9cfa1ab5c54bfa5fb1ddccaa5652f4f1",
+    "files": [
+      "dc9-15.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/dc921.zip",
+    "file": "Boeing/dc921.zip",
+    "bytes": 20271,
+    "sha256": "3e0f0316e05149fb0b9d585499d737af3723024e68b54932a549406e53e1adcf",
+    "files": [
+      "dc9-21.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/dc932.zip",
+    "file": "Boeing/dc932.zip",
+    "bytes": 20507,
+    "sha256": "c6e265a2dca16d71a9f5d65be7f3121e1dd054338a3b4bf5032a9619d2757fee",
+    "files": [
+      "dc9-32.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/dc941.zip",
+    "file": "Boeing/dc941.zip",
+    "bytes": 20871,
+    "sha256": "76bde92c05e68b1ff54a6ceef52261d9c4a158c7e50f451b94fcd3081c39a3f6",
+    "files": [
+      "dc9-41.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/dc951.zip",
+    "file": "Boeing/dc951.zip",
+    "bytes": 20774,
+    "sha256": "118fa0fd817812b78a861aafaeafbc4bb06860fb4aba83ed617e12f65b0d8ad7",
+    "files": [
+      "dc9-51.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/md11.zip",
+    "file": "Boeing/md11.zip",
+    "bytes": 157792,
+    "sha256": "0fe83ae91f546e4309659b626cefa317e6d4aff0bdcf19bfd070cf1c5f53f9f5",
+    "files": [
+      "md11a-3v.dxf"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/md81p.zip",
+    "file": "Boeing/md81p.zip",
+    "bytes": 204641,
+    "sha256": "c9f99a933be8d7a473c613db4388e9c1b19470025d13741439c5e5d42464d463",
+    "files": [
+      "md81p.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/md87.zip",
+    "file": "Boeing/md87.zip",
+    "bytes": 317620,
+    "sha256": "276e202107027ff93c5e4298e389b7e02943ce798ca1f6a390338ccee4434360",
+    "files": [
+      "md87_030608.dwg"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/dwgs/md90.zip",
+    "file": "Boeing/md90.zip",
+    "bytes": 248140,
+    "sha256": "fca0168c5ed91dc41ddc64acac1a51205d9b0b5c1b1884cc43c543a6da16e6e2",
+    "files": [
+      "md90-3v.dxf"
+    ],
+    "ok": true
+  },
+  {
+    "url": "https://mediaassets.airbus.com/pm_38_916_916230-7u6neg4lfg.pdf?fileName=aca32101-jul-2026.pdf",
+    "file": "Airbus/aca32101-jul-2026.pdf",
+    "bytes": 12765980,
+    "sha256": "50ae7a11b9834cbb1b0f8b862fcb6e85aa7817e77596cd12903033e81456d40d",
+    "ok": true
+  },
+  {
+    "url": "https://mediaassets.airbus.com/pm_38_916_916233-ndc78dwuma.pdf?fileName=aca31801-jul-2026.pdf",
+    "file": "Airbus/aca31801-jul-2026.pdf",
+    "bytes": 5094805,
+    "sha256": "e5c009579791fbdac70912c9478c8a478fac20c2c31b17788eae466afb909b8d",
+    "ok": true
+  },
+  {
+    "url": "https://mediaassets.airbus.com/pm_38_916_916263-0hxcf0237y.pdf?fileName=aca31901-jul-2026-2.pdf",
+    "file": "Airbus/aca31901-jul-2026-2.pdf",
+    "bytes": 6503918,
+    "sha256": "e766872e4a7555a89d6e7af871484c1f488769280db7fe0d1800ca4f521c93a5",
+    "ok": true
+  },
+  {
+    "url": "https://mediaassets.airbus.com/pm_38_916_916266-iujedqawwy.pdf?fileName=aca32001-jul-2026-2.pdf",
+    "file": "Airbus/aca32001-jul-2026-2.pdf",
+    "bytes": 7141230,
+    "sha256": "38ea27dbe76b510fb4fc83ae991f81732c5c28b2a29266f145a8356133876831",
+    "ok": true
+  },
+  {
+    "url": "https://mediaassets.airbus.com/pm_38_916_916746-gxtwm2qvq4.pdf?fileName=a350-aircraft-characteristics-airport-and-maintenance-planning.pdf",
+    "file": "Airbus/a350-aircraft-characteristics-airport-and-maintenance-planning.pdf",
+    "bytes": 178210722,
+    "sha256": "6215b841fa8acf5a47411a7cc3654b3feb070892c572db68a4bde8403a4292f0",
+    "ok": true
+  },
+  {
+    "url": "https://mediaassets.airbus.com/pm_38_947_947436-qwgyab6qjo.pdf?fileName=ac-a340-500-600-dec-2026.pdf",
+    "file": "Airbus/ac-a340-500-600-dec-2026.pdf",
+    "bytes": 14251577,
+    "sha256": "4e581c2ef73ab0308f673dcebc3f7ae88f2b58fec3f19c77c0d80bd88208ea60",
+    "ok": true
+  },
+  {
+    "url": "https://mediaassets.airbus.com/pm_38_947_947439-n8sqa3xb3t.pdf?fileName=ac-a340-200-300-dec-2026.pdf",
+    "file": "Airbus/ac-a340-200-300-dec-2026.pdf",
+    "bytes": 11443478,
+    "sha256": "1bc92962b19936ce6dc4bc239a3a7adbd26b247e480a7c7e93ef9f2665035253",
+    "ok": true
+  },
+  {
+    "url": "https://mediaassets.airbus.com/pm_38_947_947442-1w37hcfvwf.pdf?fileName=ac-a330-700l-dec-2026.pdf",
+    "file": "Airbus/ac-a330-700l-dec-2026.pdf",
+    "bytes": 14713740,
+    "sha256": "5d08c6d21031c65993c0727a3d4c1754b8ecc6baaa02b700f24cf39b31c86577",
+    "ok": true
+  },
+  {
+    "url": "https://mediaassets.airbus.com/pm_38_947_947445-4pkcw1ooov.pdf?fileName=ac-a330-dec-2026.pdf",
+    "file": "Airbus/ac-a330-dec-2026.pdf",
+    "bytes": 21415221,
+    "sha256": "69c7960ccd6d59e03e9fe447bf9f4565b980afb31033ca3a4fc03dbf8c89561b",
+    "ok": true
+  },
+  {
+    "url": "https://mediaassets.airbus.com/pm_38_947_947448-2ahmdopq8d.pdf?fileName=airbus-commercial-aircraft-ac-a380-dec-2026.pdf",
+    "file": "Airbus/airbus-commercial-aircraft-ac-a380-dec-2026.pdf",
+    "bytes": 13159496,
+    "sha256": "b61344e6893965992e9c3894c07980aff4bfdf8d10b0cc7679f86a83d05fd617",
+    "ok": true
+  },
+  {
+    "url": "https://mediaassets.airbus.com/pm_38_948_948549-ba8t650gfm.pdf?fileName=a220-aircraft-characteristics-publication-acp-dec-2026.pdf",
+    "file": "Airbus/a220-aircraft-characteristics-publication-acp-dec-2026.pdf",
+    "bytes": 37652939,
+    "sha256": "c165c9278bd9dd8276307553ba37b3f91c1154273d6d2d475d7d81a2a7310ff9",
+    "ok": true
+  },
+  {
+    "url": "https://mediaassets.airbus.com/pm_38_948_948552-rtab4gxqvs.pdf?fileName=aircraft-recovery-publication-arp-for-a220-dec-2026.pdf",
+    "file": "Airbus/aircraft-recovery-publication-arp-for-a220-dec-2026.pdf",
+    "bytes": 22541189,
+    "sha256": "67a42703d213fc53c21bf32a898e65b597fa8faa1919bacd957b061942195cab",
+    "ok": true
+  },
+  {
+    "file": "Boeing/717-airport.pdf",
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/acaps/717.pdf",
+    "ok": true,
+    "bytes": 11060519,
+    "sha256": "5d7310882b997826ec78edc442ce766466710e0870984608dd14860886efa093"
+  },
+  {
+    "file": "Boeing/737MAX_RevK.pdf",
+    "url": "https://www.boeing.com/content/dam/boeing/v2/airports/acaps/737MAX_RevK.pdf?pubDate=20261113",
+    "ok": true,
+    "bytes": 18127573,
+    "sha256": "6ac41b3794c19e96ec7413fe45f2cc13f68d748561573a032d13ea2d6a9119ee"
+  },
+  {
+    "file": "Embraer/E175.pdf",
+    "url": "https://www.embraer.com/media/o3sjzbwl/e175_spec.pdf",
+    "ok": true,
+    "bytes": 3722120,
+    "sha256": "945308796883d2b58bd91ec122b73769c2c4800cc2a2869253495a60047617b5"
+  },
+  {
+    "file": "Embraer/E2-planning.pdf",
+    "url": "https://www.embraer.com/media/vmsjxvk5/e-jets-e2_apm_e-jetse2.pdf",
+    "ok": true,
+    "bytes": 13104464,
+    "sha256": "e85f24c0d25578151cb808308a15928d311bea2af8e46254d9ff0e5aea2e3406"
+  },
+  {
+    "file": "ATR/ATR72-600.pdf",
+    "url": "https://www.atr-aircraft.com/wp-content/uploads/2022/06/ATR_Fiche72-600-3.pdf",
+    "ok": true,
+    "bytes": 68339666,
+    "sha256": "26a9323e0764ed3ff639179e9a7e57ff8fc74856cccb1713cba65f7de948ad62"
+  },
+  {
+    "file": "DeHavilland/Dash8.pdf",
+    "url": "https://dehavilland.com/wp-content/uploads/2025/01/DHC_Dash8_SpecSheet_v9_DIGITAL.pdf",
+    "ok": true,
+    "bytes": 298949,
+    "sha256": "a6acf1f8fd47f7801fec90b3fd6f1080900e8c885c6ba4639137679df66c6767"
+  },
+  {
+    "file": "Bombardier/CRJ200.pdf",
+    "url": "https://customer.aero.bombardier.com/webd/BAG/CustSite/BRAD/RACSDocument.nsf/51aae8b2b3bfdf6685256c300045ff31/ec63f8639ff3ab9d85257c1500635bd8/%24FILE/ATT1ES4H.pdf/CRJ200APMR8.pdf",
+    "ok": true,
+    "bytes": 3294114,
+    "sha256": "db533e0c559e50b2ff940df11421811e3523ced7b3060dcd80acd797348ccca5"
+  }
+]

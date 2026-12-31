@@ -1,0 +1,1124 @@
+{
+  "DH8B": {
+    "label": "De Havilland Dash 8-200",
+    "package": "DHC-8",
+    "credit": [
+      "MaverickAlex, Florian K, Bea Wolf, Joshua Davidson and DHC-8 contributors, including Sven Seipp, Jonathan Redpath, rjrm and Andreas Spiekermann. See DHC-8/README.md."
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/DHC-8/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "DHC-8/Models/DH8B.ac": "dddbcb32d020645d4dce22c97ed144d8a176f962321429d29bc53fd3dd1dfec4",
+      "DHC-8/Models/DH8B.xml": "ee32d023ff2414d869c08f400ccc46db10e55b78d09614393feb41210ecdac82",
+      "DHC-8/COPYING": "963b8b5b6b822179b47463786faf9cc5ce6e1b655028e3f4ff2727dd99d590fc",
+      "DHC-8/Models/common.png": "03ea64d55b48dc3bf30db39c935ae847339243fd99dc79b7c0a5429d07b51813",
+      "DHC-8/Models/dhc-8-200.png": "f7bda9861769f7a99ef61a19c380867cbf16ec0cb82a502958bf6dbb458c138f",
+      "DHC-8/Models/Liveries/dhc-8-100-jsb/tok.xml": "bc421a7320d6dd65ab6a8c77e5b44c248eae5d6bad3a3710729388aad713b01f",
+      "DHC-8/Models/Liveries/dhc-8-100-jsb/tok.png": "53d1d2b5096f39e00cc0c5254a14ee97704e7b9ccd096d7bd681475ef3731881",
+      "DHC-8/Models/Liveries/dhc-8-200-jsb/grl.xml": "682987c187ae4b95455bf6a43c6cad3324c53dbdda5b16308b0b90a013a1c803",
+      "DHC-8/Models/Liveries/dhc-8-200-jsb/grl.png": "6ef7b5a4be3e341a84c0408b2db1af634c50f6816506096f1f1663d3813f87ab",
+      "DHC-8/Models/Liveries/dhc-8-200-jsb/fxi.xml": "ce5744580306318fd87b2634abf7a656c6480447a7ae157faae036dbfc445eac",
+      "DHC-8/Models/Liveries/dhc-8-200-jsb/fxi.png": "7be46cd1d98bd4048bb4d79469d5c65ebc5bf340c64296074c1f49190ac835bb",
+      "DHC-8/Models/Liveries/dhc-8-200-jsb/wif-new.xml": "1e2176d5d8d0ca359c8efe0cf36871725fbc59561a8cf21653a6a965c2d2001d",
+      "DHC-8/Models/Liveries/dhc-8-200-jsb/wif-new.png": "785fc455bb301d60cd85e4db99df3b0b9dfa7005bb1dcf23c8181517379d41eb"
+    }
+  },
+  "DH8C": {
+    "label": "De Havilland Dash 8-300",
+    "package": "DHC-8",
+    "credit": [
+      "MaverickAlex, Florian K, Bea Wolf, Joshua Davidson and DHC-8 contributors, including Sven Seipp, Jonathan Redpath, rjrm and Andreas Spiekermann. See DHC-8/README.md."
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/DHC-8/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "DHC-8/Models/DH8C.ac": "3a9bbb67d6b336b6922c082a7e0b2456836bf6af8d8ae4932f30e53f50456d19",
+      "DHC-8/Models/DH8C.xml": "0b79ade5a6b1286f7de7fb69c2852aa21f5e9d913156e3bf515543e03155fb53",
+      "DHC-8/COPYING": "963b8b5b6b822179b47463786faf9cc5ce6e1b655028e3f4ff2727dd99d590fc",
+      "DHC-8/Models/common.png": "03ea64d55b48dc3bf30db39c935ae847339243fd99dc79b7c0a5429d07b51813",
+      "DHC-8/Models/dhc-8-300.png": "3493be919c53178907f05462fc78b7a773e165616286a2b7e1188c82adb293d4",
+      "DHC-8/Models/Liveries/dhc-8-300-jsb/aca.xml": "8be9b3d2ebc4cb4c93fca6bed5c112f8b6b1e52e692c00d88ec4c0b83cc277f4",
+      "DHC-8/Models/Liveries/dhc-8-300-jsb/aca.png": "2d9015e5a68431a6368ab02fb875533de6f37aa09c93cfe5dc5886ebc72ffd74",
+      "DHC-8/Models/Liveries/dhc-8-300-jsb/aie.xml": "f03d0fb7ab156a62b3855bc7c896de59ad0ae58420f26ea5e2ca722f551896bd",
+      "DHC-8/Models/Liveries/dhc-8-300-jsb/aie.png": "2b26a47e52804988b31627057a60932ee4384fd894645cd8c5be1d11d07e08a8",
+      "DHC-8/Models/Liveries/dhc-8-300-jsb/anz.xml": "dd1c357d569ed50278de273747253d49fc99fe9f965a8abdb9eb48205bb04d01",
+      "DHC-8/Models/Liveries/dhc-8-300-jsb/anz.png": "281fc371807b9fac204d05677568f3b41b86509b81a63521e7e94e96fc94281f",
+      "DHC-8/Models/Liveries/dhc-8-300-jsb/wif.xml": "8f5bdce4a50535b9d09b06263eb78d9e819d8d916a377326ad36e0e2c50b1f29",
+      "DHC-8/Models/Liveries/dhc-8-300-jsb/wif.png": "ab70539c837f7b7447d4ad6ed09467999ca619438a1377e712c155f2fe9d5fd5"
+    }
+  },
+  "DH8D": {
+    "label": "De Havilland Dash 8-400",
+    "package": "DHC-8",
+    "credit": [
+      "MaverickAlex, Florian K, Bea Wolf, Joshua Davidson and DHC-8 contributors, including Sven Seipp, Jonathan Redpath, rjrm and Andreas Spiekermann. See DHC-8/README.md."
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/DHC-8/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "DHC-8/Models/DH8D.ac": "5abfa82f8f95048b1b76bea1b04bedc3c3b5a9fd4066cd3929a028d91a9e2875",
+      "DHC-8/Models/DH8D.xml": "d7b135bd94715f7cae517135a8921e85bdab57aa9ec55c66fda8db0617cae0f1",
+      "DHC-8/COPYING": "963b8b5b6b822179b47463786faf9cc5ce6e1b655028e3f4ff2727dd99d590fc",
+      "DHC-8/Models/common.png": "03ea64d55b48dc3bf30db39c935ae847339243fd99dc79b7c0a5429d07b51813",
+      "DHC-8/Models/dhc-8-400.png": "ea192425c9d3e9f41ff8f3344201c5ec90992ecf5e3d5fe99291eebaa0316c0c",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/aca.xml": "669c7b2a79c97f33efe97eaa67467767e6ddaf15cfd402c1acbca23f595433c0",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/aca.png": "2d7c88ac6d388ab7c614fa9b119bb2f1ca1b96503a3f92e1cf7a22acb62f42c9",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/aua.xml": "2f625b3b113a7b2716b3fb713978e54667166413e4a30df71cf59fe5523e7891",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/aua.png": "8f164a58a76f2ee349d73633c9f334da79bf8b453573ded99b392fa0d161658b",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/bbc.xml": "cff7ce705b825a536c656e58857033cb358f3470bdea320fb53f1a25df434330",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/bbc.png": "03f21fcd705c1134648491effe24efc13678deadd94e50d63626b6f9b6ee8718",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/bee-GJECP.xml": "59e9f2afdd9cc4761499d9b3713fde88a8b3e168fda838c178580db99b6238cf",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/bee-GJECP.png": "164c11fa7e9e5396fe97e01c4f6bd647728afae34ecb9dd234132064033b567d",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/bel.xml": "27dbd93e88054b8db1f2ff5083a812e67272627764f1f3e36f7adb0eb8da859c",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/bel.png": "d343ed4ffc223e9aef03368c8bf9c6d54dda5731bb799d344caffa58d8b9b4cf",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/ber.xml": "2259b98edeb4f54df2f17c388bdbad7cfbc9d5e0c6a1a0ab89f4f7f389116fab",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/ber.png": "6594b12c8691f45a914fe871fb4d7761847f8aa8445999b666311bdb5e08d70d",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/bti.xml": "3dfade1418d3539e7067ed051fadb594e1267f966e556c10e9b6c2143cc6380a",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/bti.png": "8cf18ed06cff5d8406c699e61a10ab96bb44160e0151ba8686deeeb68f9016a2",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/elo.xml": "1e0d971e343325e18446ba81ec8fbdc5a9d3f4030664341512e03420798ca2da",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/elo.png": "6637593ae5070f540b85eae57a2f592d48717dd00054756d11e242f04c9124fc",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/fxi.xml": "4c20d7831caebdd25e02272c4c6b47a43c7809feee22d1d121526c28a887178b",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/fxi.png": "3a27e6e298c99c72ac0b9d9c73a824f5fbb20a8f19c788aaa253bfb7256b706b",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/lgl.xml": "57646d30cdf743d7585b082503956496fee7e4ae81e01bde23121d49fa98e1f8",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/lgl.png": "e08016123541dcfd4b2d6251d8b45f6b9fbb5bc5a157c7b02174fbfd2b0b1387",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/lot.xml": "db1beee582de0a93af70d39fc00ebd07c292eda1a7850ce6a5963eda4e289c85",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/lot.png": "782217dbc941b3d2b5988c2abf5ac0a055c9bf09ffac87c08cce2baf7917f1d1",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/poe.xml": "1814f30f2689447428b5c59db5bf5ecbe0ed40df6e771d082bc42f7ad559ee67",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/poe.png": "fb80f866cc5f671b4722931e694daea5eb4915f2418a067627cd4ee664517d9d",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/qlk.xml": "cfabd45dc63883919f8aa1851115fd42be63922c56b87e243087a3af8abce6ac",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/qlk.png": "795a907d038dc62a11237a4fe56ef43ae934ecb22b9a8fb5c55b7ea92465be07",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/qxe2.xml": "0a1752ae0e00493644594ebac83537bf9c8119c3fa4300b4d511597bbd269281",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/qxe2.png": "ac114faa514ded76a687220bd8ad02f87443880f023fcf00ba1a45ec42ea5731",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/sas.xml": "20d3fad9e53fab3c6f0b04b79e95b317e254cc6f041e36d4b321c922e4dd62db",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/sas.png": "38e1e615dae1ce80119137a25550f180537b1c9a7007a9901553e33e9136c7f8",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/sat.xml": "0d18cc4c8c69afaa3462f704e5e635855b25522210970ea5fa5e790d14447f6e",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/sat.png": "aa832c6ab22c49374bf6c286bb88020a076a22b64ebf09452696914ff6629090",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/wif.xml": "9409d3e6090831b2c69513f1d1893f8a94218b853b6a92323dee517ad76a4dda",
+      "DHC-8/Models/Liveries/dhc-8-400-jsb/wif.png": "7510296517f7de63666fa648b3672bc510bb04ad80ac9964b78f85cdb7c76fa7"
+    }
+  },
+  "C152": {
+    "label": "Cessna 152",
+    "package": "c152",
+    "credit": [
+      "Adrián Fernández, Gilberto Agostinho and the contributors in c152/README.md"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/c152/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "c152/Models/c152.ac": "912fbf5517da07562932a4fafbac5cbce19881f79b8c4b162229a27064c84fe1",
+      "c152/Models/c152.xml": "6f486ff98a9a19481a38929e006a2766444bff1471b94199e9c196064637d688",
+      "c152/LICENSE": "189b1af95d661151e054cea10c91b3d754e4de4d3fecfb074c1fb29476f7167b",
+      "c152/Models/c152-1.png": "2eba593054b47c155dcc0993269cb4e3c854f8eca636c225f778a7986c1472f4",
+      "c152/Models/c152.png": "d04a1e515b9223c3b86ccdedc1966ebc6e2c6a1ebfedc7ce759af62f28bb2236",
+      "c152/Models/glass.png": "a022fcfe45296048ed1de15a257ac245b4f5a5a9dac6fa8a6ba576d53ca42e84"
+    }
+  },
+  "PA24": {
+    "label": "Piper PA-24 Comanche",
+    "package": "pa24-250",
+    "credit": [
+      "Dave Perry and FlightGear contributors, from the 1962 Comanche 250 model. GPL-2.0-or-later notice in the aircraft and exterior model descriptors."
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/pa24-250/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "pa24-250/Models/pa24-250.ac": "b138d3ebffd8297844b1260fd82f157ca0fed97de5ef20651c4bab58aac5f183",
+      "pa24-250/Models/pa24-250-base-model.xml": "996df07d076a6abd4daae7e5e1e63a2415427cad4477e66aefb079300e6835b5",
+      "pa24-250/Models/brake.rgb": "8a50106505572877b3bfaffea6f45415d5cd419d7e09fa3409ee9d13f36c2075",
+      "pa24-250/Models/fuse_stripe.rgb": "c53a1753642dd3c76cd5f3de7251693a30622a66f8e45e831f214e2eca2ef6df",
+      "pa24-250/Models/spinner.rgb": "90f594e4079fafb81e00ced8a7111b24f97c6785bdf9b84b24f39a91a7a22255",
+      "pa24-250/Models/tail.rgb": "f249a9bcf98109d7a82bb2800e45fc351a641ae10599cc6c1d7e7a14fd6d2f97",
+      "pa24-250/Models/tire.rgb": "d21b9939fb95191f4099f169ccfed7c958d960ccf4de9d3fba0d569680dd1d93",
+      "pa24-250/Models/wing2.rgb": "449898653ad26647818056f84e05deaeb7db16aa9ada44b29c8db67aefde0f2a"
+    }
+  },
+  "E145": {
+    "label": "Embraer ERJ 145",
+    "package": "Embraer-ERJ-145",
+    "credit": [
+      "Emmanuel BARANGER (3D/FDM/System 2024)",
+      "'Buckaroo' (FDM Updates 2015)",
+      "Jonathan REDPATH (Updates 2016)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Embraer-ERJ-145/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. Neutral finish and optional Delta Connection texture by Jonathan Redpath.",
+    "sources": {
+      "Embraer-ERJ-145/Models/erj145.ac": "850661ad35268df5e3ef7b2ed5aec6591573d3ed3f65943b63c0897e72c3a570",
+      "Embraer-ERJ-145/Models/erj145.xml": "69f66eda352933e413c3044a11bcb6891f8e9368fc03718a3d63e67fbaa4f1f3",
+      "Embraer-ERJ-145/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Embraer-ERJ-145/Models/texture.png": "2e9a0afc1403db3653812bf5e3720898217978e3996750753bc9f149b263b311",
+      "Embraer-ERJ-145/Models/Liveries/2048x2048/DAL.png": "ead36484941ce585ef450eab3dc262a0ef4eabe2657488ef0d5ef19d36815487",
+      "Embraer-ERJ-145/Models/Liveries/DAL.xml": "5273703682651f1ece81c64bbddf2371c6e2d0056e0717b416693197ecc4d2db",
+      "Embraer-ERJ-145/Models/Liveries/Readme.txt": "ffe528d4d1cab8df0be739c774d061cf5253008a28db2eb334dda68b5a968706"
+    }
+  },
+  "E50P": {
+    "label": "Embraer Phenom 100",
+    "package": "Embraer-Phenom-100",
+    "credit": [
+      "Emmanuel BARANGER (3D/FDM)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Embraer-Phenom-100/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Embraer-Phenom-100/Models/phenom.ac": "b8ba6ab159d798f54241e996a2996bce9c1c714dbb5e47d885cef7101af3b822",
+      "Embraer-Phenom-100/Models/phenom.xml": "e02ae64414ba0749bc7e50712a7abc0061465c5ecdf09a9673ab83cf38714b26",
+      "Embraer-Phenom-100/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Embraer-Phenom-100/Models/texture.png": "d3bb7282bf788d48b59cdbe3030c949c8b53ad877af500dedabc8f085f56bc01"
+    }
+  },
+  "PC12": {
+    "label": "Pilatus PC-12",
+    "package": "Pilatus-PC-12",
+    "credit": [
+      "Emmanuel BARANGER (3D/FDM)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Pilatus-PC-12/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Pilatus-PC-12/Models/pc12.ac": "873a8167c74a36a8856b777634121356497967022a277d9e89d5cd6ab79dbcd2",
+      "Pilatus-PC-12/Models/pc12.xml": "e70bb7de0bf25957987e67f81ef024334286114d886f8d33f03080f78e87c841",
+      "Pilatus-PC-12/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Pilatus-PC-12/Models/texture.png": "8c592ee16495bb6d541088b0ddc9603ac52e25ddd5b340ade056e51ffb6f906f"
+    }
+  },
+  "PC24": {
+    "label": "Pilatus PC-24",
+    "package": "Pilatus-PC-24",
+    "credit": [
+      "BARANGER Emmanuel (3D,FDM)",
+      "AMOROSO Paolo (Interior design)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Pilatus-PC-24/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Pilatus-PC-24/Models/pc24.ac": "9eb047eb361fe5efb7a4737246f7e9b03f800bedb86a3dc320c068b420cc9d61",
+      "Pilatus-PC-24/Models/pc24.xml": "32586da62214143a7ce5586bf22896979905203340811ca25c5a0a0cebc303bb",
+      "Pilatus-PC-24/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Pilatus-PC-24/Models/texture.png": "a4fe675e8f93984e7a49abce32331efcba90f46c51d22e6a56ca09ff97d839a1"
+    }
+  },
+  "DA40": {
+    "label": "Diamond DA40",
+    "package": "Diamond-Da40",
+    "credit": [
+      "Emmanuel BARANGER (3D/FDM)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Diamond-Da40/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Diamond-Da40/Models/da40.ac": "3e749393a037e3c0f9153edb669f2b52ac34ca7a55ca37efbfc05f060e22817c",
+      "Diamond-Da40/Models/da40.xml": "3b109ac175ce0cb95599b32579e8b1def3bee0e3332bdc47ca5f2319ee52513e",
+      "Diamond-Da40/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Diamond-Da40/Models/texture.png": "8957ba72a1407c3ed570ecc4e5d084d20a6771b555b8fd4280b3d3787a5d9997"
+    }
+  },
+  "DA42": {
+    "label": "Diamond DA42",
+    "package": "Diamond-Da42",
+    "credit": [
+      "BARANGER Emmanuel (3D/FDM)",
+      "OO ZVY (FDM)",
+      "Jeep (System)",
+      "MrZac (VI)",
+      "LBrenta"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Diamond-Da42/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Diamond-Da42/Models/da42.ac": "521e16f9240f7c87d768d01da9ac87a357c40132d13894eba7c39ec68695a526",
+      "Diamond-Da42/Models/da42.xml": "4dcc4ad496bba9b560b24dc2780465521740a0d55fb2305fddb243b3bfe5c20e",
+      "Diamond-Da42/COPYING": "b15f41248f0957edfd2d91202ee810a6ef2d92c0256d330585d806677306a706",
+      "Diamond-Da42/Models/texture.png": "a753a6f7b222a54d22cdf309d0094595d2602a6d2ebba9ca3852097660c775e5"
+    }
+  },
+  "C421": {
+    "label": "Cessna 421 Golden Eagle",
+    "package": "Cessna-421-Golden-Eagle",
+    "credit": [
+      "BARANGER Emmanuel (3D,FDM)",
+      "Philippe BROCORENS (Panel)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Cessna-421-Golden-Eagle/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Cessna-421-Golden-Eagle/Models/c421.ac": "648c6c70d9797c3342c1a23e0481046d5f018dcb75dcc338eb488784c30444ed",
+      "Cessna-421-Golden-Eagle/Models/c421.xml": "f28ea7c0a6f0f36c990f4b8ccdab397f7a2074248db045577df58cd7a33d9a59",
+      "Cessna-421-Golden-Eagle/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Cessna-421-Golden-Eagle/Models/texture.png": "f605f06e3f3f0b5b492333c63805d045d41781576f5753191aa65bb5318633c1"
+    }
+  },
+  "M20T": {
+    "label": "Mooney M20M",
+    "package": "Mooney-M-20",
+    "credit": [
+      "BARANGER Emmanuel (3D,FDM)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Mooney-M-20/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Mooney-M-20/Models/m20.ac": "2e512678446b495c044c88efdb373bb96be15d767493d07c59ffe1b0e4b248a6",
+      "Mooney-M-20/Models/m20.xml": "51c7bd65b412be5a1384bd19853d4c04049c0d72e3f446a86f75f792df31fda7",
+      "Mooney-M-20/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Mooney-M-20/Models/texture.png": "49373c6c7328fb55e68a10ba2de018785cd15d6d86fe5338e4bec51b26e51b9e"
+    }
+  },
+  "TBM9": {
+    "label": "Daher TBM 930",
+    "package": "TBM-930",
+    "credit": [
+      "BARANGER Emmanuel (3D/FDM)",
+      "Paolo AMOROSO (Upgrades)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/TBM-930/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "TBM-930/Models/tbm930.ac": "d5ca5742d2de58981911706ab939b777b5e7a6839b45013d1872ff5fe96b749c",
+      "TBM-930/Models/tbm930.xml": "89f7d86e80e67216c71315ba28780e77807818f29ff6c166d6788a890e82521a",
+      "TBM-930/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "TBM-930/Models/texture.png": "0a583ab8c08b9a4db9a556165f4db29dc57984410b16a872b3e4ec758a409417"
+    }
+  },
+  "P32R": {
+    "label": "Piper Saratoga",
+    "package": "Piper-PA-32",
+    "credit": [
+      "BARANGER Emmanuel (3D,FDM)",
+      "Archibald VALAFENN (panel)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Piper-PA-32/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Piper-PA-32/Models/pa32.ac": "d560fa5deae571c07efd317dfa45c122758230ce0033c96d8b2739c8d3a8bb06",
+      "Piper-PA-32/Models/pa32.xml": "5c6266adb01ce2e4e02ebf5d596e8d979e92bc45620b7ef5eb907d72b6236c41",
+      "Piper-PA-32/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Piper-PA-32/Models/texture.png": "ef72c137fd7329ae1731ea59bf3923d0ad97516a7c5cf5ca6cafa6c59ff79bbe"
+    }
+  },
+  "C208": {
+    "label": "Cessna 208 Caravan",
+    "package": "Cessna-208-Caravan",
+    "credit": [
+      "Emmanuel BARANGER (3D/FDM)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Cessna-208-Caravan/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Cessna-208-Caravan/Models/caravan.ac": "2d2168c56d5ad8399f37072d825c5ee7963fd1f13e27b5205710cfb9be6515c7",
+      "Cessna-208-Caravan/Models/caravan.xml": "2c23e6fbf6ab45d1ec517b3f997d927e225d427bbcdc5c0fa58ebfc12c909a48",
+      "Cessna-208-Caravan/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Cessna-208-Caravan/Models/texture.png": "1cbf79e6737b3ac6a0da84e56813c2ebbeed70f99c6caf9472b5dcc2a227fabf"
+    }
+  },
+  "C210": {
+    "label": "Cessna 210",
+    "package": "Cessna-210",
+    "credit": [
+      "BARANGER Emmanuel (3D/FDM)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Cessna-210/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Cessna-210/Models/cessna210.ac": "e42a963b49948857f110d085703bae6ef720873a2013454e08b0ad5e79c7fa3f",
+      "Cessna-210/Models/cessna210.xml": "f222719b7d3576fab6ea279d46f8089811d6b9d419ac3edc1e1c7930edddaa03",
+      "Cessna-210/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Cessna-210/Models/texture.png": "bdb319a2a1005a64ce95d67a060f81bed15619536a9dd84377850e97cf593ae8"
+    }
+  },
+  "BE20": {
+    "label": "Beechcraft Super King Air",
+    "package": "Beechcraft-King-Air",
+    "credit": [
+      "BARANGER Emmanuel (3D/FDM)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Beechcraft-King-Air/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Beechcraft-King-Air/Models/kingair.ac": "eb9d3230febe36f6d3fbcffa0cdd1bd716403de142922fedf8655eb204934fae",
+      "Beechcraft-King-Air/Models/kingair.xml": "563957e3767d1314223a425083dd7996b1ddd313f1de67f6c8c024e0700d4de5",
+      "Beechcraft-King-Air/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Beechcraft-King-Air/Models/texture.png": "80e5989804190ca4e527765326101908a12e7d489231c14802a9f67c105efb81"
+    }
+  },
+  "PA18": {
+    "label": "Piper Super Cub",
+    "package": "Piper-PA-18",
+    "credit": [
+      "Emmanuel BARANGER (3D/FDM)",
+      "VonS (FDM)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Piper-PA-18/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Piper-PA-18/Models/pa18.ac": "610cd141ab047b0a52d882aeb0702e84c6675d37013c52c3e027622263695434",
+      "Piper-PA-18/Models/pa18.xml": "9e229129c42a0b5b75e871a4f1cc5c61ffb7186cc57da526f7fd8b3b47719461",
+      "Piper-PA-18/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Piper-PA-18/Models/texture.png": "ac973b0092dd434f3ab7a9df14c91f3879e2a938bb692992f4589cc1abdcc333"
+    }
+  },
+  "FA50": {
+    "label": "Dassault Falcon 50",
+    "package": "Falcon-50",
+    "credit": [
+      "BARANGER Emmanuel (3D,FDM)",
+      "OO-ZVY (System)",
+      "AMOROSO Paolo (3D additions)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Falcon-50/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Falcon-50/Models/falcon50.ac": "bcc180f74f5903d63521886443d58d145f633ecf54c38593f6e67769ac231cde",
+      "Falcon-50/Models/falcon50.xml": "86130ee41487b2947a0b69ed2361ea908fc0f900a9046c7d6d35eb556cfeaa4a",
+      "Falcon-50/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Falcon-50/Models/texture.png": "39b4ec0b4a8fa135fa9d54be4b8208a140ddf1647869bbe5153daae92012fa13"
+    }
+  },
+  "H25B": {
+    "label": "BAe 125",
+    "package": "BAe-125",
+    "credit": [
+      "Emmanuel BARANGER (3D/FDM/Panel)",
+      "Gary BROWN (Liveries)",
+      "Paolo AMOROSO (Liveries)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/BAe-125/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "BAe-125/Models/bae125.ac": "fcb82e5ec5788e82dfef445c95ffb95a677f1d388cf7e1620e05619321121672",
+      "BAe-125/Models/bae125.xml": "f498db4620242d7df9a2b99a4d61d98fe7e09f339424c8c325881d78e2d8e77e",
+      "BAe-125/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "BAe-125/Models/texture.png": "6bc44035354005f353409cb432423897f62687621e2c44e99eb178b44a174f84"
+    }
+  },
+  "P28A": {
+    "label": "Piper PA-28",
+    "package": "Piper-PA-28",
+    "credit": [
+      "Emmanuel Baranger and FlightGear contributors"
+    ],
+    "source": "https://airtraffic.stream/fleet/light-planes-source.zip",
+    "archiveSha256": "be20c958345219f823ad96009954120f6d93a0cb8ef75ee7ac16e4b9733a99fe",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Piper-PA-28/Models/pa28.ac": "b819d6910527c71d7b7297212d4acfc7049807f89a9ca800dc4cd9bf775ca1e9",
+      "Piper-PA-28/Models/pa28.xml": "548cade7cc8915f93ffd66ceb312530d7bfc1b289194ef1d376fc23d9a6cbc7c",
+      "Piper-PA-28/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Piper-PA-28/Models/texture.png": "e9b9077e2766e859ee59f6d31f0e45f1c5cd76df16beab204a5db485637a68c2"
+    }
+  },
+  "SR22": {
+    "label": "Cirrus SR22",
+    "package": "Cirrus-SR22",
+    "credit": [
+      "Emmanuel Baranger and FlightGear contributors"
+    ],
+    "source": "https://airtraffic.stream/fleet/light-planes-source.zip",
+    "archiveSha256": "be20c958345219f823ad96009954120f6d93a0cb8ef75ee7ac16e4b9733a99fe",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Cirrus-SR22/Models/sr22.ac": "8fa8fc70163c73cee15c6958bd641bbeee33402bb63e99f0b62bed392028254d",
+      "Cirrus-SR22/Models/sr22.xml": "e21f2be86e52a4065cab820a8d08fd5e55dcb1f34410db69e94f1d708664d482",
+      "Cirrus-SR22/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Cirrus-SR22/Models/texture.png": "f3542d59c0a000dc68852413179de0f860f3dba003c697ebb5618089d2df80f4"
+    }
+  },
+  "C182": {
+    "label": "Cessna 182 Skylane",
+    "package": "c182s",
+    "credit": [
+      "HHS81 and the FlightGear Cessna 182S contributors, listed in c182s/README.md"
+    ],
+    "source": "https://airtraffic.stream/fleet/light-planes-source.zip",
+    "archiveSha256": "be20c958345219f823ad96009954120f6d93a0cb8ef75ee7ac16e4b9733a99fe",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "c182s/Models/c182s.ac": "9324ba50bf9eb8e2e7215a4b1f5a44b8da2ec782c913d557d70df922daf0f436",
+      "c182s/Models/c182s.xml": "337f4e7ea0ed306ebe41be4cdd037f0eebfa9e93a464e0396e69b14cb83177f2",
+      "c182s/LICENSE": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+      "c182s/Models/Default.png": "c847b6586f8d28f4c96955e40c6edddf1dff456f299e60e0421b10cca84f237e"
+    }
+  },
+  "B77L": {
+    "label": "Boeing 777-200LR / Freighter",
+    "package": "777",
+    "credit": [
+      "Syd Adams, Karla, Justin Smithies, Sidi Liang, Yongfan Li, Valkmjolnir, Lars Van Hattum and the FlightGear 777 contributors in 777/AUTHORS."
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/777/",
+    "license": "GPL-2.0",
+    "terms": "Package LICENSE",
+    "policy": null,
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "777/Models/777-200LR.ac": "14fb39309b2cffbb9c57ccc8ad3f38872a44e90ab5e5c79525d9796ad033d855",
+      "777/Models/777-200LR.xml": "4291d463200e5c51f9bf522719e18be8fb544044354f2f89a76e1bde572e438a",
+      "777/Models/Liveries-300ER/white.png": "acef4fc63b5a1ce8e014901166506e63d066e6d2bf0415110c3394a0ace0f95f",
+      "777/777-200-set.xml": "d6733cbd0d1f082430a5f6e0249e832b40b36c3fc17b763ac3257882c6041672",
+      "777/777-200ER-set.xml": "f1c8d04a90e54a8560ee982f200610d773ddc9ccd940ef0a11e44e57d84c8a15",
+      "777/777-200F-set.xml": "6571083429cccdcccf2b93a0c17fcf435e67b78d4e427a7d00715170ce6739c1",
+      "777/777-200LR-set.xml": "e6d741d38e581669c9f4881d643ccc3e528bc6b2c8bf2e8f63ac2e0e2e552c85",
+      "777/777-300-set.xml": "2ffc6ae93aa7c95ff10b743b52bd8e0d83a5c35aacf8d614d9fcf8a66d1328b9",
+      "777/777-300ER-set.xml": "d77451fce3ab13f351f2857e4f35897233443d5d205b396beed3e9a8ed15ce70",
+      "777/LICENSE": "40575de9c1b12487547aa0b3113c00844aa4071c826cd2c9a09b2852f19cf7a9",
+      "777/AUTHORS": "f95a05569911ba3c90965326fa64dc1839a64898fe5308626b8c56725fc48f8e",
+      "777/Models/Liveries-200LR/ACA-New-livery.png": "c7df07664bc17e212220287e7712c9c798a3867d64c65ac950fe4a8d2195bdf8",
+      "777/Models/Liveries-200LR/ACA-New-livery.xml": "ef4ad6ecfa1b666dc6ce999247690c22198f7ebf4b87331a6724ab24f83e62cc",
+      "777/Models/Liveries-200LR/AIC.png": "95eb4ff8a792b883c1dc6c56bd3023a6cb41d4dce505db027dfa6b878f1dc2f5",
+      "777/Models/Liveries-200LR/AIC.xml": "07eff30715d279732c2edde327a22a4f74ce38637a649d2b6ab7a13b4a4608b3",
+      "777/Models/Liveries-200LR/DAL_N701DN.png": "ccd306c1b3516d5aebf3db02b82f2ee9e5fad6942af93c574331fde7c3932b74",
+      "777/Models/Liveries-200LR/DAL_N701DN.xml": "dceafcbda7f15d71db2a3ec44656110b61708dc325f0e4dc1cc0e6729bea407c",
+      "777/Models/Liveries-200LR/ETH.png": "7e1f6f937be3dab1fa04a288011490642fefcbbbac7a999a9a4dce1a740bdba9",
+      "777/Models/Liveries-200LR/ETH.xml": "4215d439a6ac32eca4091713df804b65cec15c70de5b7642a7e85f96bd128cef",
+      "777/Models/Liveries-200LR/QTR.png": "80f1284ef5fa3a47aecef2436aa7a4c7df98dba2fe89909e7cc47d6a8f2beaa3",
+      "777/Models/Liveries-200LR/QTR.xml": "c6129a1adf70b89c7358568df9988fb04c9b5b34b7b862c5b6c0e4560ba2b509",
+      "777/Models/Liveries-200LR/TUA.png": "a1cf157f339b1b36b0ae155f3913f8dbed193b07c213e32fba821205f833aa08",
+      "777/Models/Liveries-200LR/TUA.xml": "13248bbbac431aacebbaabb7f931f65b98971b6d20ce9e978c82f5391bfbdd7c",
+      "777/Models/Liveries-F/AFR_Cargo.png": "c42e4cc209d8eaeb0defc23a69eadf0274d5d42480ca8b85214658f937f9d5c5",
+      "777/Models/Liveries-F/AFR_Cargo.xml": "e2f3a205420c9e056423af3e9e97e81260e9815965ec6901b3f58f38e7f09417",
+      "777/Models/Liveries-F/BOX.png": "c62002154ad272ee52181d9e65df369261dd0400d4de14684ee03ef0d98846c7",
+      "777/Models/Liveries-F/BOX.xml": "2aae436e4625984f5b816b9e895dbf4340a0dfdc81cf01baf786473a594da924",
+      "777/Models/Liveries-F/CAO.png": "28a64659e50b79c51851a8c82d6c566640cc2734593df7ddd6fe995141bc8ee1",
+      "777/Models/Liveries-F/CAO.xml": "b2029e8b0b81d8ca64c0d9ba8326330dd1183f960de471e6ca8f0c9eae919cfc",
+      "777/Models/Liveries-F/ETD.png": "1a9ec7e5d53fbd5372a4040071b088d96e94231a048d32ddf02638007274a974",
+      "777/Models/Liveries-F/ETD.xml": "db8f7d05b04e9fc3dd81fc162a37042fff70c81b447f98f2a33d97552de8669d",
+      "777/Models/Liveries-F/FDX.png": "e1d4ff348fd28c6ccb4cb04a9e4265ffca4578d53846b57874c00e33915aebff",
+      "777/Models/Liveries-F/FDX.xml": "28effeb1f60f3bf3c4213e81efbd43508b07f7e02df6030d5b1b7d1f9264bf0f",
+      "777/Models/Liveries-F/GEC_new.png": "3eb4554b3d7629d8c2464453240ffe971173ff7348163d8806913812e329d005",
+      "777/Models/Liveries-F/GEC_new.xml": "5dde1ef12a8fe53e1a46497e414db44d13482d02bdaf3074908490c4c09c280f",
+      "777/Models/Liveries-F/LCO.png": "9cda2d03347937efadf49c98d6c823efd58cd623ba599b03ab13324f2a36ffef",
+      "777/Models/Liveries-F/LCO.xml": "396e62631f5a19379320447798821627b0f37e97a503237b03704ed87dad3eff",
+      "777/Models/Liveries-F/SOO.png": "61f3b7bf4ca1311ac13cbfb01b5502dc64eefe3df0b799efb52eb9b612658c32",
+      "777/Models/Liveries-F/SOO.xml": "2b08e885e88d65cae5daa6ff5426b92e7cb28f7d7ddf2ac9ea6b0954aa68846b",
+      "777/Models/Liveries-F/TAY.png": "bc492efcfe00959af89536ddccd8ef5fed1f5ee2015d5f14af1f929a920e6d52",
+      "777/Models/Liveries-F/TAY.xml": "cd90452492d8b1b9656b4b969404545ea6e61e09a1ce9ca63e104c83067de340",
+      "777/Models/Liveries-F/UAES.png": "c7fd32e02a2d0202a663998d37e8a2cf823aef3935c6c9ede2afd2e56ec6b85f",
+      "777/Models/Liveries-F/UAES.xml": "5aac7ee17f236da885059946baf0988097217e9a846e82e2b5e30ff16c3d6656"
+    }
+  },
+  "B772": {
+    "label": "Boeing 777-200 / ER",
+    "package": "777",
+    "credit": [
+      "Syd Adams, Karla, Justin Smithies, Sidi Liang, Yongfan Li, Valkmjolnir, Lars Van Hattum and the FlightGear 777 contributors in 777/AUTHORS."
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/777/",
+    "license": "GPL-2.0",
+    "terms": "Package LICENSE",
+    "policy": null,
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "777/Models/777-200ER.ac": "5e8b7a73de9683774ba8acf3679949fe284b25331c77f3641ee020c10ac20ac8",
+      "777/Models/777-200ER.xml": "5c61d34288d1f2ee346f6aad5b0af0340eae4efd99e1f2fe5b54d44301268b71",
+      "777/Models/Liveries-300ER/white.png": "acef4fc63b5a1ce8e014901166506e63d066e6d2bf0415110c3394a0ace0f95f",
+      "777/777-200-set.xml": "d6733cbd0d1f082430a5f6e0249e832b40b36c3fc17b763ac3257882c6041672",
+      "777/777-200ER-set.xml": "f1c8d04a90e54a8560ee982f200610d773ddc9ccd940ef0a11e44e57d84c8a15",
+      "777/777-200F-set.xml": "6571083429cccdcccf2b93a0c17fcf435e67b78d4e427a7d00715170ce6739c1",
+      "777/777-200LR-set.xml": "e6d741d38e581669c9f4881d643ccc3e528bc6b2c8bf2e8f63ac2e0e2e552c85",
+      "777/777-300-set.xml": "2ffc6ae93aa7c95ff10b743b52bd8e0d83a5c35aacf8d614d9fcf8a66d1328b9",
+      "777/777-300ER-set.xml": "d77451fce3ab13f351f2857e4f35897233443d5d205b396beed3e9a8ed15ce70",
+      "777/LICENSE": "40575de9c1b12487547aa0b3113c00844aa4071c826cd2c9a09b2852f19cf7a9",
+      "777/AUTHORS": "f95a05569911ba3c90965326fa64dc1839a64898fe5308626b8c56725fc48f8e",
+      "777/Models/Liveries-200ER/AAL.png": "6656824eea367784d00d4445c0ac5af6e981f7b7c4751174cfd500214752ea90",
+      "777/Models/Liveries-200ER/AAL.xml": "8df10a91b58d9b8bfff7e6840e516a64201febe336bbff9a84d4dd8b940c52bf",
+      "777/Models/Liveries-200ER/AAR.png": "7d960f633f80bfb92ed6a6d2da3e1f0653b4f6d2608d224d43e2e74b2d8cdd04",
+      "777/Models/Liveries-200ER/AAR.xml": "d4004e5efdb3704f01ab45744bccf339896601a8b7ce9cfa705fbdaeb482c789",
+      "777/Models/Liveries-200ER/AFL.png": "ebb10ddb66d716986c30aa7188719dcdb4b7009f686295a4829572363d7b33ec",
+      "777/Models/Liveries-200ER/AFL.xml": "775aa8cc7dde514a46ac86b865df79a0dc571b53a3eb8a27cf7ee934ffa90591",
+      "777/Models/Liveries-200ER/AFR.png": "6c1877e82ab699a8dd11c8ccfc06310b34f57b83add80546bd5b5e95fa8c8c00",
+      "777/Models/Liveries-200ER/AFR.xml": "1d721e283b4af109c0029e32d06dba3348c40b56048cd80c33e374764e294c8b",
+      "777/Models/Liveries-200ER/AMX.png": "8638c1ee4ce2e33ced3a2f9bae35c094b20ae05695d0427c87a6a1cd2225d3eb",
+      "777/Models/Liveries-200ER/AMX.xml": "9c73e7607bd271886c5416b33ce9151f354e78d7b0790a8e54a770ff1c013789",
+      "777/Models/Liveries-200ER/ANA.png": "7d4b12cb2d8fde88ba52214e06e12d5e68ed71aea3b2af824c64f2bbc0672a96",
+      "777/Models/Liveries-200ER/ANA.xml": "25dfafa3ceeed1de08e9c28bb4409ead3ac5643a966bd9bcd7e6b76eca94126b",
+      "777/Models/Liveries-200ER/ANZ-new.png": "1b78fc053f41b0f45d3c995d2820396a67d022dc4a167ed52539e9947d6ab070",
+      "777/Models/Liveries-200ER/ANZ-new.xml": "41f6f80ee7afee4163a5d947e007c22a0dd31af26572f38508252caab4e4bfbd",
+      "777/Models/Liveries-200ER/AUA.png": "f017a5e97da130420f155ca71c6495947c5b101085f206f24526aa86198f2a22",
+      "777/Models/Liveries-200ER/AUA.xml": "98b477010110b17d3892d1025a1dbd7f0326a28a072e8613feb427f7e118fb78",
+      "777/Models/Liveries-200ER/AZA.png": "03937a73f93f328b6100d3550bc3defdd1466a4d1332d1689531791f554215ab",
+      "777/Models/Liveries-200ER/AZA.xml": "9f99ce19e9843c28a6b7b72c34eab3606c828c4b3fd2f8753bb59248f99de310",
+      "777/Models/Liveries-200ER/BAW-waves.png": "43ac2f496e18d935c3e485bcc10817d32952a8f19018c3311691809090cbcc66",
+      "777/Models/Liveries-200ER/BAW-waves.xml": "f9709dde6b7584cc3b1bcfe427052c36c33c8bee9f76c2b5da58b83360b0edf2",
+      "777/Models/Liveries-200ER/BBC.png": "16657101287e4ec3d32d032ae4497e651103e5ff44f9b12dced21f50e044b7d4",
+      "777/Models/Liveries-200ER/BBC.xml": "8b6ec83f62a48d0e958671d9a75e7932b7d3e0e645431c2998f7eed00d9eba8e",
+      "777/Models/Liveries-200ER/CSN.png": "eb3406273fa64b005d9f631c8b9a0647e6f22625c6bbe08c7510d78c71c05f6c",
+      "777/Models/Liveries-200ER/CSN.xml": "a1999d0c2b9d2f932604cf223cdd6cba0e8194616eed8e8bf71f40a394664146",
+      "777/Models/Liveries-200ER/DTA.png": "100b481f3e8d156f91cdbb54507c4b7437a276ce73ae4ec09f85f768a10d045b",
+      "777/Models/Liveries-200ER/DTA.xml": "94665fe7803f50ddb5262915077d0cfcdd6cf6474956dced177ad45ded9ca74b",
+      "777/Models/Liveries-200ER/EGY.png": "23db289a85f6855e1000cfe2feb47a7a691dd0d76e13f016378a17467731f070",
+      "777/Models/Liveries-200ER/EGY.xml": "024e0d4e5f741e1b31b36b6c343f40d6d91682576a14cea7a3c426df743cf348",
+      "777/Models/Liveries-200ER/ELY.png": "b6bf6e77fa838eed4fa48dc09816e3569f336b883d138530541f06a3dea08652",
+      "777/Models/Liveries-200ER/ELY.xml": "a85e4f1ce2366fd2ce52f0fd6f3dfc2a0d8222dae482a27ce4e5c284b7ab74ab",
+      "777/Models/Liveries-200ER/HVN.png": "9031015157fb20d66e3f83bc410c972668ed8717bab4227af6efb165f9c1775b",
+      "777/Models/Liveries-200ER/HVN.xml": "74fc416477a78f63e3c0285a16aee4fa3dfcad7a67b1add39a9395da857346da",
+      "777/Models/Liveries-200ER/KAC.png": "e5cbf5d4b59501989915e04891cd96af5e5f93e597d1c97f6daf0099756602f1",
+      "777/Models/Liveries-200ER/KAC.xml": "7f00786d80257874df4cf3f72fc09eda4b1fbf95e4bb5e60bc78aacdeea5a9db",
+      "777/Models/Liveries-200ER/KAL.png": "57c4a2ecf9407133696534d8dadaef80db10483b5a3763f8982b5bf9273ffac6",
+      "777/Models/Liveries-200ER/KAL.xml": "e8fc2af05b9b188eaae6012214f1929d0f748f28d29b5867dc08bb9e94af23d0",
+      "777/Models/Liveries-200ER/KLM-New-livery.png": "738e21f047dd57d3302193db03fbd70ee48cfe4d2394cd2317921358cb3422f0",
+      "777/Models/Liveries-200ER/KLM-New-livery.xml": "ac6f873148652bafd522361d2d9eb6584dd0b6760dbec6ff7432d91b2ecc7f6c",
+      "777/Models/Liveries-200ER/KQA.png": "94658ed5688d80917031ba3b26427876292b5f65a549de08d2103212af978372",
+      "777/Models/Liveries-200ER/KQA.xml": "fb3a37e46b013d27e6679a0b66d35f64da12f2a8f738d46150fe7ed42040009c",
+      "777/Models/Liveries-200ER/MAS.png": "3d997c352525505fb6d1f2f67a18e1172fe07873540fc49099f57b211b8ed92a",
+      "777/Models/Liveries-200ER/MAS.xml": "8154479e8ecaf9819ce453f4f5f638e6af0a1123df844d875a13d1bb49c89a54",
+      "777/Models/Liveries-200ER/PIA.png": "6a0c783c14c37935050d823ce4e2a6e5a033a62ba217466ac39d49bc6ef59e88",
+      "777/Models/Liveries-200ER/PIA.xml": "b0c0380badef07a5f052c4e9f682498284ce1af79444592bbd4915b6751874ae",
+      "777/Models/Liveries-200ER/REU.png": "0d2185af4ad5c6bd5feb1d34745f4cde4bed031020fff20b434eac80d88f29e7",
+      "777/Models/Liveries-200ER/REU.xml": "b706ca11fbcae8978c3071ae4f00056aac8028b9861ef308ba7d075776273bd8",
+      "777/Models/Liveries-200ER/SIA-9V-SVK.png": "dca2d8cdb17684942d21707baf691620814fabbffe7e35060fbb4a6b63581acb",
+      "777/Models/Liveries-200ER/SIA-9V-SVK.xml": "99cb7c43d8b968168fe3f8cbded78d6ff6177a35a49ecaa81b7dce49b2d9ccbb",
+      "777/Models/Liveries-200ER/SVA.png": "cdfcb626982b3b56dde8534eb346bc610625193307587b9d374de48636081258",
+      "777/Models/Liveries-200ER/SVA.xml": "b31609f001835b2cb588ecf99d048f5ea45164aa6d55aad1647a46e3f417b869",
+      "777/Models/Liveries-200ER/THA.png": "5307b09cd855fb4e326673baf8f91c679134ff840cbec0921d60ac7d59a72226",
+      "777/Models/Liveries-200ER/THA.xml": "6e13c81e45f804dec4c9e8d72e5f6d5b89842a1d243c4b1da71ad8d8cd2a9b70",
+      "777/Models/Liveries-200ER/TSO.png": "b198b95b3df057225221c0ba6133b64407c75eface5a2dd39548600fea64e8a8",
+      "777/Models/Liveries-200ER/TSO.xml": "a140d738d0aadf4e427c1f29499a6b3a96f683d6c2d14e0ff47edbd0075e7b3a",
+      "777/Models/Liveries-200ER/UAE.png": "2508dc31cd143a271d746afd3d82cadaf21188ea961beab176daebf3fa6eff90",
+      "777/Models/Liveries-200ER/UAE.xml": "8bef2822d6d49a5bfcb0eda39fcb583617ce2515628010947850a3c8b7c3c796",
+      "777/Models/Liveries-200ER/VRG.png": "018ac0a1bbb23759e02381d4f5dcef09b394a08f7fde71dde850a3e4d1889615",
+      "777/Models/Liveries-200ER/VRG.xml": "132822db799f823527ac71dc4b3097362ba06e889291fe8607228336c764b618",
+      "777/Models/Liveries-200/CCA.png": "d5ace4611ceb61822c692bc04f205c0a1151bc3f389b2a19aca5685652d89fc3",
+      "777/Models/Liveries-200/CCA.xml": "2b03c7dd6315cb2abde83436ab17eca5950659560b8cff2475b2bb6392b0c6d0",
+      "777/Models/Liveries-200/CPA.png": "45f2004ef555df94dd011fcaaaac956ac6f58e86777bca662203a02196fb2461",
+      "777/Models/Liveries-200/CPA.xml": "cb7143855da27ed251dc7d2267030edc809810aff92a0e6d06c5845d80babf09",
+      "777/Models/Liveries-200/COA.png": "115afc3a00d0eda55bbf16dbd42861d1ec28feed17be323d2ba396a6cb23d2c9",
+      "777/Models/Liveries-200/COA.xml": "1d0b77045112bcfc8279bdb71d0ee1da826dcdceee88bee2b420f6ee1ed099b4",
+      "777/Models/Liveries-200/DAL.png": "a5aa3c63f10cb8c4898063083a3da44ea8c362b81d74641383cedb36c817def9",
+      "777/Models/Liveries-200/DAL.xml": "8c19e6d38841fb1477e9f84e334762ce0c46bd78644ea279a1fe0cb8cb194b4f",
+      "777/Models/Liveries-200/JAL.png": "8b7e044eea095d2504ed73b1a1b745508a6a6f75a52dda8255d5be2cb46938e8",
+      "777/Models/Liveries-200/JAL.xml": "a60a52339a25a6b29ef27fcc6a9d936d5c14c10eb318fd79acd068df933ca34d",
+      "777/Models/Liveries-200/UAL.png": "07a5213c1a47cb4e2af3db33b8e4a38fc2e2db174c608d8ba2687b305405a886",
+      "777/Models/Liveries-200/UAL.xml": "e68d32f430d61bb1f82b733320c2e48c1e3b18c2ef0bc18180c27bb00e18d185"
+    }
+  },
+  "B77W": {
+    "label": "Boeing 777-300ER",
+    "package": "777",
+    "credit": [
+      "Syd Adams, Karla, Justin Smithies, Sidi Liang, Yongfan Li, Valkmjolnir, Lars Van Hattum and the FlightGear 777 contributors in 777/AUTHORS."
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/777/",
+    "license": "GPL-2.0",
+    "terms": "Package LICENSE",
+    "policy": null,
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "777/Models/777-300ER.ac": "6890c190898dcee0474af5c260c4ccb0707a6ec864419c03894ac19f6c8bbaff",
+      "777/Models/777-300ER.xml": "651b8e890f9ae6d18671d3c534bf00691f3786d1853937b2fca0c7899cdb5586",
+      "777/Models/Liveries-300ER/white.png": "acef4fc63b5a1ce8e014901166506e63d066e6d2bf0415110c3394a0ace0f95f",
+      "777/777-200-set.xml": "d6733cbd0d1f082430a5f6e0249e832b40b36c3fc17b763ac3257882c6041672",
+      "777/777-200ER-set.xml": "f1c8d04a90e54a8560ee982f200610d773ddc9ccd940ef0a11e44e57d84c8a15",
+      "777/777-200F-set.xml": "6571083429cccdcccf2b93a0c17fcf435e67b78d4e427a7d00715170ce6739c1",
+      "777/777-200LR-set.xml": "e6d741d38e581669c9f4881d643ccc3e528bc6b2c8bf2e8f63ac2e0e2e552c85",
+      "777/777-300-set.xml": "2ffc6ae93aa7c95ff10b743b52bd8e0d83a5c35aacf8d614d9fcf8a66d1328b9",
+      "777/777-300ER-set.xml": "d77451fce3ab13f351f2857e4f35897233443d5d205b396beed3e9a8ed15ce70",
+      "777/LICENSE": "40575de9c1b12487547aa0b3113c00844aa4071c826cd2c9a09b2852f19cf7a9",
+      "777/AUTHORS": "f95a05569911ba3c90965326fa64dc1839a64898fe5308626b8c56725fc48f8e",
+      "777/Models/Liveries-300ER/AAL.png": "4c64023e21ffc2941264dc4bc3499759bc4eaaf46fdaab461d63a201ac2a0596",
+      "777/Models/Liveries-300ER/AAL.xml": "92535b4714267dc02b9c7a65a8efd7213c0eddfec0b1ad5fa44e50018e157fe5",
+      "777/Models/Liveries-300ER/ACA-New-livery.png": "26cb4c3eeedc1501435f656d782828f2e1782313908b8dbd15b4f5e5415ee788",
+      "777/Models/Liveries-300ER/ACA-New-livery.xml": "607c81e542607cc55accc7baa3bb131d89687bda268d60b76c353eb46ede5515",
+      "777/Models/Liveries-300ER/AFL.png": "d1c8d88633aff51431cd8880f0fc024c0adedb90fc607346841bbd6f5a048212",
+      "777/Models/Liveries-300ER/AFL.xml": "595be8c769222d89165c614282fa38230e8416c096910f0f1fc60037e1259153",
+      "777/Models/Liveries-300ER/AFR-New-livery.png": "cb6b00a77ac29de3e23229484c92dfa650bb04f80af6ea56117537b14d16e0c5",
+      "777/Models/Liveries-300ER/AFR-New-livery.xml": "6e994a01a6337619bae60876dcb3e24ddcebce30b84245bb02cf500e4b2bf274",
+      "777/Models/Liveries-300ER/ANA.png": "f4ec5b5133169ca862328b2b554b41c1bdd0aac3b63991e3edbe2951e87a2b43",
+      "777/Models/Liveries-300ER/ANA.xml": "f566ce53385a9f00ad23d07e061dc7a43f7f50c6e73953ba83542d4868bcb5a9",
+      "777/Models/Liveries-300ER/ANZ.png": "7c4b7f83eba3d96cfdd7a30ad51e4338e840662adc0a6830a770253a754d742a",
+      "777/Models/Liveries-300ER/ANZ.xml": "1dcb571ee6aaf46af942086459468cdff7cf3e6efd3fa6fa8e0f2b4df424a1a6",
+      "777/Models/Liveries-300ER/BAW.png": "775b46473701e8201bbaac0800a24ecd1d5ed91fc263f9119b88870bbfa814c0",
+      "777/Models/Liveries-300ER/BAW.xml": "909e7747421397e022b1cb584a92eb7823553b7e0f1c15fe177ee820d8a7cda0",
+      "777/Models/Liveries-300ER/CCA.png": "703d9f92f50dc03541c21848be82849d332a0795fd7fa4ff6ce7f7a6e3b034a9",
+      "777/Models/Liveries-300ER/CCA.xml": "53caefc24fe2fb6a37b86f2a293fadf4b2f6aae7d5dacb8b8490c84197ddbcaa",
+      "777/Models/Liveries-300ER/CES.png": "8867857851e1fcc7873e71d7ea0c706d324dce05d90fd7a08d552db1b9534212",
+      "777/Models/Liveries-300ER/CES.xml": "42ec1b2a6fdcc996a94b7003f66d758b13183880c6e06e9c6919162ed69804d7",
+      "777/Models/Liveries-300ER/CPA.png": "712bf4be6b0a0a3a56a48a7b8c83466f48737a7ef5b9f66cacb04bcaee142478",
+      "777/Models/Liveries-300ER/CPA.xml": "06bf841852a63b1638417abca7257b60b4ec1ce3df5317bea291c290cc4e8d01",
+      "777/Models/Liveries-300ER/CSN.png": "a5b5d746e64128433f51bcee10fc4a0a218f0caa19cd0eb6a2ea211c335956f9",
+      "777/Models/Liveries-300ER/CSN.xml": "c0217ad942298ab7cd1ee44aafab5ed0dabd0b4bba4734a466eb39ac0e90c724",
+      "777/Models/Liveries-300ER/DTA.png": "7ab6382d25ddb4845dff8cc6b1cdb80a720730ee3bddb84e243bd0e9bcaa8f10",
+      "777/Models/Liveries-300ER/DTA.xml": "21727e5f7292e561bcd7fb9e79f69a60df44eb3c53934ba80698008d925b945e",
+      "777/Models/Liveries-300ER/ETD.png": "bb591916edd226ee44c68b2167be089d435291e28966ea41d29e68616d3efd76",
+      "777/Models/Liveries-300ER/ETD.xml": "55f9f1435cb71188f48058e271d6bf90a937a38e1efdb9e3b20a728f4b5eb473",
+      "777/Models/Liveries-300ER/EVA.png": "6a2e712730fec9c1a16f81e4f3e75f9e166a8c99279b7625976e1198eee70415",
+      "777/Models/Liveries-300ER/EVA.xml": "1ef1d587d10f567dc82404e0b116048eec7d4000bd429c4925f7c7c3d5e56686",
+      "777/Models/Liveries-300ER/GIA.png": "320aac8d6373cd5ced0b27b05a41bcdb75218fb9847d6d6608d15bbdf3a3b9eb",
+      "777/Models/Liveries-300ER/GIA.xml": "d651ae9ccd8e601c2127d48c259385f00220d3c31faa53c9c2f3e78215a96132",
+      "777/Models/Liveries-300ER/KLM-New-livery.png": "124661fa933343828765ccebdf7c9ae19d1185deee1ec97eb21917edecb4058c",
+      "777/Models/Liveries-300ER/KLM-New-livery.xml": "e28a188a30f8f936d6b8009324edcb75cf005111c9f8cb43519409794acdff8f",
+      "777/Models/Liveries-300ER/MSR.png": "68001e45084157c57aa67d9c8b278c6ff7766438b9c17317c2067b0385612da9",
+      "777/Models/Liveries-300ER/MSR.xml": "b448463946fa9821bee47e88ed1418ddaf9defde5081ec783d39bcdca000f7fe",
+      "777/Models/Liveries-300ER/PIA.png": "d68a13a7f72a35334b10539e84519ef32cbe4e39dae0ce050e19d43dda5136fa",
+      "777/Models/Liveries-300ER/PIA.xml": "34f432031f0911281a21a12724bcadec8e01fb09d3783b54b0e883bb2e9b19cc",
+      "777/Models/Liveries-300ER/QTR.png": "74554bf918d4f83a4c6d01fdb8bad83b02499ff95b569730f74886e2b097f411",
+      "777/Models/Liveries-300ER/QTR.xml": "fb302339d6c10511f663b27ca4435d78a0a57a11d627d07ca5f4791d57e99dcc",
+      "777/Models/Liveries-300ER/REU.png": "2f313a5486469c8106944ca01ae5a2b991be1874cfa4fa4438d7af8761f2d69a",
+      "777/Models/Liveries-300ER/REU.xml": "0c671e9fd1a94be2092926061499a7faa83d98a5a34d5f3e1f08487ad2ed9786",
+      "777/Models/Liveries-300ER/SIA.png": "653fd70ad1a1f41b36f8bd1328ff7021f9bf48fcf09461b8fd347e3c358cafd0",
+      "777/Models/Liveries-300ER/SIA.xml": "e3071fb144bd1e244e4bffe5f8c1db842724101330e40265dbee566331bfde1e",
+      "777/Models/Liveries-300ER/SVA.png": "c48283b6ad296bc9a7cc9852d0cec611453d8a8efca9dad209114a7b94232270",
+      "777/Models/Liveries-300ER/SVA.xml": "56f0625295435bf88296bfe390d427e56a821825e22acb2af1de7d2cf36c7803",
+      "777/Models/Liveries-300ER/SWR.png": "ccbb173946e8478d0c2fbd83cf9d62fdf8f155061c93497051efb56480786410",
+      "777/Models/Liveries-300ER/SWR.xml": "ebd32f35d46b1001f6b6b055ae2502bf3b64b66067988f95b980a436550df614",
+      "777/Models/Liveries-300ER/TAM.png": "80337e19690f919029cd55e6df6e796e2dcdd50df39bb1806ff549aef8ac6468",
+      "777/Models/Liveries-300ER/TAM.xml": "e7284d30873296b38988cf8a54bfecfc102cbbde1ca83d69e87facc5cc0233c4",
+      "777/Models/Liveries-300ER/THY.png": "024de54e69a1301ad9616b3ecd100c88f40a209da3ca0ff69a6928cb873d2883",
+      "777/Models/Liveries-300ER/THY.xml": "7243aa17804a5eadc61c88c53b27118052b158f7575f78d002b958bc13143271",
+      "777/Models/Liveries-300ER/UAE.png": "2cdfc8b7928bee9d88676a5adf9c9f2fb32c2b12fe581099def77ab4aa1b2a1a",
+      "777/Models/Liveries-300ER/UAE.xml": "2659626123c5e62d0c9c2bdf975b01d38bd92da55942bc0dee3724bede43cd24",
+      "777/Models/Liveries-300ER/VOZ.png": "091d8d6c12d9e3877f2b1fe903ccb20197d68289d47ed1ba6fdaa3842ad5455d",
+      "777/Models/Liveries-300ER/VOZ.xml": "385d2181679870e234196eca6df8919787045f3afbf5fc3e9b12953fe6ef326d"
+    }
+  },
+  "BE35": {
+    "label": "Beechcraft Bonanza V35",
+    "package": "fg-beech-v35",
+    "credit": [
+      "flyingfisch, bitwisetech, i4dnf and helijah"
+    ],
+    "source": "https://github.com/flyingfisch/beech-v35/tree/15090d5e2307217f55d912e448738c1344a52665",
+    "license": "GPL-2.0",
+    "terms": "Package LICENSE.md",
+    "policy": null,
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Models/beech35.ac": "89b5a3a207b2f1e4f87bd1b813c6bd73308f6b81666fe423c423cfa5f411e64b",
+      "Models/beech-v35.xml": "947e9092ffc51273ab1b9f3aaf5eae5c80e74ffc784d955befcf024ddffc6023",
+      "Models/Liveries/redstripe.png": "b3b40a4f87a11d0c004beac36e35911a951b245546209519e58de1f752dcacaf",
+      "Models/black.png": "cb2ef8c16ce612b21c1dcf38bbce4b74b4f63f5b1ea339be0858489575cc09b6",
+      "Models/lights.png": "fab272394e8d3c3ed0604366e06fedfb27243784919f897513c9d2bf06468614",
+      "Models/prop.png": "ad6ffc273cdb38d99efd7bcfa38d7d85e2fac418a0d90e411acae2eea23a0d0f",
+      "beech-v35-set.xml": "cda27a12158603cc5ada438352461435e41326062ec7b924340acd60cafab54d",
+      "LICENSE.md": "39db8f9acf036595a2566ea3fe560bc7bd65d8749f088e0f4a4ef2f8a6cb4b34",
+      "CREDITS.md": "7de2a162665b0b2f79ef30efb0b6b273c3ed29325a1c0a0cfc1373776a58e883",
+      "README.md": "aaf2a315d9a56b6bbdf92a50e8add7580efc9bebd0d5281b1b2bfc61102ffb8e"
+    }
+  },
+  "C310": {
+    "label": "Cessna 310A",
+    "package": "c310-family",
+    "credit": [
+      "TheFGFSEagle and contributors to c310-family"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/c310-family/",
+    "license": "GPL-3.0",
+    "terms": "Package LICENSE",
+    "policy": null,
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "c310-family/Models/c310a.ac": "02137f07e5811c07ee29fc5e2751ac8dc0333ae604cadeba50f432213e66a1d8",
+      "c310-family/Models/c310a.xml": "21d56b90751dd21dcb4e303a35b9e87083c183db37825faa0788964cdb586ddf",
+      "c310-family/Models/propeller.png": "071aeff56aca3fdea6db7594477abe4fe1f41053d8124091fd5a92bdef4dbd21",
+      "c310-family/c310a-set.xml": "0effd4c10c05aeb5d2c70c827b82d2c423c3b8ce6cfddc86242d131d2d68a4dd",
+      "c310-family/c310p-set.xml": "f9ff1ac4536ba79582142bd79085ae72c2587b1c8a4afb3a7b178d71fff12377",
+      "c310-family/LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "c310-family/README.md": "9a041e7936fb9b2b389075ca4f2bde16fae29db54e7f1c375019b9110a6a7cdc"
+    }
+  },
+  "C150": {
+    "label": "Cessna 150",
+    "package": "c150",
+    "credit": [
+      "FlightGear c150 contributors"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/c150/",
+    "license": "GPL-2.0-or-later",
+    "terms": "Official FlightGear FGAddon hangar terms. No per-directory notice found. Retain the upstream and verify individual rights before redistribution.",
+    "policy": "https://wiki.flightgear.org/Hangars",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "c150/Models/cessna150.ac": "2c6a63cdb1f33090fa86b88f4ea54837fa76e245eb5ae616b5e1dba03340deb9",
+      "c150/Models/c150.xml": "92b050648a0ca6a9da9a5ec07ee6eb2fef3132c0494a9d03228ef86edbf351d3",
+      "c150/Models/c150.png": "c29bcb256d7b04c7ef31ebbcd2eb46ede6566e30e767db030fbdadd45e2d738d",
+      "c150/c150-set.xml": "8acb56c94f5e772829604272a149b363bc3b30a58aafbcf9d9a1aba7a614b4dc",
+      "c150/fra150l-set.xml": "2da974b477a66ca67508945aa2d49d8eae2d72dc845e32bf58c87a1ebe1d3628",
+      "c150/README.md": "122f63fdcd81af48b8da0c22d5dca4046010dc7cee03505e6fa6cad9d96ef0a8"
+    }
+  },
+  "C750": {
+    "label": "Cessna Citation X",
+    "package": "CitationX",
+    "credit": [
+      "Syd Adams"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/CitationX/",
+    "license": "GPL-2.0-or-later",
+    "terms": "Official FlightGear FGAddon hangar terms. No per-directory notice found. Retain the upstream and verify individual rights before redistribution.",
+    "policy": "https://wiki.flightgear.org/Hangars",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "CitationX/Models/CitationX.ac": "22d6186fd43315fe5db9a6d1a4f18c2fbe0532d13f8c4cf5bdb5d7995cc53451",
+      "CitationX/Models/Citation-X.xml": "6a7bd8b0fbbf98c0557733bf2e80c733dd20fc6f0ba51566e259a5f4444d69aa",
+      "CitationX/Models/livery1.png": "78459e7fb3b928bdb3a12fcb654897d8261ddaefd00444431d7839b5c915ab21",
+      "CitationX/CitationX-set.xml": "84763cfb2792728ed92accad8bb1ee038db8619c24be408f080295b06a4c234d"
+    }
+  },
+  "AT75": {
+    "label": "ATR 72-500",
+    "package": "ATR-72-500",
+    "credit": [
+      "Ryan Miller (3d), Ryan Miller (FDM)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/ATR-72-500/",
+    "license": "GPL-2.0-or-later",
+    "terms": "Official FlightGear FGAddon hangar terms. No per-directory notice found. Retain the upstream and verify individual rights before redistribution.",
+    "policy": "https://wiki.flightgear.org/Hangars",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "ATR-72-500/Models/ATR-72-500.ac": "e29f5e24481d8b38cf6b2cb40b4f5edf118aa78ca5e51f047eae04d9b42199cc",
+      "ATR-72-500/Models/ATR-72-500.xml": "13096fb0b8df787ae7f7089c57ca079e2f6f70a08a94d831cd9454c40ad09898",
+      "ATR-72-500/Models/EXK.png": "4c5017b0838bc74432155c5430badca3048d6af30c0fe708c619c0b2b05f92f7",
+      "ATR-72-500/Models/wheel.png": "b00dfb48488d38488c791c39237432ac3ba1f23ca3db1402fd740d0f8e70d98b",
+      "ATR-72-500/ATR-72-500-set.xml": "92c22dd95344782ae3193903d3f19adb8a46b3375a1398e2c28cfd38e21836e5",
+      "ATR-72-500/Models/ATR-72-500-engine.xml": "0e1191ae0fbdba8fca59ba7eed1d7dc4a880f1aef2e50e848275beae5a9ac163",
+      "ATR-72-500/Models/ATR-72-500-engine.ac": "7a4c2ea210be8b6b51b57f304dc9c00afb273e63efba3c31b8ef00b41c84f6c5",
+      "ATR-72-500/Models/Liveries/EXK.xml": "09593be51e89d10a16eb2495bd1bce07de0db56cabacbf4f8a6a3442ad0cadf2",
+      "ATR-72-500/Models/NZM.png": "481f118b7a18f6a6b148d4fe1a335dfbf49e18b13f7e389335c472529e905941",
+      "ATR-72-500/Models/Liveries/NZM.xml": "22b811bd7bda76fb27ec32a5b540921cf5012d417d1c4bfc375a612b40c114aa"
+    }
+  },
+  "S76": {
+    "label": "Sikorsky S-76C",
+    "package": "Sikorsky-76C",
+    "credit": [
+      "Syd Adams(Model), Maik Justus (FDM)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Sikorsky-76C/",
+    "license": "GPL-2.0-or-later",
+    "terms": "Official FlightGear FGAddon hangar terms. No per-directory notice found. Retain the upstream and verify individual rights before redistribution.",
+    "policy": "https://wiki.flightgear.org/Hangars",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Sikorsky-76C/Models/s76c.ac": "6aad175c42690d42b9f828f3c54a69186f5d5d9c14a815f9876834ac6c7b94f7",
+      "Sikorsky-76C/Models/s76c.xml": "03686e804f525840f6a67feca5c6888fd58bb58a6669dc3c6d0715f7dc5cfeab",
+      "Sikorsky-76C/Models/S76livery.png": "372d2ce495858f1c21ed4469a2cf4f187449d8ccc07a6e2de5435571666f3e1d",
+      "Sikorsky-76C/s76c-set.xml": "220a47ff050993ed4ea86232f5f3c303a03566774398a291cb93acfd2163293b"
+    }
+  },
+  "B06": {
+    "label": "Bell 206 JetRanger",
+    "package": "Bell-206-JetRanger",
+    "credit": [
+      "MOJO (3D)",
+      "BARANGER Emmanuel (3D/FDM)",
+      "Emmanuel Baranger and Bell-206-JetRanger contributors"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Bell-206-JetRanger/",
+    "license": "GPL-2.0",
+    "terms": "Package COPYING",
+    "policy": null,
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Bell-206-JetRanger/Models/jetranger.ac": "a2c61bf85c31c6dcd05acbecb270d11586c794c1701539e52371445f7aa11c82",
+      "Bell-206-JetRanger/Models/jetranger.xml": "c57d9f83a50212e49b3f3206cee8f388f7ac21eda4c11e490c747d8ecd5efd44",
+      "Bell-206-JetRanger/Models/texture.png": "1a7316ab91ffb5840bc4a8aff1c4ad76f7a607b3ef1ac6d8e5f31a3d8671b041",
+      "Bell-206-JetRanger/jetranger-set.xml": "296759462629aad2c32d2f1f43e57df5c0b9d4548156d9ab4760a414e4eacddf",
+      "Bell-206-JetRanger/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Bell-206-JetRanger/Read-Me.txt": "dde917e7a411aed93782971da81f31f735e5b39d774c3c05e8fbe2c538a33608",
+      "Bell-206-JetRanger/Models/Externals/MainRotor/blade.xml": "d2f12ff0ad2e6dba621d56cb35b0684d0c52b249d3dbc7b62ba28dc624112ca7",
+      "Bell-206-JetRanger/Models/Externals/MainRotor/mainrotor.xml": "68ea135ff09351fc4d91bdc81ec86edce43746bdbc153ea95e8808b2b7344342",
+      "Bell-206-JetRanger/Models/Externals/MainRotor/all-mainrotor.xml": "fd3acd79ef2fe67e3c523fb25d56bdc1da795697a8b3878c44eac582cfb56db2",
+      "Bell-206-JetRanger/Models/Externals/MainRotor/mainrotor.ac": "c98860032a2497015ed10f31a2b7cc31514915835c8d196ea327f51cd5dbb989",
+      "Bell-206-JetRanger/Models/Externals/MainRotor/mainrotor.png": "6cf7787eb9fd6538474ac028c1e0a7dfc4b30333012a89014a69ae98a11e61e1",
+      "Bell-206-JetRanger/Models/Externals/MainRotor/blade.ac": "c67fb8efb84065754ed209000a2c8ec7a23e56e392182efc0a9110502d2c4d6c",
+      "Bell-206-JetRanger/Models/Externals/TailRotor/blade.xml": "ba1a2e5488e71b5f22cc6b20a6c0dc1bd91e6f4c0974ca4598dbc8b4021ba467",
+      "Bell-206-JetRanger/Models/Externals/TailRotor/tailrotor.xml": "524383cc834228d57ac0fd7917a8676c11e8937aa242c0aeb2ed7b8f09296b95",
+      "Bell-206-JetRanger/Models/Externals/TailRotor/all-tailrotor.xml": "9325b2f63fe7f33efac21cd178e3e1d3814a8004a44f82ae8bf28b032d48f879",
+      "Bell-206-JetRanger/Models/Externals/TailRotor/tailrotor.ac": "de3504ce19559b351d39a8301cbd93de8db8b281406961aee8567258ed407c65",
+      "Bell-206-JetRanger/Models/Externals/TailRotor/tailrotor.png": "2840758dcddaae725cd863c79cb395285f45afde9d0d24bbe784545588068672",
+      "Bell-206-JetRanger/Models/Externals/TailRotor/blade.ac": "d1ff56d930b3f501871cebfcaa3450f5f752e4c6599858283e7636c4778f52f0"
+    }
+  },
+  "B190": {
+    "label": "Beechcraft 1900D",
+    "package": "b1900d",
+    "credit": [
+      "FlightGear b1900d contributors"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/b1900d/",
+    "license": "GPL-2.0-or-later",
+    "terms": "Official FlightGear FGAddon hangar terms. No per-directory notice found. Retain the upstream and verify individual rights before redistribution.",
+    "policy": "https://wiki.flightgear.org/Hangars",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "b1900d/Models/b1900d.ac": "2cc07cc9fce8b748f49486fc30abe1db071c5e8dff7306b5c1a62364a3651391",
+      "b1900d/Models/B1900D.xml": "d2086dcf84728814aa43289ab505f07338318677772e7c271ab0e40710971cd4",
+      "b1900d/Models/Liveries/ANZ.png": "d820228ee48de631f57c5e30bb14aea2efaa51f97e4a923735e95a5825c3a2d9",
+      "b1900d/Models/chrome-surfaces.png": "2d0cad9bd5a955ca452168f09fdd470e85b20f5eaa8014bb3d332180145ec7e8",
+      "b1900d/b1900d-set.xml": "34710cdad70fc6b764d2e58e363743ec254da841f5804b8980fc62a2a232870e",
+      "b1900d/b1900d-ysm-set.xml": "4963ebab74bfae331956f033fe0996ee70ea31d37242f4243ab6e7cced9e3218",
+      "b1900d/README.md": "e54925d792effae1e5b43ffc0e295a078a027883021d37aede01412fc07c4ec1",
+      "b1900d/Models/Liveries/ANZ.xml": "976b41b378efb29bb84ebef939999860ab5421b7fb4da3a3e26179a9b7a46339",
+      "b1900d/Models/Liveries/GLR.png": "2b703041747aa72e3936f6049594c542cf17c026afc5a02112aedf93ae51dc85",
+      "b1900d/Models/Liveries/GLR.xml": "34fe5000416df01ce744081e72ee6d9ea700d4b6c1f0db69961e1ec9dc32ba3e"
+    }
+  },
+  "DHC6": {
+    "label": "De Havilland Twin Otter",
+    "package": "dhc6",
+    "credit": [
+      "Syd Adams (Initial model), Christian Thiriot (3D, Textures), Bo Lan (Nasal, FDM, Systems), Jonathan Schellhase (3D, Nasal, Systems, Sound, misc), Tim Dicus (Engine upgrade), Simworld2020 (COM/NAV systems), Sascha Reißner (Lights, Radios)",
+      "Syd Adams (Initial model), Christian Thiriot (3D, Textures), Bo Lan (Nasal, FDM, Systems), Jonathan Schellhase (3D, Nasal, Systems, Sound, misc), Simworld2020 (COM/NAV systems), Sascha Reißner (Lights, Radios)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/dhc6/",
+    "license": "GPL-2.0-or-later",
+    "terms": "Official FlightGear FGAddon hangar terms. No per-directory notice found. Retain the upstream and verify individual rights before redistribution.",
+    "policy": "https://wiki.flightgear.org/Hangars",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "dhc6/Models/dhc-6.ac": "c1891ce892b58a8276ded06e32d8b88ea0c879d6a57fb74087ae6aba238cc3fc",
+      "dhc6/Models/DHC6.xml": "f3084d36119830c517fd9af526bdcf453573c2243dc450d2de9bb18bd00a4bc3",
+      "dhc6/Models/paint2-R.png": "50b2246b21ca060a0b16842492804f34e307f141e4252b4fe50f05eb507978d0",
+      "dhc6/dhc6-set.xml": "10ea15c2dd33c06a9dfa1b00bb47a45b17959ef161e38b912b5d07afebb08b44",
+      "dhc6/dhc6F-set.xml": "918a53c8847f47156040e787dc90bbf1b92e1dd3ffa8a179aff694e33dcad7be",
+      "dhc6/dhc6S-set.xml": "03fa8cd52ec362ed1b1dddfb9702837fc21c33ca0908d5c1ebc263fa51e082f9",
+      "dhc6/dhc6jsb-set.xml": "82f95d5a05c10a2b3e83a48ee6d482dabe147abd8dfe15bc94d94e5a1a4715cd",
+      "dhc6/dhc6p-set.xml": "b96dab1657b56d5efbf95a5f993a689e0ca4bdf593c333b15abef335c6056e1c",
+      "dhc6/dhc6pF-set.xml": "7735ee5e8f8c9a3d50affcef045cc6e0340bf2993a30f96e0f28b115da8c6288",
+      "dhc6/dhc6pS-set.xml": "6a820295773e180f6bb410d4aa0777620ca3cc24d6155372d9348f9a02a0bf1f",
+      "dhc6/Models/wheels.xml": "a76f34c2869933a13dc9a13d6896293ab8de56f0d7b1555bd7872f0174e5ca8c",
+      "dhc6/Models/wheels.ac": "86c8bf0c9d950b2f431067eca45078158f1da5a6c87e726d2f10c4df4f3d50a6",
+      "dhc6/Models/Liveries/LOG-R.png": "5ec049b5b3a108c7610b722adc9ab986a6ac55a045169f428c5359c7b0400d36",
+      "dhc6/Models/Liveries/LOG-R.xml": "314f86b31604a00434340b6619f8b4909304f33b5e2342e7e5e1902a525b2b14",
+      "dhc6/Models/Liveries/KBA-R.png": "85bd989c356e4417720645c25fe6d788a4c8c327f3b6401f84227109f8f5d322",
+      "dhc6/Models/Liveries/KBA-R.xml": "bf5de1dc458200ef507a09068191ea292a1b9788a3dc05c91067cf99bc776a0f",
+      "dhc6/Models/Liveries/FXI-R.png": "8a9ccc685ba12c611e90205ac659f93927336692cab68a8fd03046389958235e",
+      "dhc6/Models/Liveries/FXI-R.xml": "5f95a13ff5bd2da6268cd1d5a80673c36f109e25e354c26edabbbc42d9eb02c3"
+    }
+  },
+  "C180": {
+    "label": "Cessna 180 Skywagon",
+    "package": "Cessna-180",
+    "credit": [
+      "BARANGER Emmanuel (3D/FDM)",
+      "VonS (FDM)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Cessna-180/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Cessna-180/Models/cessna180.ac": "b8588f3015a203b6bc19d6058d35bb2031913f063d2d9e17d7299138f006acb2",
+      "Cessna-180/Models/cessna180.xml": "cdb65e7454a7c6df8e8ddd122b9b8f283b2668f78de0ada949574ec8f55721c5",
+      "Cessna-180/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Cessna-180/Models/texture.png": "de4b0acde29095df0e7ef1903dbc03f98504f8c35b844d452d511f03ffc381b7"
+    }
+  },
+  "C195": {
+    "label": "Cessna 195 Businessliner",
+    "package": "Cessna-195",
+    "credit": [
+      "BARANGER Emmanuel (3D/FDM)",
+      "VonS (FDM adjustments)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Cessna-195/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Cessna-195/Models/cessna195.ac": "df133f6432e5a90baf8ff74c0ad7d2e10aea044a58b6f26b496fcc2ef86d0d6d",
+      "Cessna-195/Models/cessna195.xml": "e4dd1c4e9735184b9fa04b92136fd2ffab1a9dd43c2a4aaf67a4a591a5cc7222",
+      "Cessna-195/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Cessna-195/Models/texture.png": "f62406814027e94d667c1f8d9eaac12e723baa0e13e01da990280c804717b861"
+    }
+  },
+  "AA1": {
+    "label": "Grumman American AA-1",
+    "package": "Grumman-American-AA1",
+    "credit": [
+      "BARANGER Emmanuel (3D/FDM)",
+      "VonS (FDM)",
+      "Emmanuel BARANGER (3D/FDM)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Grumman-American-AA1/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Grumman-American-AA1/Models/aa1.ac": "704c80e05e3270fde012b07e4a4131be3fcb1f773cf33f6b25555400f5a23be4",
+      "Grumman-American-AA1/Models/aa1.xml": "1e9f8796c933fa6b30a229e24fa09138459e201ceef4321a82d71717f39bd554",
+      "Grumman-American-AA1/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Grumman-American-AA1/Models/texture.png": "12845139253fe464f05991be04e40a66453e7ecb225c5891ee1686f4b54ee349"
+    }
+  },
+  "PA23": {
+    "label": "Piper PA-23 Apache",
+    "package": "Piper-PA-23",
+    "credit": [
+      "Emmanuel BARANGER (3D/FDM)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Piper-PA-23/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Piper-PA-23/Models/pa23.ac": "e452e3c007d05e677a83db63733777219bca6f13b37b8fa903079bea53809429",
+      "Piper-PA-23/Models/pa23.xml": "b2f9108692498b888514ae6ba3372538c8ab7558da0ba623fae5cc4904cf8dc5",
+      "Piper-PA-23/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Piper-PA-23/Models/texture.png": "9fbc5d7253cda324990413b623ff6742b66b87bbff501e8e68ea7735be8a861e",
+      "pa23/civil.png": "97bed47e3c5613c779b82ffc1d3c217e4131cc85b9725d2ca6c97c7e46b3a888"
+    }
+  },
+  "SIRA": {
+    "label": "Tecnam P2002 Sierra",
+    "package": "Tecnam-P2002-Sierra",
+    "credit": [
+      "Emmanuel BARANGER (3D/FDM)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Tecnam-P2002-Sierra/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Tecnam-P2002-Sierra/Models/p2002.ac": "3de4157352b7876b9302d83962e563ea5d1d7cb26a320c100275514e682fc596",
+      "Tecnam-P2002-Sierra/Models/p2002.xml": "4d7959de0710a9cf117c2a8606f1fc9ab336e8f0b191d789084c5c66948fc154",
+      "Tecnam-P2002-Sierra/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Tecnam-P2002-Sierra/Models/texture.png": "d19ce1b86979c1ca336a602baac7e6d427ffd2a93ca6d437840224c422ec4c8b"
+    }
+  },
+  "P06T": {
+    "label": "Tecnam P2006T",
+    "package": "Tecnam-P2006T",
+    "credit": [
+      "BARANGER Emmanuel (3D/FDM)",
+      "AMOROSO Paolo (addon)",
+      "Paolo Amoroso, Full White paint kit, 2023"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Tecnam-P2006T/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Tecnam-P2006T/Models/p2006t.ac": "1057b2eacefe133420f4fac6fc207f17725fd13a9b62548b8df409002dd28c7a",
+      "Tecnam-P2006T/Models/p2006t.xml": "2c99b33b29cacee9a3b726ab88847cabdd034203da5080d4b98d059a4f9c062d",
+      "Tecnam-P2006T/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Tecnam-P2006T/Models/texture.png": "808520263931a5931bc5cdda18e959f6b60953e5329168c7333f0a51236cba88",
+      "Tecnam-P2006T/Models/Liveries/2048x2048/Full_White.png": "c2111ff5fd84282e8e61a5a4116c4c87b2167c561aa17f11810a5a1be09e8c9a",
+      "Tecnam-P2006T/Models/Liveries/Readme.txt": "43b6398348b71755bb72f8187e86401c5396e5c578fc2d6d71b8d3cfe76dc708",
+      "Tecnam-P2006T/Models/Liveries/Full_White.xml": "71d9d7aa0bed65d735998e05da53b935071c82b6e72a3cbb9ff8cf7468c7a413"
+    }
+  },
+  "TWEN": {
+    "label": "Tecnam P2010",
+    "package": "Tecnam-P2010",
+    "credit": [
+      "BARANGER Emmanuel (3D/FDM)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Tecnam-P2010/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Tecnam-P2010/Models/p2010.ac": "1735055089b02057ef839d36f790032f0dbe4680381faf0e497dd1788424aaaf",
+      "Tecnam-P2010/Models/p2010.xml": "37f974cb33bad4ae0fb9dadccd78077ff1968835a3dfb1c0acca1d2366fda241",
+      "Tecnam-P2010/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Tecnam-P2010/Models/texture.png": "a25f5f5fa7669e5fb9aeaebf6782e8c5e2add3b18e4d227b46efd3c638bfb178"
+    }
+  },
+  "ECHO": {
+    "label": "Tecnam P92 Echo",
+    "package": "Tecnam-P92",
+    "credit": [
+      "BARANGER Emmanuel (3D/FDM/Systems)",
+      "BACON Guillaume (Sounds)",
+      "DE L'HAMAIDE Clement (Systems)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Tecnam-P92/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Tecnam-P92/Models/p92.ac": "979263fe10171b474430c4c242ea13935e53cf4d9dfca24692ba3c5e318cb842",
+      "Tecnam-P92/Models/p92.xml": "c0dfa9b37a2719ac424fd1890115ceaaccecc345207179d026f1b72223521039",
+      "Tecnam-P92/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Tecnam-P92/Models/texture.png": "5c218f79021174f4bfd0c7680154a41f6c37bb868c35a6f951452ac67591bdf0"
+    }
+  },
+  "BE18": {
+    "label": "Beechcraft Model 18",
+    "package": "Beechcraft-C18S",
+    "credit": [
+      "Emmanuel BARANGER (3D/FDM)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/Beechcraft-C18S/",
+    "license": "GPL-2.0",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "Beechcraft-C18S/Models/model18.ac": "fb815857acfaee36e07425826b3cd53fc23a601092585b716020c599acac3c73",
+      "Beechcraft-C18S/Models/model18.xml": "59e883c4d9774ff1250c3553fa8125c142925e10287c460624a92760894192c6",
+      "Beechcraft-C18S/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "Beechcraft-C18S/Models/texture.png": "089097a2fe224729950ca7cdb31a1380c4357f0379f4e6c7a08bbad44a20a773"
+    }
+  },
+  "R22": {
+    "label": "Robinson R22 Beta II",
+    "package": "R22",
+    "credit": [
+      "Syd Adams and Heiko Schulz (HHS), FlightGear R22"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/R22/",
+    "license": "GPL-2.0-or-later",
+    "terms": "GNU GPL v2 or later notice in Models/R22.xml",
+    "policy": "https://wiki.flightgear.org/Hangars",
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "R22/Models/r22.ac": "f8a7012ec011c188d8d07a8cc2bcc34df97aad43e7999d76c8944955356036e9",
+      "R22/Models/R22.xml": "eb2da2cf8806fb25934962c655355f0a231d9c3b310ba653052db9a552423898",
+      "R22/Models/engine.png": "936cf949ea5ef52a1e3d8f13b6f2598cb4c895ce2d12d17fa67e564ffedb4fa8",
+      "R22/Models/paint1.png": "22ca9c5823edff302cf360599bd8cb1a47ff1dce3c9a81c28feae8c4708220a1",
+      "R22/R22-set.xml": "4419bfe435953f7d6e87bdfaf7e20f3557481f4e4f8f28bd238a1d42a9422bc8"
+    }
+  },
+  "R44": {
+    "label": "Robinson R44",
+    "package": "R44",
+    "credit": [
+      "BARANGER Emmanuel (3D/FDM)",
+      "BACON Guillaume (Sounds and Simulation Config)",
+      "paju1986 (Addons)"
+    ],
+    "source": "https://svn.code.sf.net/p/flightgear/fgaddon/!svn/rvr/22010/trunk/Aircraft/R44/",
+    "license": "GPL-2.0",
+    "terms": "Package COPYING",
+    "policy": null,
+    "changes": "Isolated exterior, converted materials and animations to glTF. ",
+    "sources": {
+      "R44/Models/r44.ac": "40e604b66f4aab0380770f54493371c62d92146ef39cb0fc2ced9d47140a6c1c",
+      "R44/Models/r44.xml": "a991d1da6e55444d320dc747294ed08c5ac81f066fca743048654dcaa3a00c8b",
+      "R44/Models/texture.png": "f1c20e0ea91bdad581931539ed2cd2123e31f5b0622ee4989b8df7b8afe058c2",
+      "R44/clipper-set.xml": "efef61fdf9359ca54f758ebc6ff6f66a1e43cbc7afb6f8e1eaa8083fa6aca326",
+      "R44/raven-set.xml": "fd102c21f0ab28cf968d6a1d5ed46aee6cd723d7357e8ae5e60d847839620132",
+      "R44/COPYING": "dcc100d4161cc0b7177545ab6e47216f84857cda3843847c792a25289852dcaa",
+      "R44/Read-Me.txt": "700bf8fca72789f2112febd0b78ffc15e574209c20cb750d3200fe97e01d26aa",
+      "r44/texture.png": "4f2d8ea5b924231c1667ba3c8e2cd0fd7f05d10f082dc3f816272056b9cfa99d",
+      "R44/Models/Externals/MainRotor/blade.xml": "1db445d3e3dbe3fcda9b8eb1607b1e94fc65d013ae9ae973e73ca1dee1635769",
+      "R44/Models/Externals/MainRotor/mainrotor.xml": "49874f23de1d3fa94d3e8e59193a03b4cf1aaf3460d91e1dfddf88c6e43f858f",
+      "R44/Models/Externals/MainRotor/all-mainrotor.xml": "be8304b0c5d7bbda79554f7d241d72b658be0b0f1795ddd5937c03834591bd37",
+      "R44/Models/Externals/MainRotor/mainrotor.ac": "eff38e456883840ec106b901054dcd9bd6052d6def8f7b5bfcfaba8f673c897e",
+      "R44/Models/Externals/MainRotor/mainrotor.png": "dcc3420fe8e3afc4162f161248922f89875c37c2de51163aad757bd32e8e3055",
+      "R44/Models/Externals/MainRotor/blade.ac": "4eb7f0940c4becc765c1332c4ed2ffa085cffb7f8a41fa1d4161428d6469bc9f",
+      "R44/Models/Externals/TailRotor/blade.xml": "11fbc3ee7cc6feaf388ad2f1079ea3bc708295ce9b02bb27a4bab3e72bf8d8dd",
+      "R44/Models/Externals/TailRotor/tailrotor.xml": "7f02839e2dca07e83b4eef78c790be8a8d547d53dcab0db6589c2b4c9c15c58b",
+      "R44/Models/Externals/TailRotor/all-tailrotor.xml": "7a0a475c318283c0b0b0c029a889fb85f960f440c9152c84cd9f1304b476b4c7",
+      "R44/Models/Externals/TailRotor/tailrotor.ac": "6b7c2d936548cc1ca27cb1f54f9cc8a38424ac3dd7e44c074a0ef7e57adfbf10",
+      "R44/Models/Externals/TailRotor/tailrotor.png": "5e227221df08d7538f6e2a3daf8da0155dee184d66cb83dc4a6eb496492020d9",
+      "R44/Models/Externals/TailRotor/blade.ac": "c14b989cf3b3a33f526cea749b81d962436b572cb68bf39a1dc58a32bb30ce23"
+    }
+  }
+}

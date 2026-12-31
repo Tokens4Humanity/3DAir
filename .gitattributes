@@ -1,0 +1,14 @@
+# Preserve hashes of runtime assets even on checkouts with automatic CRLF.
+public/** -text
+src/archive-fittings.json -text
+src/fan-geometry.json -text
+src/landing-gear-index.json -text
+src/editable-types.json -text
+tools/landing-gear-spec.json -text
+public/models/*.glb binary
+public/mechanisms/gear/*.glb binary
+public/fleet/g/*.bin binary
+public/fleet/** linguist-generated=true
+public/data/** linguist-generated=true
+public/paint/** linguist-generated=true
+assets/web.lock.json linguist-generated=true

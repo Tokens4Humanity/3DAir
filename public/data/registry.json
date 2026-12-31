@@ -1,0 +1,28 @@
+{
+  "sources": [
+    {
+      "home": "https://www.faa.gov/licenses_certificates/aircraft_certification/aircraft_registry/releasable_aircraft_download/index.cfm",
+      "url": "https://registry.faa.gov/database/ReleasableAircraft.zip",
+      "masterDate": "2026-12-22",
+      "sha256": "732c1af6c1c6415c826aba56d9b1182179e333da3ce2a01b7db32459fd83c8c3"
+    },
+    {
+      "url": "https://www.deltamuseum.org/docs/site/aircraft-pages/delta-aircraft/delta%27s-a320-fleet-list.pdf",
+      "sha256": "f53e69a94573325b6bbed87b711f6b82ea401448bf6172036c8b57111513047c"
+    },
+    {
+      "url": "https://www.deltamuseum.org/docs/site/aircraft-pages/delta-aircraft/delta_airbus_a330_fleet_list_09-01-2013.pdf",
+      "sha256": "dfef1a82085a13dd6a5ef2e7947717cf643c89a0ba825fd7c043705f1b49d776"
+    },
+    {
+      "url": "https://www.deltamuseum.org/docs/site/aircraft-pages/delta-aircraft/delta%27s-767-fleet-list.pdf",
+      "sha256": "f9818ac231b869063cf95315a87aa0d388665bd0633b9c5ffe64dee4bb2d7fa2"
+    }
+  ],
+  "statusV": 305529,
+  "indexed": 185643,
+  "types": 1995,
+  "engines": 1222,
+  "duplicatesOmitted": 0,
+  "museumCrossChecks": 139
+}

@@ -1,0 +1,27 @@
+name: Contribution review
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  handbook:
+    name: Contributor handbook
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check declarations and file boundaries using the base policy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          for file in check-pr.mjs public-files.mjs; do
+            gh api "repos/$GITHUB_REPOSITORY/contents/tools/community/$file?ref=$BASE" -H 'Accept: application/vnd.github.raw+json' > "$file"
+          done
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" > changed.json
+          node check-pr.mjs changed.json

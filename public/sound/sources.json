@@ -1,0 +1,35 @@
+{
+  "source": "Original Sound effects for 3Dair. Simulated exterior audio, no radio or actual flight audio.",
+  "files": {
+    "intake": {
+      "samples": 834000,
+      "sampleRate": 48000,
+      "sourceSha256": "f0a5cb5efba38836bebbff9d0c9726c049bb214c147a93fd52590c581540021a",
+      "sha256": "af9d82c4aac5f297efb5e9d26af5ff9e7251e802a4690214af1f69f43a3a34f9"
+    },
+    "exhaust": {
+      "samples": 609120,
+      "sampleRate": 48000,
+      "sourceSha256": "7b5f36906e117f305a50219537355d8178123457660d565ca89c64c4c6a1823b",
+      "sha256": "5bedd0eb08ef86355f97e1612b3725c730d40079e4fe36745a219273fd485d59"
+    },
+    "air": {
+      "samples": 643680,
+      "sampleRate": 48000,
+      "sourceSha256": "514a1e10ca88325f90166317b2845043dfcc27de7cfe6dc9273e8f0b54a6f029",
+      "sha256": "9c02074cdc29403b311e4a6936091dec81dbda20c4ed5a9d43075f7764bf3ac2"
+    },
+    "prop": {
+      "samples": 519357,
+      "sampleRate": 48000,
+      "sourceSha256": "c04e3e50feba837fbf8eee8d03a565e4c4466be5b4a68875f5d26ce5b37585cb",
+      "sha256": "3fe09e8eff863ac5de671889a9f3a4ceea93a5d30d717e1e15c0d6cc414195fa"
+    },
+    "rotor": {
+      "samples": 331627,
+      "sampleRate": 48000,
+      "sourceSha256": "a8b19b33acc9a03db617fcf931a2600c9182d095a1d8ae97421de1e0ae30f3ec",
+      "sha256": "c1c16ba804fc4693aee67466d7e7c87d807a83d778ce793db02abf53427d1025"
+    }
+  }
+}

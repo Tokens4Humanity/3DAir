@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>License · 3DAir</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/src/evaluation.css">
+  <link rel="stylesheet" href="/src/license.css">
+</head>
+<body>
+ <main>
+  <nav aria-label="3DAir">
+   <a class="brand" href="/"><img src="/mark.svg" width="26" height="26" alt="">3DAir</a>
+   <a href="/">Map</a>
+   <a href="/fleet.html">Aircraft Lab</a>
+  </nav>
+  <header>
+   <h1>License</h1>
+   <p>Every aircraft you can fly is included on <a href="https://github.com/Tokens4Humanity/3DAir">GitHub</a>. Look up an aircraft and its paint scheme to see what you can reuse and who to credit.</p>
+  </header>
+  <div class="rights">
+   <section aria-labelledby="aircraft">
+    <h2 id="aircraft">Aircraft and liveries</h2>
+    <label class="search"><i data-lucide="search"></i><input id="query" type="search" aria-label="Search aircraft and liveries" placeholder="Aircraft, airline or type code" autocomplete="off" spellcheck="false"></label>
+    <div id="filters" role="group" aria-label="Filter aircraft licenses">
+     <button data-filter="all" aria-pressed="true">All</button>
+     <button data-filter="v2" aria-pressed="false">GPLv2</button>
+     <button data-filter="v3" aria-pressed="false">GPLv3</button>
+     <button data-filter="photo" aria-pressed="false">Photo credits</button>
+     <button data-filter="brand" aria-pressed="false">3DAir branding</button>
+     <button data-filter="editable" aria-pressed="false">Blender files</button>
+     <button data-filter="review" aria-pressed="false">Check source</button>
+    </div>
+    <div id="context" hidden><span id="hint"></span> <a href="/license.html" id="reset">Show all aircraft</a></div>
+    <p id="result" role="status">Reading aircraft credits…</p>
+    <div id="directory"></div>
+    <noscript><p>Browse the <a href="/data/catalog.json">base catalog</a>, <a href="/fleet/credits.json">fleet credits</a>, <a href="/data/ga-credits.json">FlightGear packages</a> and <a href="/data/reference-credits.json">profile records</a>.</p></noscript>
+   </section>
+   <aside aria-label="Reuse and access">
+    <div>
+     <h2>Open aircraft</h2>
+     <p>GPL terms allow commercial use. When you distribute a model, keep the credits and license notices, include the required source and license changes under the applicable terms. A + means “or later.”</p>
+     <p><a href="/models/GPL-2.0.txt">GPLv2</a> · <a href="/models/GPL-3.0.txt">GPLv3</a> · <a href="https://github.com/Tokens4Humanity/3DAir/blob/main/docs/AIRCRAFT-RIGHTS.md">Build sources</a></p>
+    </div>
+    <div id="restricted">
+     <h2>Tokens4Humanity terms</h2>
+     <p>No complete aircraft is listed as exclusively ours. Our restrictions cover the 3DAir brand, independent server and tools, and original private work where we hold the rights.</p>
+     <p>Our independent code is for local, noncommercial evaluation and contributions. Other uses require written permission. <a href="https://github.com/Tokens4Humanity/3DAir/blob/main/LICENSE.md">Read the terms</a></p>
+    </div>
+    <div>
+     <h2>Editable Blender files</h2>
+     <p><a href="/license.html?filter=editable">Browse the collection</a> before you apply. Ask Tokens4Humanity for permission before downloading, copying, modifying or sharing proprietary scenes. Open <a href="https://huggingface.co/datasets/tokens4humanity/3DAir">Hugging Face</a> after approval.</p>
+     <p><a href="https://tokens4humanity.com/datasets">Request access</a> · <a href="https://github.com/Tokens4Humanity/3DAir/blob/main/BLENDER-LICENSE.md">Blender terms</a></p>
+    </div>
+    <div>
+     <h2>Website and data</h2>
+     <p>The browser client uses <a href="/models/GPL-3.0.txt">GPLv3</a>. Airline names and logos belong to their owners. Scenery, flight data and artwork have <a href="https://github.com/Tokens4Humanity/3DAir/blob/main/THIRD_PARTY.md">separate terms</a>.</p>
+    </div>
+   </aside>
+  </div>
+ </main>
+ <script type="module" src="/src/license.js"></script>
+</body>
+</html>

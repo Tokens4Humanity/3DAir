@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>3DAir · Live flight tracker</title>
+<link rel="icon" href="/mark.svg"/>
+<link rel="stylesheet" vite-ignore href="/cesium/Widgets/widgets.css"/>
+<link rel="stylesheet" href="/src/style.css"/>
+</head>
+<body>
+<main id="viewer">
+ <section id="map" aria-label="Satellite flight map"></section>
+ <div id="world"><div id="earth"></div><canvas id="airframe"></canvas><div id="landmarks" aria-hidden="true"></div><div id="orbit" tabindex="-1" aria-label="Drag or use arrow keys to orbit. Scroll to zoom, Shift-drag to pan, double-click to reset"></div></div>
+ <div id="credits"></div>
+ <section class="hud map-only" id="searchBox">
+  <form id="lookup" class="glass">
+   <button id="brand" type="button" aria-label="3DAir home"><img src="/mark.svg" alt=""/>3DAir</button>
+   <i data-lucide="search"></i><input id="query" type="search" autocomplete="off" spellcheck="false" aria-label="Find a flight, registration or region" placeholder="Flight, registration or place" maxlength="48" aria-controls="matches" aria-expanded="false" role="combobox" aria-autocomplete="list"/>
+   <button class="icon" id="settings" title="Map options" aria-label="Map options" type="button"><i data-lucide="sliders-horizontal"></i></button>
+  </form>
+  <div id="matches" class="glass drop" role="listbox" hidden></div>
+  <div id="options" class="glass drop" hidden>
+   <label><span>Show flights without 3D models</span><input type="checkbox" id="allTraffic"/></label>
+   <label><span>Show callsigns</span><input type="checkbox" id="labels"/></label>
+   <label><span>Separate overlapping planes</span><input type="checkbox" id="spacing" checked/></label>
+   <label><span>Show recent flight paths</span><input type="checkbox" id="trails" checked/></label>
+   <button id="library"><i data-lucide="plane"></i>Aircraft library</button>
+   <button id="requests"><i data-lucide="box"></i>Missing models</button>
+   <button id="replay"><i data-lucide="history"></i>Recorded flights</button>
+   <button id="evaluation"><i data-lucide="link"></i>Flight tests</button>
+   <button class="about"><i data-lucide="info"></i>Data and attribution</button>
+  </div>
+ </section>
+ <div class="hud glass stack map-only" id="mapButtons">
+  <button class="icon" id="plus" aria-label="Zoom in" title="Zoom in"><i data-lucide="plus"></i></button>
+  <button class="icon" id="minus" aria-label="Zoom out" title="Zoom out"><i data-lucide="minus"></i></button>
+  <button class="icon" id="regions" aria-label="Choose a region" title="Choose a region"><i data-lucide="earth"></i></button>
+ </div>
+ <div id="hover" hidden></div>
+ <button id="live" class="map-only glass hud about"><span class="dot"></span><span id="feed">Connecting</span><span id="area"></span></button>
+ <footer id="sources" class="map-only">
+  <span><a href="https://www.adsb.lol/" target="_blank" rel="noopener">adsb.lol</a> · <a href="https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9" target="_blank" rel="noopener" id="esri">Esri World Imagery</a> · <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a> · <a id="license" href="/license.html">License</a></span>
+  <div id="footerLinks">
+   <a id="lab" href="/fleet.html"><i data-lucide="box"></i>Aircraft Lab</a>
+   <a id="creator" href="https://tokens4humanity.com/" target="_blank" rel="noopener noreferrer" aria-label="Created by Tokens4Humanity">
+    Created by <span class="t4h-globe" aria-hidden="true"></span><span class="t4h-name">Tokens4Humanity</span>
+   </a>
+  </div>
+ </footer>
+ <button class="hud glass" id="back" hidden><i data-lucide="arrow-left"></i>Map</button>
+ <div id="flightTools" class="hud glass flight-only">
+  <button id="sound" class="icon" aria-label="Enable sound" title="Enable sound (M)"></button>
+  <button id="view" class="icon" aria-label="Camera views" title="Camera views"><i data-lucide="camera"></i></button>
+  <button id="layers" class="icon" aria-label="World and aircraft settings" title="World and aircraft settings"><i data-lucide="layers"></i></button>
+  <button id="expand" class="icon" aria-label="Toggle fullscreen" title="Fullscreen"><i data-lucide="maximize"></i></button>
+ </div>
+ <div id="cameras" class="hud glass drop" hidden>
+  <button data-camera="front"><i data-lucide="rotate-ccw"></i>Front quarter</button>
+  <button data-camera="side"><i data-lucide="move-horizontal"></i>Side</button>
+  <button data-camera="tail"><i data-lucide="plane"></i>Chase</button>
+  <button data-camera="above"><i data-lucide="arrow-down"></i>Above</button>
+  <button id="inspect" aria-pressed="false"><i data-lucide="scan"></i><span id="inspectTitle">Inspect exterior</span></button>
+  <button id="exterior" title="Open this aircraft in a new tab"><i data-lucide="box"></i>View in library</button>
+  <button id="copy"><i data-lucide="link"></i>Copy view link</button>
+  <button id="clean"><i data-lucide="eye-off"></i>Hide controls <small>H</small></button>
+ </div>
+ <div id="sceneSettings" class="hud glass drop" hidden>
+  <label><span>Scenery</span><select id="scenery"><option value="photo">Google 3D</option><option value="terrain">Terrain + buildings</option></select></label>
+  <label><span>Sunlight</span><select id="lighting"><option value="local">Flight time</option><option value="day">Daylight</option><option value="golden">Golden hour</option><option value="night">Night</option></select></label>
+  <label><span>Volume</span><input id="engineVolume" type="range" min="0" max="100" step="1" value="38"/></label>
+  <label><span>Aircraft paint</span><input type="checkbox" id="paint" checked/></label>
+  <label><span>Estimated clouds</span><input type="checkbox" id="clouds" checked/></label>
+  <label><span>Water reflections</span><input type="checkbox" id="water" checked/></label>
+  <label id="trafficChoice"><span>Nearby aircraft</span><input type="checkbox" id="nearby" checked/></label>
+  <label title="Toggle the overhead view (O)"><span>360° overhead view</span><input type="checkbox" id="showOverview" aria-controls="overview" aria-keyshortcuts="O" checked/></label>
+  <label id="activityChoice" title="Inspect Google 3D tile reuse (T)"><span>Tile activity</span><input type="checkbox" id="showActivity" aria-controls="tileActivity" aria-keyshortcuts="T"/></label>
+  <label><span>Names and distances</span><input type="checkbox" id="names3d"/></label>
+  <label><span>4K rendering</span><input type="checkbox" id="quality" checked/></label>
+  <label title="Auto keeps 4× at native resolution and on paused flights. With a supersampled image in motion it uses FXAA alone on terrain."><span>Terrain edges</span><select id="edges"><option value="auto">Auto</option><option value="4">Always 4×</option></select></label>
+  <button class="about"><i data-lucide="info"></i>Flight data and credits</button>
+ </div>
+ <button class="hud glass" id="restoreOverview" aria-label="Show 360° overhead view" aria-controls="overview" aria-keyshortcuts="O" title="Show overhead view (O)" hidden><i data-lucide="globe"></i>360°</button>
+ <section id="globeTrial" aria-labelledby="globeCount" hidden>
+  <h2 id="globeCount">Preparing the globe…</h2>
+  <p id="globeStatus">Flight view off</p>
+  <button id="revealFlight" disabled>Show flight view</button>
+ </section>
+ <section id="tileActivity" class="hud glass" aria-labelledby="tileHeading" hidden>
+  <div class="tileHeader">
+   <h2 id="tileHeading">Tile activity</h2>
+   <button id="activityInfo" class="icon" aria-label="Explain tile measurements" aria-expanded="false" aria-controls="tileHelp" title="How to read this test"><i data-lucide="info"></i></button>
+   <button id="closeActivity" class="icon" aria-label="Close tile activity" title="Close tile activity (T)"><i data-lucide="x"></i></button>
+  </div>
+  <dl></dl>
+  <p id="tileHelp" hidden></p>
+  <div class="tileActions">
+   <button id="tileTest">Turn 180°</button>
+   <a id="globeTest" href="?replay=RPA5753&amp;t=132&amp;sun=day&amp;pause=1&amp;tiles=globe" target="_blank" rel="noopener" title="Open a fresh scene with only the globe. Replays start paused.">Globe test<i data-lucide="arrow-up-right"></i></a>
+  </div>
+ </section>
+ <div id="overview" class="hud" hidden>
+  <button id="lookAround" aria-label="Select a direction on the north-up map or use arrow keys. Press Enter to look down on the plane." title="Choose a direction. Click the plane to look straight down. North is up.">
+   <svg class="sector" viewBox="-50 -50 100 100" aria-hidden="true">
+    <path d=""/>
+   </svg>
+   <span class="north" aria-hidden="true">N</span>
+   <span class="ship" aria-hidden="true"><canvas></canvas><svg viewBox="-16 -16 32 32"><path d="M0 -15 C1.2 -15 2 -12 2 -10 L2 -4 13 3 13 5 2 2 1.5 9 5 12 5 13.5 0 12 -5 13.5 -5 12 -1.5 9 -2 2 -13 5 -13 3 -2 -4 -2 -10 C-2 -12 -1.2 -15 0 -15Z"/></svg></span>
+  </button>
+  <button id="sizeOverview" aria-label="Enlarge overhead view" title="Enlarge overhead view" aria-pressed="false"><i data-lucide="maximize-2"></i><i data-lucide="minimize-2"></i></button>
+  <button id="dismissOverview" aria-label="Hide overhead view" title="Hide overhead view (O)" aria-keyshortcuts="O"><i data-lucide="x"></i></button>
+ </div>
+ <section class="hud flight-only glass" id="card">
+  <div class="summary">
+   <div><h1 id="call"></h1><p id="detail"></p><p id="modelNotice" role="status" hidden></p><p id="route" title="Possible historical route for this callsign. Live positions come from the aircraft." hidden></p></div>
+   <button id="fold" class="icon" title="Toggle flight details" aria-label="Toggle flight details"><i data-lucide="chevron-down"></i></button>
+  </div>
+  <div class="readings"><div><span id="altLabel">Altitude</span><strong id="alt"></strong></div><div>Ground speed<strong id="speed"></strong></div><div>Track<strong id="track"></strong></div></div>
+  <div id="flightNote"></div>
+  <div id="playback" hidden><button class="icon" title="Play or pause" aria-label="Play or pause" id="pause"><i data-lucide="pause"></i></button><input id="scrub" aria-label="Replay position" type="range" min="0" max="1" value="0" step=".001"/><span id="elapsed"></span></div>
+ </section>
+ <div class="hud glass" id="message" role="status" hidden></div>
+ <dialog id="info" class="glass">
+  <div class="summary"><h2>About this view</h2><button class="icon" id="close" aria-label="Close"><i data-lucide="x"></i></button></div>
+  <details id="flightStats" hidden>
+   <summary>Rendering and signal</summary>
+   <dl></dl>
+   <p>Snapshot taken when you opened this view.</p>
+  </details>
+  <p id="flightInfo"></p>
+  <p>Data from <a href="https://www.adsb.lol/docs/open-data/api" target="_blank">adsb.lol</a> under <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank">ODbL 1.0</a>. Each map request covers up to 250 nautical miles. Air mode follows the selected transponder and checks more often near the ground. Estimates stop after at most 35 seconds. On short final the view can trail by one report while it moves between observed positions. A ground report confirms the aircraft is on the surface. Speed and track can remain those of the last report.</p>
+  <p>Mean sea level (MSL) estimates use GPS height above the WGS84 ellipsoid and the EGM96 geoid. Pressure altitude is shown when GPS height is unavailable. Cesium World Terrain and <a href="https://ourairports.com/data/" target="_blank">OurAirports</a> runway data help estimate clearance. The displayed altitude is independent of the camera’s ground limit. Heading, bank, pitch, gear and flaps may be inferred. For visualization only.</p>
+  <p>Aircraft metadata, airline codes and possible routes from <a href="https://www.adsbdb.com/" target="_blank">adsbdb</a>. A route is a historical callsign match checked against the track. It can change between flights. Paint follows the inferred operating airline. Some schemes and painted registrations are historical. The model may differ in engines, wing tips or configuration. Family substitutes are labeled.</p>
+  <p><a href="/license.html" target="_blank" rel="noopener">License by aircraft and paint</a> · <a href="https://github.com/Flightradar24/fr24-3d-models" target="_blank">FlightGear aircraft via Flightradar24</a> and <a href="https://github.com/FGMEMBERS" target="_blank">FGMEMBERS paints</a>, adapted for 3DAir. <a href="/models/GPL-2.0.txt" target="_blank">GPLv2</a> · <a href="/models/GPL-3.0.txt" target="_blank">GPLv3</a> · <a href="/data/catalog.json" target="_blank">Source index</a> · <a href="/marks/credits.json" target="_blank">Airline artwork</a></p>
+  <p>Detailed exteriors and airline paint adapted from <a href="https://github.com/LiveSFO/fleet-source/releases/tag/index-2026-12-25" target="_blank">LiveSFO and FlightGear</a>. <a href="/fleet/credits.json" target="_blank">Model, artist and photo credits</a></p>
+  <p>US registration and engine details from the <a href="https://www.faa.gov/licenses_certificates/aircraft_certification/aircraft_registry/releasable_aircraft_download/" target="_blank">FAA</a>, matched by N-number and transponder. <a href="/data/registry.json" target="_blank">Registry and Delta Museum sources</a>. Brazilian aircraft specifications are adapted from the <a href="https://sistemas.anac.gov.br/dadosabertos/Aeronaves/RAB/" target="_blank">Registro Aeronáutico Brasileiro</a> published by ANAC. <a href="/data/br-registry.json" target="_blank">Matching details</a></p>
+  <p>Some regional liveries use <a href="/data/tails.json" target="_blank">dated registration references</a>. Operators and aircraft paint can change.</p>
+  <p>Additional <a href="/data/ga-credits.json" target="_blank">FlightGear aircraft</a> and <a href="/data/reference-credits.json" target="_blank">measured exterior models</a> include public dimensions and representative details. The 717 is modeled from Boeing airport planning references. Aircraft and airline marks belong to their owners.</p>
+  <p>Nearby traffic shows up to three available models within 16 km of a live flight. The optional labels show aircraft within 24 km by slant distance, and places by surface distance. Aircraft positions are estimates. Stale reports disappear after 35 seconds. A cloud or ridge may hide the actual place. Names of towns, mountains and volcanoes from <a href="https://www.geonames.org/" target="_blank">GeoNames</a> (CC BY 4.0, filtered) and airport positions from <a href="https://ourairports.com/data/" target="_blank">OurAirports</a>.</p><p>Geowatch satellite renderer · <a href="/vendor/NOTICE" target="_blank">Credits</a> · <a href="/vendor/LICENSE" target="_blank">Apache 2.0</a> · <a href="/vendor/licenses.txt" target="_blank">Leaflet and Inter</a></p>
+  <p>Esri World Imagery, Maxar, Earthstar Geographics and the GIS User Community. Google Maps supplies the photorealistic ground and buildings via Cesium ion. The alternate view uses Cesium World Terrain, Esri imagery and OpenStreetMap buildings. 3DAir renders the aircraft, sky and optional daylight water reflections. The water surface uses independent OpenStreetMap coastlines and estimated wind. Imagery and wave patterns are not live. The sun direction follows the flight time unless overridden. City glow uses <a href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/" target="_blank">NASA Earth Observatory’s Black Marble 2016</a> (VIIRS, Suomi NPP, NASA and NOAA). Individual lights are illustrative. Nearby routes use <a href="https://docs.overturemaps.org/attribution/" target="_blank">© OpenStreetMap contributors, Overture Maps Foundation</a> (ODbL). The <a href="/data/coasts/index.json" target="_blank">land mask</a> uses <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a> via osmdata.openstreetmap.de (ODbL) and lakes from Natural Earth. Cloud shapes and thickness are estimates. Nearby <a href="https://aviationweather.gov/data/api/" target="_blank">NOAA airport reports</a> supply cloud bases and visibility when available. Replays use reports and hourly weather saved for the flight time. Regional forecasts from <a href="https://open-meteo.com/" target="_blank">Open-Meteo</a> (CC BY 4.0).</p>
+ </dialog>
+</main><script type="module" src="/src/main.js"></script>
+</body></html>

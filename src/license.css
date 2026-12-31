@@ -1,0 +1,72 @@
+:root{--accent:#134fce}
+header{margin-bottom:38px;max-width:665px}
+.rights{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:clamp(38px,6.6vw,84px);align-items:start}
+.rights h2{font-size:21px}
+.search{max-width:none;margin:20px 0 11px}
+aside{display:block;position:static;font-size:15px}
+aside>div+div{margin-top:24px;padding-top:23px;border-top:1px solid var(--line)}
+aside a{color:var(--blue)}
+.rights aside h2{font-size:19px}
+aside p{line-height:1.55}
+#filters{display:flex;flex-wrap:wrap;gap:3px;margin:0 0 18px -3px}
+#filters button{font-family:inherit;font-weight:550;font-size:14px;line-height:1.35;color:#475a74;padding:8px 10px}
+#filters button[aria-pressed=true]{background:#eaf1ff;color:#124ec3}
+#context{line-height:1.5;font-size:14px;color:var(--muted);margin:0 0 17px}
+#context a{display:inline-block;margin-left:4px}
+#result:empty{margin:0}
+#directory{border-bottom:1px solid var(--line)}
+details{min-width:0}
+summary{display:flex;align-items:center;gap:14px;cursor:pointer;list-style:none;padding:17px 0;overflow-wrap:anywhere}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin:0 5px 3px 1px;color:#516482;flex:none}
+details[open]>summary::after{transform:rotate(225deg);margin-block:4px 0}
+summary:hover b,details[open]>summary b{color:var(--blue)}
+summary:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.frame{border-top:1px solid var(--line)}
+.icao{flex:0 0 48px;font:600 14px/1.35 ui-monospace,SFMono-Regular,Consolas,monospace;color:#566984}
+summary b{font-size:16px;letter-spacing:-.018em;font-weight:620;line-height:1.35;flex:1}
+.summary-terms{color:#4b617e;font-size:13px;font-weight:520;max-width:39%;text-align:right}
+.contents{margin:0 0 17px 9px;border-left:2px solid #dfe9fb;padding-left:22px}
+.variant+.variant{border-top:1px solid #ebeff5}
+.variant summary{padding:13px 0}
+.variant summary b{font-size:15px;font-weight:550}
+.variant[open]>summary{padding-bottom:5px}
+.variant-links{display:flex;gap:8px 17px;flex-wrap:wrap;margin:15px 0 2px}
+.record{font-size:14px;overflow-wrap:anywhere;padding:0 0 16px}
+.record p{margin:8px 0 0}
+.record .role{font-weight:620;color:#283952}
+.record p.status{background:#fff6e6;color:#684412;padding:11px 14px;border-radius:8px}
+.record .origin{font-size:14px}
+.record a:hover{text-underline-offset:2px}
+.record .file{font:13px ui-monospace,SFMono-Regular,Consolas,monospace}
+#directory .info{font-size:14px;line-height:1.5;margin:0 0 9px}
+@media(min-width:901px){
+ aside{position:sticky;top:24px}
+}
+@media(max-width:900px){
+ .rights{grid-template-columns:minmax(0,1fr) 245px;gap:32px}
+ aside,.rights aside a{font-size:14px}
+ #filters{gap:1px}
+ #filters button{font-size:13px;padding:8px}
+ summary{gap:9px}
+}
+@media(max-width:750px){
+ .rights{display:flex;flex-direction:column;gap:23px}
+ .rights section{order:2;width:100%}
+ header{margin-bottom:22px}
+ .rights aside{margin:0;display:block;width:100%;border-block:1px solid var(--line)}
+ .rights aside>div{padding:0 0 15px;margin-top:14px}
+ .rights aside>div+div{margin-top:0;padding-top:14px}
+ .rights aside h2{font-size:16px}
+ aside p{line-height:1.42;margin-top:6px}
+ .rights aside .compact-title{display:block}
+ .compact-title summary{padding:0}
+ .compact-title summary b{font-size:16px}
+ .contents{padding-left:12px;margin-left:3px}
+ summary{padding:16px 0}
+ .icao{flex-basis:39px;font-size:13px}
+ summary b{font-size:15px}
+ .summary-terms{font-size:12px;max-width:32%}
+ .variant summary b{font-size:14px}
+ .search{margin-top:14px}
+}

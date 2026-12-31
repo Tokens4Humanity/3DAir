@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8"/>
+ <meta name="viewport" content="width=device-width, initial-scale=1"/>
+ <meta name="referrer" content="strict-origin-when-cross-origin">
+ <title>Missing models · 3DAir</title>
+ <link rel="icon" href="/mark.svg"/>
+ <link rel="stylesheet" href="/src/requests.css"/>
+</head>
+<body>
+ <main>
+  <nav aria-label="3DAir">
+   <a href="/"><img src="/mark.svg" alt=""/>3DAir</a>
+   <a href="/fleet.html"><i data-lucide="plane"></i>Aircraft library</a>
+  </nav>
+  <div class="top">
+   <h1>Missing models</h1>
+   <button id="export" disabled><i data-lucide="download"></i>Export CSV</button>
+  </div>
+  <p>Requests from the flight map and aircraft library, ranked by how often each was selected on this server.</p>
+  <div class="tools">
+   <div role="group" aria-label="Request type">
+    <button data-view="model" aria-pressed="true">Aircraft</button>
+    <button data-view="paint" aria-pressed="false">Paint</button>
+    <button data-view="load" aria-pressed="false">Load errors</button>
+   </div>
+   <label><i data-lucide="search"></i><input id="filter" type="search" placeholder="Search aircraft" aria-label="Filter requests" autocomplete="off" spellcheck="false"/></label>
+  </div>
+  <table hidden>
+   <thead><tr><th>Requested aircraft</th><th id="other">Shown in 3D</th><th>Selections</th><th>Last selected</th></tr></thead>
+   <tbody id="results"></tbody>
+  </table>
+  <section id="empty" role="status"><h2>Loading requests…</h2><p></p><a href="/" hidden>Open flight map</a></section>
+ </main>
+ <script type="module" src="/src/requests.js"></script>
+</body>
+</html>

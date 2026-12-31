@@ -1,0 +1,489 @@
+{
+ "N105HQ": {
+  "type": "E75L",
+  "id": "A01805",
+  "operatedBy": "RPA",
+  "paint": "AAL",
+  "url": "https://www.jetphotos.com/photo/12310991",
+  "checked": "2026-12-26"
+ },
+ "N108HQ": {
+  "type": "E75L",
+  "id": "A0232A",
+  "operatedBy": "RPA",
+  "paint": "AAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-175-n108hq-american-eagle/3801ql",
+  "checked": "2026-12-26"
+ },
+ "N135HQ": {
+  "type": "E75L",
+  "id": "A08E82",
+  "operatedBy": "RPA",
+  "paint": "AAL",
+  "url": "https://www.jetphotos.com/photo/11808976",
+  "checked": "2026-12-26"
+ },
+ "N138HQ": {
+  "type": "E75L",
+  "id": "A099A7",
+  "operatedBy": "RPA",
+  "paint": "AAL",
+  "url": "https://www.jetphotos.com/photo/12229137",
+  "checked": "2026-12-26"
+ },
+ "N141SY": {
+  "type": "E75L",
+  "id": "A0A80E",
+  "operatedBy": "SKW",
+  "paint": "UAL",
+  "url": "https://www.jetphotos.com/photo/12092893",
+  "checked": "2026-12-26"
+ },
+ "N143SY": {
+  "type": "E75L",
+  "id": "A0AF7C",
+  "operatedBy": "SKW",
+  "paint": "UAL",
+  "url": "https://www.jetphotos.com/photo/12309551",
+  "checked": "2026-12-26"
+ },
+ "N145SY": {
+  "type": "E75L",
+  "id": "A0B6EA",
+  "operatedBy": "SKW",
+  "paint": "UAL",
+  "url": "https://www.jetphotos.com/photo/12245621",
+  "checked": "2026-12-26"
+ },
+ "N162PQ": {
+  "type": "CRJ9",
+  "id": "A0FA70",
+  "operatedBy": "SKW",
+  "paint": "DAL",
+  "url": "https://www.planespotters.net/airframe/bombardier-crj-900-n162pq-delta-connection/rm9qxg",
+  "checked": "2026-12-26"
+ },
+ "N177SY": {
+  "type": "E75L",
+  "id": "A134D5",
+  "operatedBy": "SKW",
+  "paint": "ASA",
+  "url": "https://www.flightradar24.com/data/aircraft/n177sy/",
+  "checked": "2026-12-26"
+ },
+ "N185SY": {
+  "type": "E75L",
+  "id": "A154E6",
+  "operatedBy": "SKW",
+  "paint": "ASA",
+  "url": "https://www.jetphotos.com/photo/11609357",
+  "checked": "2026-12-26"
+ },
+ "N202JQ": {
+  "type": "E75L",
+  "id": "A19A48",
+  "operatedBy": "RPA",
+  "paint": "DAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-175-n202jq-delta-connection/e016wm",
+  "checked": "2026-12-26"
+ },
+ "N208SY": {
+  "type": "E75L",
+  "id": "A1B162",
+  "operatedBy": "SKW",
+  "paint": "UAL",
+  "url": "https://www.jetphotos.com/photo/12244035",
+  "checked": "2026-12-26"
+ },
+ "N210JQ": {
+  "type": "E75L",
+  "id": "A1BA59",
+  "operatedBy": "RPA",
+  "paint": "DAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-175-n210jq-delta-connection/e54q1v",
+  "checked": "2026-12-26"
+ },
+ "N227JQ": {
+  "type": "E75L",
+  "id": "A1FBD9",
+  "operatedBy": "RPA",
+  "paint": "DAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-175-n227jq-delta-connection/3v4p9k",
+  "checked": "2026-12-26"
+ },
+ "N228JQ": {
+  "type": "E75L",
+  "id": "A1FF90",
+  "operatedBy": "RPA",
+  "paint": "DAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-175-n228jq-delta-connection/r7577y",
+  "checked": "2026-12-26"
+ },
+ "N230JQ": {
+  "type": "E75L",
+  "id": "A20957",
+  "operatedBy": "RPA",
+  "paint": "DAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-175-n230jq-delta-connection/3v4jj9",
+  "checked": "2026-12-26"
+ },
+ "N240JQ": {
+  "type": "E75L",
+  "id": "A230D6",
+  "operatedBy": "RPA",
+  "paint": "DAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-175-n240jq-delta-connection/3w89y0",
+  "checked": "2026-12-26"
+ },
+ "N254SY": {
+  "type": "E75L",
+  "id": "A26801",
+  "operatedBy": "SKW",
+  "paint": "DAL",
+  "url": "https://www.flightradar24.com/data/aircraft/n254sy",
+  "checked": "2026-12-26"
+ },
+ "N264SY": {
+  "type": "E75L",
+  "id": "A28F80",
+  "operatedBy": "SKW",
+  "paint": "DAL",
+  "url": "https://www.flightradar24.com/data/aircraft/n264sy/",
+  "checked": "2026-12-26"
+ },
+ "N269SY": {
+  "type": "E75L",
+  "id": "A2A213",
+  "operatedBy": "SKW",
+  "paint": "DAL",
+  "url": "https://www.jetphotos.com/photo/11975818",
+  "checked": "2026-12-26"
+ },
+ "N270SY": {
+  "type": "E75L",
+  "id": "A2A823",
+  "operatedBy": "SKW",
+  "paint": "DAL",
+  "url": "https://www.jetphotos.com/photo/12307196",
+  "checked": "2026-12-26"
+ },
+ "N275SY": {
+  "type": "E75L",
+  "id": "A2BAB6",
+  "operatedBy": "SKW",
+  "paint": "DAL",
+  "url": "https://www.jetphotos.com/photo/12245531",
+  "checked": "2026-12-26"
+ },
+ "N277SY": {
+  "type": "E75L",
+  "id": "A2C224",
+  "operatedBy": "SKW",
+  "paint": "DAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-175-n277sy-delta-connection/3wvzqq",
+  "checked": "2026-12-26"
+ },
+ "N359EJ": {
+  "type": "E75S",
+  "id": "A406A9",
+  "operatedBy": "RPA",
+  "paint": "DAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-175-n359ej-delta-connection/eg9929",
+  "checked": "2026-12-26"
+ },
+ "N403YX": {
+  "type": "E75L",
+  "id": "A4BA02",
+  "operatedBy": "RPA",
+  "paint": "AAL",
+  "url": "https://www.airnavradar.com/data/registration/N403YX",
+  "checked": "2026-12-26"
+ },
+ "N405SY": {
+  "type": "E75L",
+  "id": "A4C0DB",
+  "operatedBy": "SKW",
+  "paint": "ASA",
+  "url": "https://www.jetphotos.com/photo/9908980",
+  "checked": "2026-12-26"
+ },
+ "N408YX": {
+  "type": "E75L",
+  "id": "A4CC95",
+  "operatedBy": "RPA",
+  "paint": "AAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-175-n408yx-american-eagle/rm5kyo",
+  "checked": "2026-12-26"
+ },
+ "N411YX": {
+  "type": "E75L",
+  "id": "A4DA13",
+  "operatedBy": "RPA",
+  "paint": "AAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-175-n411yx-american-eagle/rqpl5j",
+  "checked": "2026-12-26"
+ },
+ "N415YX": {
+  "type": "E75L",
+  "id": "A4E8EF",
+  "operatedBy": "RPA",
+  "paint": "AAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-175-n415yx-american-eagle/rzqljm",
+  "checked": "2026-12-26"
+ },
+ "N420YX": {
+  "type": "E75L",
+  "id": "A4FDDB",
+  "operatedBy": "RPA",
+  "paint": "AAL",
+  "url": "https://www.jetphotos.com/photo/11993703",
+  "checked": "2026-12-26"
+ },
+ "N425YX": {
+  "type": "E75L",
+  "id": "A5106E",
+  "operatedBy": "RPA",
+  "paint": "AAL",
+  "url": "https://www.jetphotos.com/photo/11941864",
+  "checked": "2026-12-26"
+ },
+ "N428YX": {
+  "type": "E75L",
+  "id": "A51B93",
+  "operatedBy": "RPA",
+  "paint": "AAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-175-n428yx-american-eagle/epqy6x",
+  "checked": "2026-12-26"
+ },
+ "N505SY": {
+  "type": "E75L",
+  "id": "A64E2A",
+  "operatedBy": "SKW",
+  "paint": "AAL",
+  "url": "https://www.jetphotos.com/photo/11903149",
+  "checked": "2026-12-26"
+ },
+ "N510SY": {
+  "type": "E75L",
+  "id": "A66316",
+  "operatedBy": "SKW",
+  "paint": "AAL",
+  "url": "https://www.jetphotos.com/photo/12263677",
+  "checked": "2026-12-26"
+ },
+ "N512SY": {
+  "type": "E75L",
+  "id": "A66A84",
+  "operatedBy": "SKW",
+  "paint": "AAL",
+  "url": "https://www.jetphotos.com/photo/11322916",
+  "checked": "2026-12-26"
+ },
+ "N604UX": {
+  "type": "E75L",
+  "id": "A7D7F3",
+  "operatedBy": "SKW",
+  "paint": "UAL",
+  "url": "https://www.flightradar24.com/data/aircraft/n604ux",
+  "checked": "2026-12-26"
+ },
+ "N607UX": {
+  "type": "E75L",
+  "id": "A7E318",
+  "operatedBy": "SKW",
+  "paint": "UAL",
+  "url": "https://www.flightradar24.com/data/aircraft/n607ux",
+  "checked": "2026-12-26"
+ },
+ "N647RW": {
+  "type": "E170",
+  "id": "A880C8",
+  "operatedBy": "RPA",
+  "paint": "AAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-170-n647rw-american-eagle/r6vp0z",
+  "checked": "2026-12-26"
+ },
+ "N656RW": {
+  "type": "E170",
+  "id": "A8A490",
+  "operatedBy": "RPA",
+  "paint": "AAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-170-n656rw-american-eagle/r752w9",
+  "checked": "2026-12-26"
+ },
+ "N708JB": {
+  "type": "A320",
+  "id": "A97310",
+  "operatedBy": "JBU",
+  "paint": "JBU",
+  "url": "https://www.jetphotos.com/photo/12156807",
+  "checked": "2026-12-27"
+ },
+ "N727YX": {
+  "type": "E75L",
+  "id": "A9BFC9",
+  "operatedBy": "RPA",
+  "paint": "UAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-175-n727yx-united-express/edzngx",
+  "checked": "2026-12-26"
+ },
+ "N730YX": {
+  "type": "E75L",
+  "id": "A9CD47",
+  "operatedBy": "RPA",
+  "paint": "UAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-175-n730yx-united-express/ejj58v",
+  "checked": "2026-12-26"
+ },
+ "N746SK": {
+  "type": "CRJ7",
+  "id": "AA0A6E",
+  "operatedBy": "SKW",
+  "paint": "AAL",
+  "url": "https://www.planespotters.net/airframe/bombardier-crj-700-n746sk-american-eagle/ep6wz7",
+  "checked": "2026-12-26"
+ },
+ "N746YX": {
+  "type": "E75L",
+  "id": "AA0B10",
+  "operatedBy": "RPA",
+  "paint": "UAL",
+  "url": "https://www.jetphotos.com/photo/11966782",
+  "checked": "2026-12-26"
+ },
+ "N753YX": {
+  "type": "E75L",
+  "id": "AA276A",
+  "operatedBy": "RPA",
+  "paint": "UAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-175-n753yx-united-express/ell6kn",
+  "checked": "2026-12-26"
+ },
+ "N76065": {
+  "type": "B764",
+  "id": "AA44D0",
+  "operatedBy": "UAL",
+  "paint": "UAL",
+  "url": "https://www.jetphotos.com/photo/12106059",
+  "checked": "2026-12-27"
+ },
+ "N779YX": {
+  "type": "E75L",
+  "id": "AA8CB2",
+  "operatedBy": "RPA",
+  "paint": "UAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-175-n779yx-united-express/ek2qvv",
+  "checked": "2026-12-26",
+  "corrects": [
+   "E75S"
+  ],
+  "registry": "https://registry.faa.gov/aircraftinquiry/Search/NNumberResult?nNumberTxt=N779YX",
+  "variant": "https://www.flightradar24.com/data/aircraft/n779yx"
+ },
+ "N782YX": {
+  "type": "E75L",
+  "id": "AA9A30",
+  "operatedBy": "RPA",
+  "paint": "UAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-175-n782yx-united-express/ek2nw1",
+  "checked": "2026-12-26",
+  "corrects": [
+   "E170"
+  ],
+  "registry": "https://registry.faa.gov/aircraftinquiry/Search/NNumberResult?nNumberTxt=N782YX",
+  "variant": "https://www.flightradar24.com/data/aircraft/n782yx"
+ },
+ "N787YX": {
+  "type": "E75L",
+  "id": "AAACC3",
+  "operatedBy": "RPA",
+  "paint": "UAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-175-n787yx-united-express/e9k475",
+  "checked": "2026-12-26",
+  "corrects": [
+   "E170"
+  ],
+  "registry": "https://registry.faa.gov/aircraftinquiry/Search/NNumberResult?nNumberTxt=N787YX",
+  "variant": "https://www.flightradar24.com/data/aircraft/n787yx"
+ },
+ "N792YX": {
+  "type": "E75L",
+  "id": "AAC1AF",
+  "operatedBy": "RPA",
+  "paint": "UAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-175-n792yx-united-express/r6570n",
+  "checked": "2026-12-26"
+ },
+ "N823MD": {
+  "type": "E170",
+  "id": "AB3D17",
+  "operatedBy": "RPA",
+  "paint": "DAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-170-n823md-delta-connection/edkzl9",
+  "checked": "2026-12-26"
+ },
+ "N84378": {
+  "type": "E75L",
+  "id": "AB8E6C",
+  "operatedBy": "SKW",
+  "paint": "UAL",
+  "url": "https://www.jetphotos.com/photo/11650104",
+  "checked": "2026-12-26"
+ },
+ "N85374": {
+  "type": "E75L",
+  "id": "ABB5E7",
+  "operatedBy": "SKW",
+  "paint": "UAL",
+  "url": "https://www.jetphotos.com/photo/12180760",
+  "checked": "2026-12-26"
+ },
+ "N86371": {
+  "type": "E75L",
+  "id": "ABDD63",
+  "operatedBy": "SKW",
+  "paint": "UAL",
+  "url": "https://www.flightradar24.com/data/aircraft/N86371",
+  "checked": "2026-12-26"
+ },
+ "N863RW": {
+  "type": "E170",
+  "id": "ABDB88",
+  "operatedBy": "RPA",
+  "paint": "AAL",
+  "url": "https://www.jetphotos.com/photo/12040725",
+  "checked": "2026-12-26"
+ },
+ "N864RW": {
+  "type": "E170",
+  "id": "ABDF3F",
+  "operatedBy": "RPA",
+  "paint": "AAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-170-n864rw-american-eagle/e968qp",
+  "checked": "2026-12-26"
+ },
+ "N87380": {
+  "type": "E75L",
+  "id": "AC0504",
+  "operatedBy": "SKW",
+  "paint": "UAL",
+  "url": "https://www.flightradar24.com/data/aircraft/n87380",
+  "checked": "2026-12-26"
+ },
+ "N878RW": {
+  "type": "E170",
+  "id": "AC159A",
+  "operatedBy": "RPA",
+  "paint": "DAL",
+  "url": "https://www.jetphotos.com/photo/12260560",
+  "checked": "2026-12-27"
+ },
+ "N88310": {
+  "type": "E75L",
+  "id": "AC2B8E",
+  "operatedBy": "ASH",
+  "paint": "UAL",
+  "url": "https://www.planespotters.net/airframe/embraer-erj-175-n88310-united-express/rqp0dm",
+  "checked": "2026-12-26"
+ }
+}

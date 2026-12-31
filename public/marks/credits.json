@@ -1,0 +1,232 @@
+{
+  "notice": "Carrier marks are used to identify aircraft. Each source page records its author and designation. Trademarks belong to the respective owners. These files are cropped and rasterized for this independent viewer. Color, orientation, airline text, registration and placement are selected in the browser. The paint schemes are illustrative.",
+  "artwork": {
+    "latam": {
+      "file": "Latam-logo -v (Indigo).svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Latam-logo_-v_%28Indigo%29.svg",
+      "sha256": "5df87c63fdd4521699c8d9c0579a82c2b7d849b99245197b197cdd1a3d4617d7",
+      "designation": "PD-textlogo on Wikimedia Commons. Trademark rights may apply.",
+      "outputs": [
+        "latam.webp",
+        "latam-symbol.webp",
+        "latam-title.webp"
+      ]
+    },
+    "gol": {
+      "file": "Gol Linhas Aéreas Inteligentes logo (2015, with slogan).svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Gol_Linhas_A%C3%A9reas_Inteligentes_logo_%282015%2C_with_slogan%29.svg",
+      "sha256": "0b0c308514bba92f06041bb2904de6fe957d3cff519c5b195a8e5256002f816e",
+      "designation": "PD-textlogo on Wikimedia Commons. Trademark rights may apply.",
+      "outputs": [
+        "gol.webp"
+      ]
+    },
+    "jetstar": {
+      "file": "Jetstar logo.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Jetstar_logo.svg",
+      "sha256": "d684d088bd5bbd2ef6d28deaa5fb735b4387c82c93f26682ac02e1f7eb17292f",
+      "designation": "PD-textlogo on Wikimedia Commons. Trademark rights may apply.",
+      "outputs": [
+        "jetstar.webp",
+        "jetstar-star.webp"
+      ]
+    },
+    "azul": {
+      "file": "Logo da Azul Linhas Aéreas Brasileiras.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_da_Azul_Linhas_A%C3%A9reas_Brasileiras.svg",
+      "sha256": "4a30ef0c0e84c1c5d6e742869a0ddfe668d68f7caf74e7eb1e6e694aee4ea2fc",
+      "designation": "PD-textlogo on Wikimedia Commons. Trademark rights may apply.",
+      "outputs": [
+        "azul.webp",
+        "azul-flag.webp",
+        "azul-word.webp"
+      ]
+    },
+    "solaseed": {
+      "file": "Solaseed Air logo.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Solaseed_Air_logo.svg",
+      "sha256": "ad8af37a7264db2e72b4e11d1ea1027618fbca8893e2cded3345b2fc8afb9188",
+      "designation": "PD-textlogo on Wikimedia Commons. Trademark rights may apply.",
+      "outputs": [
+        "solaseed.webp",
+        "solaseed-symbol.webp",
+        "solaseed-title.webp"
+      ]
+    },
+    "ups": {
+      "file": "United Parcel Service logo 2014.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:United_Parcel_Service_logo_2014.svg",
+      "sha256": "3b07d40f0cadfc766b26b0bb282cf37ad7af87c132883e5dae5777d9cb9baa65",
+      "designation": "PD-textlogo on Wikimedia Commons. Trademark rights may apply.",
+      "outputs": [
+        "ups.webp"
+      ]
+    },
+    "virgin": {
+      "file": "Virgin-logo.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Virgin-logo.svg",
+      "sha256": "46f4b4e288ba14e8f447b46d19e2fe5f058512f5cb589502ab165e3f04fce137",
+      "designation": "PD-textlogo on Wikimedia Commons. Trademark rights may apply.",
+      "outputs": [
+        "virgin.webp"
+      ]
+    },
+    "indigo": {
+      "file": "IndiGo Airlines logo.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:IndiGo_Airlines_logo.svg",
+      "sha256": "091ed8743d86dea8d3f5bf01a941d3638e54c1bb4828145c80a0bd3b1ef7102e",
+      "designation": "PD-textlogo on Wikimedia Commons. Trademark rights may apply.",
+      "outputs": [
+        "indigo.webp"
+      ]
+    },
+    "airasia": {
+      "file": "AirAsia Logo.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:AirAsia_Logo.svg",
+      "sha256": "e4e2618c1d0704aa5662f6d8a624bff0ce3523cce53a3ffccc359e87d8904fcb",
+      "designation": "PD-textlogo on Wikimedia Commons. Trademark rights may apply.",
+      "outputs": [
+        "airasia.webp"
+      ]
+    },
+    "airasia2": {
+      "file": "AirAsia New Logo (2020).svg",
+      "source": "https://commons.wikimedia.org/wiki/File:AirAsia_New_Logo_%282020%29.svg",
+      "sha256": "a302e2beca04887c9a7dab992227407f67234d91d582a11249db10244f3d3026",
+      "designation": "PD-textlogo on Wikimedia Commons. Trademark rights may apply.",
+      "outputs": [
+        "airasia2.webp"
+      ]
+    },
+    "clx": {
+      "file": "Cargolux logo.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Cargolux_logo.svg",
+      "sha256": "95cb3f43118f31502d4d9e9ed63a4d0620734456ec6cf8d9ed0b885f6a6b0da7",
+      "designation": "PD-textlogo on Wikimedia Commons. Trademark rights may apply.",
+      "outputs": [
+        "clx.webp",
+        "clx-symbol.webp",
+        "clx-title.webp"
+      ]
+    },
+    "jal": {
+      "file": "Japan Airlines ”JAL\" Wordmark (2011).svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Japan_Airlines_%E2%80%9DJAL%22_Wordmark_%282011%29.svg",
+      "sha256": "586657860104c9e15d8ae4fdbfcaf5e6a86370f58a01140eecc6501ebd1c2664",
+      "designation": "PD-textlogo on Wikimedia Commons. Trademark rights may apply.",
+      "outputs": [
+        "jal.webp"
+      ]
+    },
+    "peach": {
+      "file": "Peach Aviation Logo.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Peach_Aviation_Logo.svg",
+      "sha256": "f4abf1f4929c0ba28c912ebf46b74a000a9414e64b579a3b6c5e385e7ac70b0e",
+      "designation": "PD-textlogo on Wikimedia Commons. Trademark rights may apply.",
+      "outputs": [
+        "peach.webp"
+      ]
+    },
+    "peach2": {
+      "file": "Peach Aviation Logo, March 2026.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Peach_Aviation_Logo%2C_March_2026.svg",
+      "sha256": "0209c4e137f82db11613e2e48fc2581300b84095337c0ef61ca05275f519dfd5",
+      "designation": "PD-textlogo on Wikimedia Commons. Trademark rights may apply.",
+      "outputs": [
+        "peach2.webp"
+      ]
+    },
+    "aay": {
+      "file": "Allegiant Air logo.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Allegiant_Air_logo.svg",
+      "sha256": "ecc742390f0c01f495fa8daa908a5af3e3b6698473c996f91812f83f23e9dd6e",
+      "designation": "PD-textlogo on Wikimedia Commons. Trademark rights may apply.",
+      "outputs": [
+        "aay.webp"
+      ]
+    },
+    "tui": {
+      "file": "TUI Logo 2016.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:TUI_Logo_2016.svg",
+      "sha256": "ed194fb165ee2cb9cef706089e2d1f5868e9cab74718ac8a1e753940e0b4c321",
+      "designation": "PD-textlogo on Wikimedia Commons. Trademark rights may apply.",
+      "outputs": [
+        "tui.webp",
+        "tui-symbol.webp"
+      ]
+    },
+    "ewg": {
+      "file": "Eurowings Logo.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Eurowings_Logo.svg",
+      "sha256": "20db0ce3834c791547ba77b68e7ac296a66521e56078d5db17389d7b7f7aeb14",
+      "designation": "PD-textlogo on Wikimedia Commons. Trademark rights may apply.",
+      "outputs": [
+        "ewg.webp",
+        "ewg-symbol.webp",
+        "ewg-title.webp"
+      ]
+    },
+    "jia": {
+      "file": "J-AIR logo 2011.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:J-AIR_logo_2011.svg",
+      "sha256": "2c2fb56f6fb0350af7f102f621cc4df14da7c1c0df1c42e0da5546843f366c2c",
+      "designation": "PD-textlogo on Wikimedia Commons. Trademark rights may apply.",
+      "outputs": [
+        "jia.webp"
+      ]
+    },
+    "tra": {
+      "file": "Transavia logo.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Transavia_logo.svg",
+      "sha256": "8f0faf7e8bf2a2e055354a6b895fc0a8849e29b6420c221ea61de21169ecff09",
+      "designation": "PD-textlogo on Wikimedia Commons. Trademark rights may apply.",
+      "outputs": [
+        "tra.webp",
+        "tra-symbol.webp",
+        "tra-title.webp"
+      ]
+    },
+    "scoot": {
+      "file": "Scoot logo.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Scoot_logo.svg",
+      "sha256": "f17d5953726545db48fd61ba25476d96142590895960f9430bb94395f8472f70",
+      "designation": "PD-textlogo on Wikimedia Commons. Trademark rights may apply.",
+      "outputs": [
+        "scoot.webp"
+      ]
+    },
+    "crane": {
+      "designation": "GPLv2 FlightGear livery. Cropped, separated by color and retinted. Trademarks belong to the carrier.",
+      "source": "787-9",
+      "commit": "f58fce9fa08517f2fb1c19fc39bbb11773d4473c",
+      "file": "Models/Liveries/JAL.png",
+      "sourceIndex": "/data/catalog.json",
+      "license": "/models/GPL-2.0.txt",
+      "outputs": [
+        "crane.webp"
+      ]
+    },
+    "wau": {
+      "designation": "GPLv2 FlightGear livery. Cropped, separated by color and retinted. Trademarks belong to the carrier.",
+      "source": "747-400",
+      "commit": "887ff4746c373e7167e664457200165fb6dfaa22",
+      "file": "Models/Liveries/9M-MPD.png",
+      "sourceIndex": "/data/catalog.json",
+      "license": "/models/GPL-2.0.txt",
+      "outputs": [
+        "wau.webp"
+      ]
+    },
+    "malaysia": {
+      "designation": "GPLv2 FlightGear livery. Cropped, separated by color and retinted. Trademarks belong to the carrier.",
+      "source": "A380-omega",
+      "commit": "0d1e6ad7e33853a9eb94e2f590cdb86411fb5c2b",
+      "file": "Models/Liveries/9M-MNA.png",
+      "sourceIndex": "/data/catalog.json",
+      "license": "/models/GPL-2.0.txt",
+      "outputs": [
+        "malaysia.webp"
+      ]
+    }
+  }
+}
