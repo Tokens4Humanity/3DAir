@@ -2,8 +2,8 @@
 
 ## Open scenery
 
-These checks used an Apple M5 Max with Brave and Playwright on Metal on 31 December 2026.
-They are individual development runs at different stages of the change.
+The following table covers individual Brave and Playwright checks on an Apple M5 Max with Metal on 31 December 2026.
+I recorded these runs at different stages of development.
 [Repeat the checks](#repeat-the-checks) on your own hardware before drawing conclusions about frame rate.
 See the [renderer comparison](PERFORMANCE.md#why-the-open-renderer-uses-one-context) and [known limits](EARTH.md).
 
@@ -15,6 +15,7 @@ See the [renderer comparison](PERFORMANCE.md#why-the-open-renderer-uses-one-cont
 | [Imagery outage](../tools/scenery-outage-qa.mjs) | Blocking all imagery from level 11 up over DAL1420 at 86 seconds with the inset closed originally left no visible ground. Two level 10 parents kept the view covered during the outage. After the cooldown a turn restored 20 selections. |
 | [Close zoom](../tools/terrain-seams-qa.mjs) | A high-altitude wing view with delayed detail and four held drag directions showed zero sky pixels in eight ground-depth checks. The mixed detail path kept six sharp selections in a case where a whole parent left one. |
 | [Precision](../tools/precision-qa.mjs) | DAL1420 at 86 to 102 seconds moved 4,339 m in 65 samples. Holding aircraft attitude, animation and camera pose fixed gave zero changed silhouette pixels at 0.42 zoom. This isolates changes of coordinates from actual flight motion. |
+| Background tab | While DAL988 played with sound on, a second tab took focus in headless Brave for 4.075 s. The browser reported two trusted visibility changes. The main and inset counts held at 209 and 13 draws. The audio context suspended and resumed. Returning to the flight preserved the selection. |
 | [Graphics recovery](../tools/urban-qa.mjs) | A synthetic tower view and a bridge view restored after a forced WebGL loss. The first attempt exposed a height jump and stale shadow transforms. Retaining completed height samples and updating transforms before the depth passes resolved both cases. |
 | [High valley](../tools/urban-qa.mjs) | A synthetic camera near the Matterhorn at 5,290 m MSL originally left 1,913,500 clear depth pixels in the lower 60% of a 3,600 × 2,025 buffer. Both the normal run and a run with the clearance probe disabled ended with zero. The normal run showed about 2,147 m above ground. A source resolution change remains visible to the left. |
 | [Mountain light](../tools/relief-qa.mjs) | On the Colorado replay a test turned only the terrain light. Of 256,038 samples, 3.23% became more than four greyscale levels brighter and 26.29% became more than four levels darker. The same test previously changed none. The return was stable within two levels and requested no new scenery. The 88-tile scene took 2.89 MiB more estimated resident memory. |
@@ -23,7 +24,24 @@ See the [renderer comparison](PERFORMANCE.md#why-the-open-renderer-uses-one-cont
 The optional Google adapter was checked with photographic content during development.
 Direct Google key authentication and billing remain untested.
 No browser key is required to repeat the open scenery checks.
-Physical phones, Safari, Firefox, other GPUs and the production deployment remain outside these results.
+See the [seven paired cameras](SCENERY-PROPOSAL.md#what-changed-on-the-same-seven-flights) for the repeated comparison with the original viewer.
+
+### Other browser engines
+
+I also opened the [Newark approach](http://127.0.0.1:5183/?replay=UAL441&t=348&pause=1&weather=off&bearing=0&elevation=8&sun=day) with Playwright Firefox 162.0.1 and Playwright WebKit 27.2 at 1,152 × 720 on the same Mac.
+Each used a single WebGL 2 context.
+The descent advanced in one direction over 201 and 150 animation frames respectively.
+Both runs reached 158 main selections, recorded no failed tiles at the settled view and kept the overhead pass count fixed while turning with the globe closed.
+I reopened the globe and checked tile activity in both engines.
+
+Firefox made zero ground draws in a 1.2 s pause.
+An initial WebKit run made three extra ground draws during the same interval.
+Only pixels inside the globe changed by more than four channel levels.
+A second WebKit run did not reproduce those draws.
+After the flight view, inset and aircraft marker settled, the four-second pause produced identical screenshots and no ground or inset draws.
+I could not establish what triggered the first three draws.
+Playwright WebKit does not establish behaviour in the Safari application.
+Physical phones, other GPUs and a production deployment remain outside these checks.
 
 ## Earlier results
 
