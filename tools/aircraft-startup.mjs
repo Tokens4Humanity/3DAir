@@ -15,7 +15,16 @@ try{
  page.on('pageerror',e=>errors.push(e.message))
  await page.addInitScript(salt=>{
   if(!PerformanceObserver.supportedEntryTypes.includes('longtask'))throw Error('Long Tasks unavailable')
-  const m=window.visit={shaders:0,changed:0,links:0,queries:0,blocks:[]}
+  const m=window.visit={shaders:0,changed:0,links:0,queries:0,blocks:[],frameGap:0}
+  // A compositor stall need not be a JavaScript long task.
+  let last=performance.now()
+  requestAnimationFrame(function frame(){
+   if(m.picture)return
+   const now=performance.now()
+   m.frameGap=Math.max(m.frameGap,now-last)
+   last=now
+   requestAnimationFrame(frame)
+  })
   new PerformanceObserver(list=>{
    for(const e of list.getEntries())m.blocks.push([e.startTime,e.duration])
   }).observe({type:'longtask',buffered:true})
@@ -81,7 +90,7 @@ try{
   const info=gl.getExtension('WEBGL_debug_renderer_info')
   const {picture,submitted,blocks,queries,...rest}=window.visit
   const long=blocks.filter(([start,ms])=>start<picture&&ms>50)
-  return {...rest,picture:Math.round(picture),submitted:Math.round(submitted),queries:Math.round(queries),
+  return {...rest,frameGap:Math.round(rest.frameGap),picture:Math.round(picture),submitted:Math.round(submitted),queries:Math.round(queries),
    longest:long.length?Math.max(...long.map(b=>b[1])):null,count:long.length,blocks:long,
    khr:!!gl.getExtension('KHR_parallel_shader_compile'),gpu:info&&gl.getParameter(info.UNMASKED_RENDERER_WEBGL),
    size:[canvas.width,canvas.height],id:canvas.dataset.ready,glError:gl.getError()}
