@@ -64,7 +64,7 @@ class TrafficSlot{
   this.plane=new Aircraft(null,w.aircraft)
   this.bounds=new w.C.Cartesian4()
   this.camera=new T.PerspectiveCamera()
-  this.probe=new TerrainProbe(w.C,()=>w.groundProvider())
+  this.probe=new TerrainProbe(w.service)
   this.resize(1)
  }
  resize(n){

@@ -29,13 +29,14 @@ export function meshGrid({x,y,z},n,height,geoid){
  const skirt=Math.min(750,Math.max(20,.04*width))
  const inner=(n+1)**2,count=inner+4*n
  const positions=new Float32Array(count*3),uv=new Float32Array(count*2)
+ const heights=new Float32Array(inner)
  const indices=new Uint16Array((n*n+4*n)*6)
  const p=new Vector3()
  let low=Infinity,high=-Infinity,k=0
  const add=(i,u,v,drop)=>{
   const {lat,lon}=unproject({x:x+u,y:y+v,z})
   const h=height(u,v)+geoid(lat,lon)
-  if(!drop){low=Math.min(low,h);high=Math.max(high,h)}
+  if(!drop){heights[i]=h;low=Math.min(low,h);high=Math.max(high,h)}
   ecef(lat,lon,h-drop,p).sub(center).toArray(positions,3*i)
   uv[2*i]=u;uv[2*i+1]=v
  }
@@ -56,5 +57,16 @@ export function meshGrid({x,y,z},n,height,geoid){
   add(inner+i,uv[2*a],uv[2*a+1],skirt)
   quad(a,rim(next),inner+i,inner+next)
  }
- return {positions,uv,indices,center,low,high}
+ return {positions,uv,indices,center,low,high,heights}
+}
+
+// Pick the same diagonal as the index buffer. Bilinear filtering at a
+// non-planar quad would float a wheel above the visible triangle.
+export function renderedHeight({heights},u,v){
+ if(!heights||u<0||v<0||u>1||v>1)return
+ const stride=Math.sqrt(heights.length),n=stride-1
+ const x=Math.min(n-1,Math.floor(u*n)),y=Math.min(n-1,Math.floor(v*n))
+ const a=x+y*stride,b=a+stride,s=u*n-x,t=v*n-y
+ return s+t<=1?heights[a]*(1-s-t)+heights[a+1]*s+heights[b]*t:
+  heights[b+1]*(s+t-1)+heights[b]*(1-s)+heights[a+1]*(1-t)
 }

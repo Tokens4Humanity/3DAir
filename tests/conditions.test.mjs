@@ -5,7 +5,7 @@ import {station} from '../server/observations.mjs'
 import {conditions,localReport,closestForecast} from '../src/weather.js'
 import {configuration,motionValue} from '../src/rig.js'
 import {aircraftAltitude,replayAt,interpolate} from '../src/motion.js'
-import {interpolateElevation,sceneHeight,TerrainProbe} from '../src/clearance.js'
+import {interpolateElevation,sceneHeight,TerrainProbe,groundLevel} from '../src/clearance.js'
 import {identity} from '../src/catalog.js'
 const read=async n=>JSON.parse(await fs.readFile('public/data/'+n+'.json'))
 const archive=await read('conditions')
@@ -73,9 +73,11 @@ test('clearance sampling follows the current strip, protects the camera and leav
 test('discard asynchronous terrain strips from a previous flight',async()=>{
  let resume
  const provider=new Promise(r=>resume=r)
- const probe=new TerrainProbe({},()=>provider)
+ let signal
+ const probe=new TerrainProbe({sample:(_,s)=>{signal=s;return provider}})
  const work=probe.fetchStrip({lat:2,lon:2,track:0,gs:200})
- probe.clear();resume({})
+ probe.clear();resume([40,40,40])
+ assert.ok(signal.aborted)
  await work
  assert.equal(probe.surface,null);assert.equal(probe.busy,false)
 })
@@ -98,4 +100,24 @@ test('tail-specific corrections require matching operator and transponder',()=>{
   assert.match(t.url,/^https:/,reg)
   if(t.asset)assert.ok(library.detail.aircraft[t.asset],reg)
  }
+})
+
+test('a matched runway uses the local geoid, while a reported point off the strip keeps terrain',()=>{
+ const flight={undulation:-32,runway:{along:11,remaining:370,elevation:100}}
+ assert.ok(Math.abs(groundLevel(flight,21)+1.52)<.001)
+ assert.equal(groundLevel({...flight,undulation:undefined},21),21)
+ assert.equal(groundLevel({...flight,runway:{...flight.runway,remaining:-5}},20),20)
+ assert.equal(groundLevel({...flight,runway:null},undefined),undefined)
+})
+test('a strip samples nine independent ellipsoid heights and keeps valid segments across a gap',async()=>{
+ const f={lat:20,lon:179.999,track:90,gs:200}
+ const probe=new TerrainProbe({sample:async points=>{
+  assert.equal(points.length,9)
+  assert.ok(points.at(-1).lon<0)
+  assert.ok(Math.abs(points.at(-1).lat-20)<1e-6)
+  return [11,15,undefined,24,25,35,38,44,45]
+ }})
+ await probe.fetchStrip(f)
+ assert.equal(interpolateElevation(probe.surface,f),11)
+ assert.equal(interpolateElevation(probe.surface,{...f,lon:f.lon+300/(111195*Math.cos(f.lat*Math.PI/180))}),undefined)
 })

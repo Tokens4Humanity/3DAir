@@ -1,4 +1,6 @@
 import {Scene,Vector3} from 'three'
+import {project} from './geodesy.js'
+import {renderedHeight} from './topography.js'
 import {Coverage,resolveCoverage} from './coverage.js'
 import {imageryZoom} from './raster.js'
 import {TileStore} from './tile-store.js'
@@ -71,6 +73,14 @@ export class OpenSurface{
   })
   this.land=makeStore(false,limit)
   this.city=makeStore(true,3)
+ }
+ sample({lat,lon}){
+  for(const layer of [this.selection,this.globe])for(const tile of layer){
+   if(tile.base)continue
+   const {x,y}=project(lat,lon,tile.z)
+   const u=x-tile.x,v=y-tile.y
+   if(u>=0&&u<=1&&v>=0&&v<=1)return renderedHeight(this.land.get(tile),u,v)
+  }
  }
  get pending(){return this.land.pending+this.city.pending+(this.roofs.pending?1:0)}
  get failed(){return this.land.failed.size+this.city.failed.size}

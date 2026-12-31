@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Vector3,PerspectiveCamera} from 'three'
 import {ecef,localFrame,project,unproject,viewInSpace} from '../src/earth/geodesy.js'
-import {elevation,terrarium,meshGrid} from '../src/earth/topography.js'
+import {elevation,terrarium,meshGrid,renderedHeight} from '../src/earth/topography.js'
 
 const near=(a,b,epsilon=1e-6)=>assert.ok(Math.abs(a-b)<epsilon,a+' vs '+b)
 test('WGS84 axes and the local aircraft basis agree in metres',()=>{
@@ -62,4 +62,12 @@ test('tiles use outward triangles, shared edge coordinates, a geoid offset and s
  assert.ok(Math.max(...b.indices)<b.positions.length/3)
  assert.ok(point(b,(n+1)**2).length()<p.length()-5)
  assert.deepEqual(Array.from(b.uv.slice(0,2)),[0,0])
+})
+
+test('wheel contact follows either rendered triangle, without interpolating the skirt',()=>{
+ const grid=meshGrid({x:32768,y:32768,z:16},1,(u,v)=>u*v*100,()=>-25)
+ near(renderedHeight(grid,.35,.45),-25)
+ near(renderedHeight(grid,.75,.8),30)
+ near(renderedHeight(grid,1,1),75)
+ assert.equal(renderedHeight(grid,-.01,1),undefined)
 })

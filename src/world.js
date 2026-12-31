@@ -4,7 +4,8 @@ import {NearbyTraffic} from './nearby.js'
 import {TerrainLabels} from './landmarks.js'
 import {Vector3} from 'three'
 import {presets,lens,detailLimit,maxZoom} from './view.js'
-import {TerrainProbe,interpolateElevation,sceneHeight} from './clearance.js'
+import {EarthService} from './earth/service.js'
+import {TerrainProbe,interpolateElevation,sceneHeight,groundLevel} from './clearance.js'
 import {Atmosphere} from './atmosphere.js'
 import {Aircraft} from './aircraft.js'
 import {loadExterior} from './model-options.js'
@@ -117,10 +118,11 @@ export class FlightWorld{
   scene.highDynamicRange=false
   scene.postProcessStages.fxaa.enabled=true
   this.aircraft=new Aircraft($('airframe'))
+  this.service=new EarthService()
   this.nearby=new NearbyTraffic(this,this.library)
   this.atmo=new Atmosphere(C,scene,this.nearby.uniforms)
   this.names=new TerrainLabels(this)
-  this.probe=new TerrainProbe(C,()=>this.groundProvider())
+  this.probe=new TerrainProbe(this.service)
   try{this.overview=scene.primitives.add(new OverheadView(this))}
   catch{$('showOverview').checked=false;$('showOverview').disabled=true}
   if(this.globeOnly&&this.overview){
@@ -407,13 +409,9 @@ export class FlightWorld{
   const range=span/(2*Math.tan(endFov*deg/2)*Math.min(.97,ratio*.72))*optics.radius
   const t=ease(progress)
   this.probe.request(f,this.atmo.base*1000)
-  const surface=interpolateElevation(this.probe.surface,f)??(this.terrain&&this.scene.globe.getHeight(C.Cartographic.fromDegrees(f.lon,f.lat)))
-  // Runway elevation is MSL. Convert to the terrain's ellipsoid datum
-  // before using it as a temporary floor over an aligned runway.
-  const terrain=Number.isFinite(surface)?surface:f.runway?.along>=0&&Number.isFinite(f.runway.elevation)&&Number.isFinite(f.undulation)?
-   f.runway.elevation*.3048+f.undulation:undefined
+  const surface=interpolateElevation(this.probe.surface,f)??this.surface?.sample?.(f)
+  const ground=this.probe.contactHeight(f,groundLevel(f,surface),this.surface,now)
   const tiles=this.mode==='photo'&&!this.entrance&&!this.globeOnly?this.photo:null
-  const ground=this.probe.contactHeight(f,terrain,tiles,s,now)
   const {alt,agl,limited}=sceneHeight(f,ground,plane.groundOffset)
   const entry=this.transfer?.range||2720
   const above=Math.max(0,agl??alt)

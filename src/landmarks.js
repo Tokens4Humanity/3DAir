@@ -1,3 +1,4 @@
+import {ecef} from './earth/geodesy.js'
 import {clamp,diff,greatCircle} from './motion.js'
 const root='/data/landmarks/'
 const radians=Math.PI/180
@@ -69,6 +70,7 @@ export class TerrainLabels{
   this.measure.font='600 13px Inter, Arial'
  }
  clear(){
+  this.controller?.abort()
   this.enabled=false;this.pending=false;this.seq++;this.focus=null;this.entries=[];this.hide()
  }
  hide(){
@@ -76,7 +78,9 @@ export class TerrainLabels{
   this.visible.clear()
  }
  async load(f){
-  const seq=++this.seq,C=this.w.C
+  const seq=++this.seq
+  this.controller?.abort()
+  const {signal}=this.controller=new AbortController()
   this.focus={...f};this.pending=true
   try{
    const {cells}=await file('index')
@@ -85,7 +89,7 @@ export class TerrainLabels{
    if(seq!==this.seq)return
    const candidates=nearbyLandmarks(list.flat(),f)
    const prepare=p=>{
-    if(p.z!=null)p.position=C.Cartesian3.fromDegrees(p.lon,p.lat,p.z)
+    if(p.z!=null)p.position=ecef(p.lat,p.lon,p.z)
     p.key=p.kind+p.name+p.lat.toFixed(3)+'/'+p.lon.toFixed(3)
     p.half=Math.min(118,Math.max(28,this.measure.measureText(p.name).width*.5+7))
    }
@@ -95,10 +99,10 @@ export class TerrainLabels{
    // resolve heights on demand from the same world terrain as the aircraft.
    const missing=candidates.filter(p=>p.z==null)
    if(missing.length){
-    const provider=await this.w.groundProvider()
-    const locs=await C.sampleTerrainMostDetailed(provider,missing.map(p=>C.Cartographic.fromDegrees(p.lon,p.lat)))
-    for(const [i,point] of locs.entries())if(Number.isFinite(point.height)){
-     missing[i].z=point.height;prepare(missing[i])
+    const heights=await this.w.service.sample(missing.map(({lat,lon})=>({lat,lon})),signal)
+    if(seq!==this.seq)return
+    for(const [i,height] of heights.entries())if(Number.isFinite(height)){
+     missing[i].z=height;prepare(missing[i])
     }
    }
   }catch{if(seq===this.seq&&!this.entries.length)this.w.notice('Place names unavailable here.')}

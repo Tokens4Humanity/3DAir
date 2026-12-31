@@ -109,9 +109,9 @@ export function makeTile(data,structures){
  // Coverage has already culled these tiles in Earth coordinates.
  mesh.frustumCulled=false
  const arrays=Object.values(geometry.attributes).reduce((sum,a)=>sum+a.array.byteLength,indices.byteLength)
- const bytes=2*arrays+(map?Math.ceil(image.width*image.height*4*(1+4/3)):0)
+ const bytes=2*arrays+(data.heights?.byteLength??0)+(map?Math.ceil(image.width*image.height*4*(1+4/3)):0)
  return {bytes,map,mesh,uniforms,crop,source,count,estimated,
-  low:data.low,high:data.high,
+  low:data.low,high:data.high,heights:data.heights,
   dispose(){
    mesh.removeFromParent()
    geometry.dispose()

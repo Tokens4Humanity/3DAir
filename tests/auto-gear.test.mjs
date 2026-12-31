@@ -112,11 +112,11 @@ test('resolve a small terrain discrepancy only on a slow aligned rollout at whee
 test('runway contact samples only loaded tiles, rejects outliers and stops at a steady fix',()=>{
  const f={lat:40.77506,lon:-73.87925,rate:0,gs:35,baro:31,undulation:-32.42,
   runway:{along:769,remaining:1357,elevation:19}}
- const probe=new TerrainProbe({Cartographic:{fromDegrees:(x,y)=>[x,y]}})
+ const probe=new TerrainProbe()
  const seen=[]
  let height=-15
- const tile={getHeight:p=>{seen.push(p);return height}}
- const render=(at,t=f)=>probe.contactHeight(t,-28.22,tile,{},at)
+ const tile={sample:({lon,lat})=>{seen.push([lon,lat]);return height}}
+ const render=(at,t=f)=>probe.contactHeight(t,-28.22,tile,at)
  assert.equal(render(0,{...f,gs:140}),-28.22)
  assert.equal(render(20,{...f,baro:290}),-28.22)
  assert.equal(seen.length,0)
