@@ -13,7 +13,9 @@ const test={
  clouds:'DAL1420&t=86&bearing=-48&elevation=19',
  coast:'UAL1558&t=70&elevation=22&bearing=-56',
  night:'DAL2702&t=247&sun=night&weather=off',
- recovery:'DAL1420&t=86&weather=off'
+ recovery:'DAL1420&t=86&weather=off',
+ urbanRecovery:'UAL441&t=348&weather=off&bearing=0&elevation=8',
+ keyless:'RPA5753&t=132&weather=off&terrain=photo'
 }[scenario]
 assert.ok(test)
 const origin=new URL(base)
@@ -28,7 +30,7 @@ page.on('pageerror',()=>report.errors++)
 page.on('console',m=>{
  if(/shader error|validate_status false|GL_INVALID|WebGL: INVALID_/i.test(m.text()))report.shaders++
 })
-page.on('request',req=>{
+page.context().on('request',req=>{
  const url=new URL(req.url())
  if(url.protocol==='https:')hosts.add(url.hostname)
 })
@@ -39,7 +41,7 @@ const capture=async name=>{
   const g=w.aircraft.renderer.getContext()
   return {time:Math.round(performance.now()),phase:w.activity?.phase,
    draws:w.scene.draws,earth:s.selection.length,globe:o.selected,passes:o.stats.passes,
-   buildings:s.buildings,estimated:s.estimated,coverage:s.covered,failed:s.failed,
+   buildings:s.buildings,quality:s.qualityStats,estimated:s.estimated,coverage:s.covered,failed:s.failed,
    sky:w.atmo.volume.mode,weather:w.atmo.decks.length,lit:w.atmo.night.lights.shown,
    water:w.atmo.water.shown,shadow:w.atmo.shadow.captures,position:w.last,paused:a.paused,
    tex:w.aircraft.renderer.info.memory.textures,gl:g.getError(),credits:document.getElementById('credits').innerText}
@@ -78,6 +80,10 @@ try{
   }
   requestAnimationFrame(trace)
  })
+ if(scenario==='keyless'){
+  const config=await page.request.get(origin.origin+'/api/config')
+  assert.equal(Boolean((await config.json()).googleKey),false,'Run this scenario without a configured browser key')
+ }
  const r=await page.goto(base+'/?replay='+test+'&pause=1'+(scenario==='night'?'':'&sun=day'),{waitUntil:'domcontentloaded'})
  if(origin.hostname==='localhost')assert.equal((await r.serverAddr()).ipAddress.replace(/[\[\]]/g,''),'::1')
  await page.waitForFunction(()=>window.airQA?.active?.progress===1||document.querySelector('#message')?.textContent.includes('Unable to open 3D'),null,{timeout:45000})
@@ -133,7 +139,11 @@ try{
  if(scenario==='clouds')assert.ok(first.weather>0&&first.sky==='3d')
  if(scenario==='coast')assert.ok(first.water)
  if(scenario==='night')assert.ok(first.lit)
- if(scenario==='recovery'){
+ if(scenario==='keyless'){
+  assert.ok(first.buildings>0&&first.credits.includes('Overture'))
+  assert.equal(await page.locator('#sceneryChoice').isVisible(),false)
+ }
+ if(scenario==='recovery'||scenario==='urbanRecovery'){
   await page.evaluate(()=>{window.loss=airQA.world.aircraft.renderer.getContext().getExtension('WEBGL_lose_context');loss.loseContext()})
   await page.waitForFunction(()=>airQA.world.lost)
   await page.waitForTimeout(1200)
@@ -142,6 +152,14 @@ try{
   await settled()
   const restored=await capture('restored')
   assert.ok(restored.earth>0&&restored.draws>first.draws)
+  if(scenario==='urbanRecovery'){
+   assert.equal(restored.buildings,first.buildings)
+   assert.ok(first.quality.crowns&&first.quality.cargo&&first.quality.shadowPasses)
+   assert.equal(restored.quality.crowns,first.quality.crowns)
+   assert.equal(restored.quality.cargo,first.quality.cargo)
+   assert.ok(restored.quality.shadowPasses>first.quality.shadowPasses)
+   if(first.quality.skylinePasses)assert.ok(restored.quality.skylinePasses>first.quality.skylinePasses)
+  }
  }
  await page.click('#back')
  await page.waitForFunction(()=>!airQA.active)

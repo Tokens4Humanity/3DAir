@@ -26,9 +26,18 @@ export function groundLevel(f,surface){
 export class TerrainProbe{
  constructor(service){this.service=service;this.clear()}
  clear(){
+  this.suspend()
+  this.contact=null
+  this.surface=null
+ }
+ // A tab or graphics pause invalidates work in flight. Completed samples
+ // remain valid at the same position. Losing them would move the first
+ // restored camera and its shadow projection by the local geoid offset.
+ suspend(){
   this.controller?.abort()
-  this.contact=null;this.surface=null;this.attempt=null;this.next=0
+  this.controller=null
   this.generation=(this.generation||0)+1
+  this.next=0
   this.busy=false
  }
  // Query only the already visible open terrain during rollout. Never
@@ -58,10 +67,11 @@ export class TerrainProbe{
   if(aircraftAltitude(f)>Math.max(4200,regionalHeight+2700))return
   const now=performance.now()
   if(now<this.next||this.busy)return
-  const dist=this.attempt?greatCircle(this.attempt,f).km*1000:Infinity
-  if(dist<50&&this.surface)return
-  if(this.surface&&dist<Math.min(this.surface.length*.48,1100)&&Math.abs(diff(this.attempt.track,f.track))<16)return
-  this.attempt={...f}
+  if(Number.isFinite(interpolateElevation(this.surface,f))){
+   const {origin,length}=this.surface
+   const dist=greatCircle(origin,f).km*1000
+   if(dist<50||dist<Math.min(length*.48,1100)&&Math.abs(diff(origin.track,f.track))<16)return
+  }
   this.fetchStrip({...f})
  }
  async fetchStrip(f){
@@ -78,7 +88,7 @@ export class TerrainProbe{
    const points=await this.service.sample(pos,this.controller.signal)
    if(seq===this.generation&&points.some(Number.isFinite))this.surface={origin:f,points,length,dx,dy}
   }catch{if(seq===this.generation)this.next=performance.now()+25000}
-  finally{if(seq===this.generation)this.busy=false}
+  finally{if(seq===this.generation){this.busy=false;this.controller=null}}
  }
 }
 function slowRoll(f){

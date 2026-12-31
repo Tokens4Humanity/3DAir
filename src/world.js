@@ -93,7 +93,7 @@ export class FlightWorld{
  }
  suspend(){
   this.surface?.suspend()
-  this.probe?.clear()
+  this.probe?.suspend()
   this.atmo?.night.stop()
   this.atmo?.water.stop()
   this.replayFrames.reset()

@@ -121,3 +121,50 @@ test('a strip samples nine independent ellipsoid heights and keeps valid segment
  assert.equal(interpolateElevation(probe.surface,f),11)
  assert.equal(interpolateElevation(probe.surface,{...f,lon:f.lon+300/(111195*Math.cos(f.lat*Math.PI/180))}),undefined)
 })
+
+test('suspension keeps a completed clearance strip and ignores late heights after the context changes',async()=>{
+ const start={lat:40.71,lon:-74.01,track:90,gs:180,geo:1200}
+ const far={...start,lon:-73.91}
+ let resume,canceled,reads=0
+ const probe=new TerrainProbe({sample:async (_,signal)=>{
+  reads++
+  if(reads===1)return Array(9).fill(-34.3)
+  if(reads===2){
+   canceled=signal
+   return new Promise(resolve=>{resume=resolve})
+  }
+  return Array(9).fill(110)
+ }})
+ await probe.fetchStrip(start)
+ const late=probe.fetchStrip(far)
+ probe.suspend()
+ assert.ok(canceled.aborted)
+ assert.equal(interpolateElevation(probe.surface,start),-34.3)
+ assert.equal(interpolateElevation(probe.surface,far),undefined)
+ resume(Array(9).fill(71))
+ await late
+ probe.request(start)
+ assert.equal(reads,2)
+ probe.request(far)
+ await new Promise(done=>setImmediate(done))
+ assert.equal(reads,3)
+ assert.equal(interpolateElevation(probe.surface,far),110)
+ probe.clear()
+ assert.equal(probe.surface,null)
+})
+
+test('a failed query does not make the last good strip look current at a new location',async()=>{
+ const a={lat:40.71,lon:-74.01,track:90,gs:180,geo:1200}
+ const b={...a,lon:-74.06}
+ let n=0
+ const probe=new TerrainProbe({sample:async()=>{
+  if(++n===2)throw Error('temporary outage')
+  return Array(9).fill(n*10)
+ }})
+ const wait=()=>new Promise(done=>setImmediate(done))
+ probe.request(a);await wait()
+ probe.next=0;probe.request(b);await wait()
+ assert.equal(interpolateElevation(probe.surface,b),undefined)
+ probe.next=0;probe.request(b);await wait()
+ assert.equal(interpolateElevation(probe.surface,b),30)
+})
