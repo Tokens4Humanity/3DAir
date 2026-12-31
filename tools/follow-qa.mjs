@@ -1,18 +1,18 @@
 // Follow a recorded approach through the real UI. No external traffic calls.
-// Intercept only flight data. Cesium, the aircraft and renderer are genuine.
-import {chromium} from 'playwright'
+// Intercept only flight data. The scenery, aircraft and renderer are genuine.
+import {flightBrowser,local,qaFolder} from './flight-browser.mjs'
 import {mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {replayAt} from '../src/motion.js'
 import {localHeights} from '../server/runways.mjs'
 import ual from '../public/data/ual441.json' with {type:'json'}
-const dir='.local/qa/follow-ui'
+const dir=qaFolder+'/follow-ui'
 await mkdir(dir,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await flightBrowser()
 const issues=[]
 try{
  const page=await browser.newPage({viewport:{width:1440,height:860},reducedMotion:'reduce'})
- const url='http://127.0.0.1:5183/?flight=UAL441&sun=day'
+ const url=local+'?flight=UAL441&sun=day'
  const base=ual.points.at(-1),start=Date.now(),requests=[]
  const shot=name=>page.screenshot({path:dir+'/'+name+'.png'})
  const pause=ms=>page.waitForTimeout(ms)

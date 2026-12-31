@@ -1,29 +1,31 @@
-import {chromium} from 'playwright'
+import {trafficFixture} from './flight-fixtures.mjs'
+import {flightBrowser,local,qaFolder} from './flight-browser.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 import {diff,greatCircle,aircraftAltitude as alt,project} from '../src/motion.js'
-const [name='traffic',source='atl-normalized',a='EDV5128',b='DAL1214',screen='4k']=process.argv.slice(2)
-const fixture=JSON.parse(await fs.readFile('.local/inspect/'+source+'.json'))
+const [name='traffic',source='sample',a='RPA3620',b='UAL441',screen='4k']=process.argv.slice(2)
+const fixture=source==='sample'?trafficFixture():JSON.parse(await fs.readFile('.local/inspect/'+source+'.json'))
 const own=fixture.flights.find(f=>f.call===a),oth=fixture.flights.find(f=>f.call===b)
 const x=project(own,fixture.now),y=project(oth,fixture.now)
 const {km,bearing}=greatCircle(x,y)
 const angle=diff(x.heading,bearing+180+18)
 const elevation=Math.atan2(alt(x)-alt(y),km*1000)*180/Math.PI-6
 console.log('camera',angle,elevation,a,b,km)
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-gpu','--use-angle=metal']})
+const browser=await flightBrowser()
 const page=await browser.newPage({viewport:screen==='4k'?{width:3840,height:2160}:{width:1512,height:890},reducedMotion:'reduce'})
 const errors=[]
 page.on('pageerror',err=>{errors.push(err.message);console.log(err.message.split('?')[0].slice(0,320))})
 page.on('console',e=>{if(['warning','error'].includes(e.type()))console.log(e.text().split('?')[0].slice(0,220))})
+await fs.mkdir(qaFolder,{recursive:true})
 const snaps=[]
 const shot=async n=>{
  const detail=await page.evaluate(()=>{
   let {nearby:n,aircraft:ac}=window.airQA.world
   const w=window.airQA.world
-  return {tiles:[w.photo?.statistics?.selected,w.photo?.statistics?.numberOfPendingRequests,w.photo?.tilesLoaded,w.failedTiles],slots:n.slots.map(s=>[s.track?.current?.call,s.shown,s.failed,s.captures,s.n,Array.from(Object.values(s.bounds))]),labels:[...document.querySelectorAll('.geolabel.traffic')].map(e=>e.innerText),width:ac.canvas.width,draw:ac.renderer.info.render.triangles}
+  return {tiles:[w.surface?.selection.length,w.surface?.pending,w.surface?.settled,w.surface?.failed],slots:n.slots.map(s=>[s.track?.current?.call,s.shown,s.failed,s.captures,s.n,s.bounds.toArray()]),labels:[...document.querySelectorAll('.geolabel.traffic')].map(e=>e.innerText),width:ac.canvas.width,draw:ac.renderer.info.render.triangles}
  })
  snaps.push(detail);console.log(n,JSON.stringify(detail))
- await page.screenshot({path:'.local/qa/'+name+'-'+n+'.png'})
+ await page.screenshot({path:qaFolder+'/'+name+'-'+n+'.png'})
 }
 try{
  const shift=Date.now()-fixture.now
@@ -32,13 +34,13 @@ try{
  await page.route('**/api/traffic?*',r=>r.fulfill({json:fixture}))
  await page.route('**/api/details?*',r=>r.fulfill({json:{}}))
  await page.route('**/api/trace?*',r=>r.fulfill({json:{points:[]}}))
- await page.goto('http://127.0.0.1:5183/',{waitUntil:'domcontentloaded'})
+ await page.goto(local,{waitUntil:'domcontentloaded'})
  await page.waitForFunction(()=>window.airQA?.atlas.records().length>0)
  await page.evaluate(async({own,angle,elevation,now})=>{
   const {world:w,select}=window.airQA
   document.getElementById('names3d').checked=true
   await select(own)
-  // Freeze the recorded aircraft samples only. Cesium still needs real time
+  // Freeze the aircraft samples only. The scheduler still needs real time
   // to schedule imagery. This fixture never enters the app distribution.
   const aq=window.airQA
   for(const tr of [aq.active.track,...Array.from(w.nearby.source.tracks.values(),p=>p.track)]){
@@ -49,7 +51,7 @@ try{
   w.cam={a:angle,e:elevation,z:1.55};w.target={...w.cam}
  },{own,angle,elevation,now:fixture.now})
  await page.waitForFunction(id=>window.airQA.world.nearby.slots.some(s=>s.track?.current?.id===id&&s.shown&&s.bounds.w>0),oth.id,{timeout:16000})
- await page.waitForFunction(()=>window.airQA.world.photo?.tilesLoaded,null,{timeout:11500}).catch(()=>{})
+ await page.waitForFunction(()=>window.airQA.world.surface?.settled,null,{timeout:11500}).catch(()=>{})
  await page.waitForTimeout(1800)
  await shot('traffic')
  assert.ok(snaps[0].slots.some(x=>x[0]===b&&x[1]&&!x[2]))

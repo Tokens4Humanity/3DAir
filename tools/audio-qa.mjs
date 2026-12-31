@@ -1,12 +1,12 @@
 // Browser-level audio regression. Meter the actual output graph with local
 // analysers. Chrome's speakers are muted and no microphone access is used.
-import {chromium} from 'playwright'
+import {flightBrowser,local,qaFolder} from './flight-browser.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
-const out='.local/qa/sound'
+const out=qaFolder+'/sound'
 await fs.mkdir(out,{recursive:true})
-const base='http://127.0.0.1:5183/'
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-gpu','--ignore-gpu-blocklist','--use-angle=metal','--mute-audio','--autoplay-policy=user-gesture-required']})
+const base=local
+const browser=await flightBrowser(undefined,['--autoplay-policy=user-gesture-required'])
 const issues=[]
 try{
  const page=await browser.newPage({viewport:{width:1376,height:840},reducedMotion:'reduce'})
@@ -63,6 +63,13 @@ try{
    document.dispatchEvent(new Event('visibilitychange'))
   })
   await off('hidden')
+  if(await qa(()=>!!window.airQA)){
+   const stopped=await qa(()=>[airQA.world.scene.draws,airQA.world.overview.stats.passes])
+   await wait(950)
+   assert.deepEqual(await qa(()=>[airQA.world.scene.draws,airQA.world.overview.stats.passes]),stopped)
+   assert.equal(await qa(()=>airQA.world.surface.queued),0)
+   console.log('Both camera draws stopped during the hidden interval')
+  }
   await qa(()=>{
    delete document.hidden
    document.dispatchEvent(new Event('visibilitychange'))

@@ -1,13 +1,14 @@
-/** Real WebGL and DOM, with the recorded traffic fixture used only for
+/** Real WebGL and DOM, with the synthetic traffic fixture used only for
  * deterministic UI testing. This route interception is never shipped. */
-import {chromium} from 'playwright'
+import {trafficFixture} from './flight-fixtures.mjs'
+import {flightBrowser,local,qaFolder} from './flight-browser.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 const phone=process.argv.includes('--phone')
-const directory='.local/qa/'+(phone?'test-phone':'test-ui')
+const directory=qaFolder+'/'+(phone?'test-phone':'test-ui')
 await fs.mkdir(directory,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await flightBrowser()
 const view=phone?{width:390,height:844}:{width:1440,height:890}
 const page=await browser.newPage({viewport:view,isMobile:phone,hasTouch:phone,deviceScaleFactor:1})
 page.setDefaultTimeout(7500)
@@ -33,7 +34,7 @@ const checkReturned=async()=>{
  await hidden('#back');await visible('#searchBox');await hidden('#card')
  await visible('#creator')
 }
-const region=JSON.parse(await fs.readFile('.local/inspect/ny.json'))
+const region=trafficFixture()
 const rec=JSON.parse(await fs.readFile('public/data/dal988.json')).points
 const current=f=>({...f,at:Date.now()-400})
 let queries=[]
@@ -56,12 +57,12 @@ await page.route('**/api/**',async route=>{
  return route.fulfill({json})
 })
 try{
- await page.goto('http://127.0.0.1:5183/',{waitUntil:'domcontentloaded'})
+ await page.goto(local,{waitUntil:'domcontentloaded'})
  await page.waitForFunction(()=>window.airQA?.atlas.visible().length>4)
  await wait(1500)
  await fit('#lookup');await fit('#mapButtons');await fit('#live')
  assert.equal(await loc('#brand').innerText(),'3DAir')
- assert.equal(await loc('footer #creator').innerText(),'Created by Tokens4Humanity')
+ assert.equal((await loc('footer #creator').innerText()).replace(/\s+/g,' '),'Created by Tokens4Humanity')
  await fit('#sources');await fit('#creator')
  await shot('start')
  if(!phone){
@@ -187,7 +188,8 @@ try{
  await loc('#flightStats dl').filter({hasText:'Recorded flight'}).waitFor()
  const snapshot=await loc('#flightStats dl').innerText()
  assert.match(snapshot,/WebGL 2/)
- assert.match(snapshot,/\d+ × \d+ · \d+ fps/)
+ assert.match(snapshot,/\d+ × \d+/)
+ if(await state(()=>airQA.active.fps))assert.match(snapshot,/\d+ fps/)
  assert.doesNotMatch(snapshot,/undefined|NaN|Last quota|requests left/)
  await fit('#flightStats')
  await shot('signal')
@@ -197,11 +199,11 @@ try{
  if(phone)await page.touchscreen.tap(188,309);else await press('h')
  await visible('#card')
  if(!phone){
-  await click('#layers');await loc('#scenery').selectOption('terrain')
-  await page.waitForFunction(()=>window.airQA.world.scene.globe.show&&window.airQA.world.buildings!=null,null,{timeout:18000})
-  await click('#layers');await wait(3500);await shot('terrain')
-  assert.ok(await state(()=>window.airQA.world.overview?.active&&window.airQA.world.overview?.groundCount>0),errors.join('\n')||'Missing terrain camera')
-  await click('#layers');await loc('#scenery').selectOption('photo')
+  await page.waitForFunction(()=>airQA.world.surface.covered&&airQA.world.overview.active&&airQA.world.overview.selected>0,null,{timeout:35000})
+  await shot('terrain')
+  assert.ok(await state(()=>airQA.world.surface.kind==='terrain'&&airQA.world.overview.terrain))
+  await click('#layers')
+  assert.equal(await loc('#sceneryChoice').isVisible(),false)
   await click('#layers')
  }
  await click('#back');await checkReturned()

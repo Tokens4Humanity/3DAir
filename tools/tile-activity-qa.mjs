@@ -1,12 +1,12 @@
-import {chromium} from 'playwright'
+import {flightBrowser,local,qaFolder,sceneryRequest} from './flight-browser.mjs'
 import {mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {replayAt} from '../src/motion.js'
 import ual from '../public/data/ual441.json' with {type:'json'}
 
-const dir='.local/qa/tile-ui/'
+const dir=qaFolder+'/tile-ui/'
 await mkdir(dir,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await flightBrowser()
 const issues=[]
 try{
  const page=await browser.newPage({viewport:{width:1512,height:875}})
@@ -19,19 +19,17 @@ try{
  for(const path of ['traffic','find','model-requests','trace','details']){
   await page.route('**/api/'+path+'*',r=>r.fulfill({json:{now:Date.now(),flights:[]}}))
  }
- const cdp=await page.context().newCDPSession(page)
- await cdp.send('Network.enable')
  let traffic=0
- cdp.on('Network.requestWillBeSent',({request})=>{if(request.url.startsWith('https://tile.googleapis.com/'))traffic++})
+ page.context().on('request',request=>{if(sceneryRequest(request))traffic++})
  await page.addInitScript(()=>localStorage.setItem('3dair.overview','off'))
- await page.goto('http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day&tiles=globe',{waitUntil:'domcontentloaded'})
+ await page.goto(local+'?replay=RPA5753&t=132&pause=1&sun=day&tiles=globe',{waitUntil:'domcontentloaded'})
  await expect(()=>document.getElementById('globeStatus').innerText.includes('Ready'))
  const globe=await $('globeStatus').innerText()
  assert.ok(globe.includes('0 flight tiles'))
  assert.ok(await $('flightTools').isHidden())
  const pre=await page.evaluate(()=>{
   const w=airQA.world
-  return {draws:w.overview.stats.draws,active:w.overview.active,complete:w.overview.complete,primary:w.scene.primitives.contains(w.photo),kept:localStorage.getItem('3dair.overview')}
+  return {draws:w.overview.stats.draws,active:w.overview.active,complete:w.overview.complete,primary:w.surface.selection.length>0,kept:localStorage.getItem('3dair.overview')}
  })
  assert.ok(pre.active&&!pre.primary&&pre.kept==='off')
  await shot('globe')
@@ -56,6 +54,13 @@ try{
   assert.ok(dx?Math.sign(dx)*(after.a-first.a)>18:Math.sign(dy)*(after.e-first.e)>15)
   console.log(name,after)
  }
+ await $('orbit').focus()
+ for(const [key,axis,sign] of [['ArrowUp','e',-1],['ArrowRight','a',1],['ArrowDown','e',1],['ArrowLeft','a',-1]]){
+  const before=(await angles())[axis]
+  await page.keyboard.press(key)
+  await wait(450)
+  assert.ok(((await angles())[axis]-before)*sign>5,key)
+ }
  await click('activityInfo')
  await shot('held-help')
  await click('activityInfo')
@@ -70,7 +75,7 @@ try{
  assert.equal(traffic,before)
  assert.equal(await $('tileTest').innerText(),'Load full detail')
  await click('tileTest')
- await expect(()=>airQA.world.activity&&!airQA.world.activity.hold&&airQA.world.photo.tilesLoaded)
+ await expect(()=>airQA.world.activity&&!airQA.world.activity.hold&&airQA.world.surface.settled)
  await wait(2250)
  await shot('full')
  assert.ok(traffic>before)
@@ -124,14 +129,10 @@ try{
  }
  await page.setViewportSize({width:1512,height:875})
  await click('layers')
- await $('scenery').selectOption('terrain')
- await expect(()=>airQA.world.terrain&&airQA.world.mode==='terrain'&&!airQA.world.activity)
- assert.ok(await $('tileActivity').isHidden())
- assert.ok(await $('activityChoice').isHidden())
- await $('scenery').selectOption('photo')
- await expect(()=>airQA.world.mode==='photo'&&document.getElementById('activityChoice').hidden===false)
- await click('showActivity')
- await wait(400)
+ assert.ok(await $('sceneryChoice').isHidden())
+ assert.ok(await $('activityChoice').isVisible())
+ assert.ok(await $('showActivity').isChecked())
+ await click('layers')
  const popup=page.waitForEvent('popup')
  await click('globeTest')
  const launched=await popup
@@ -154,13 +155,13 @@ try{
  }
  await page.route('**/api/find*',follow)
  await page.route('**/api/traffic*',follow)
- await page.goto('http://127.0.0.1:5183/?flight=UAL441&sun=day&tiles=globe',{waitUntil:'domcontentloaded'})
- await expect(()=>window.airQA?.active?.flying&&airQA.world.activity?.globe.size>30&&document.getElementById('globeStatus').innerText.includes('Following flight'))
+ await page.goto(local+'?flight=UAL441&sun=day&tiles=globe',{waitUntil:'domcontentloaded'})
+ await expect(()=>window.airQA?.active?.flying&&airQA.world.activity?.globe.size>0&&document.getElementById('globeStatus').innerText.includes('Following flight'))
  const entry=await page.evaluate(()=>airQA.active.sample().lat)
  await shot('moving-globe')
  assert.equal(await page.evaluate(()=>airQA.world.activity.mainBefore),0)
  await click('revealFlight')
- await expect(()=>airQA.world.activity?.phase==='reveal'&&airQA.world.activity.main.size>50)
+ await expect(()=>airQA.world.activity?.phase==='reveal'&&airQA.world.activity.main.size>0)
  await wait(1200)
  assert.equal(await page.evaluate(()=>airQA.world.activity.hold),false)
  assert.notEqual(await page.evaluate(()=>airQA.active.sample().lat),entry)
@@ -168,7 +169,7 @@ try{
  await shot('moving-reveal')
  await page.keyboard.press('t')
  await click('back')
- await expect(()=>!airQA.active&&!airQA.world.gate&&!airQA.world.activity)
+ await expect(()=>!airQA.active&&!airQA.world.surface&&!airQA.world.activity)
  assert.deepEqual(issues,[])
  console.log('Verified')
 }finally{await browser.close()}

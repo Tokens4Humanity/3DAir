@@ -1,10 +1,10 @@
 // Touch input in Chrome at compact phone sizes, using recorded positions.
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
-import {chromium} from 'playwright'
-const dir='.local/qa/touch-overhead/'
+import {flightBrowser,local,qaFolder} from './flight-browser.mjs'
+const dir=qaFolder+'/touch-overhead/'
 await mkdir(dir,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await flightBrowser()
 const issues=[]
 try{
  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true})
@@ -15,7 +15,7 @@ try{
  const tap=async id=>{await el(id).tap();await hold(175)}
  const shot=async label=>{await hold(275);await page.screenshot({path:dir+label+'.png'})}
  const show=()=>page.waitForFunction(()=>airQA.world.overview.active&&airQA.world.overview.selected>0&&airQA.world.overview.marker.captures>0)
- await page.goto('http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day',{waitUntil:'domcontentloaded'})
+ await page.goto(local+'?replay=RPA5753&t=132&pause=1&sun=day',{waitUntil:'domcontentloaded'})
  await page.waitForFunction(()=>window.airQA?.active?.flying&&airQA.world?.last?.progress===1)
  await show()
  for(const [width,height] of [[390,844],[320,568],[844,390]]){
@@ -38,7 +38,7 @@ try{
   const box=await el('lookAround').boundingBox()
   if(width<651)assert.ok(box.y+box.height<info.y,'The two controls overlap')
   await page.touchscreen.tap(box.x+box.width*.84,box.y+box.height*.52)
-  await page.waitForFunction(()=>airQA.world.cam.e<13&&Math.abs(airQA.world.scene.camera.heading-Math.PI/2)<.15)
+  await page.waitForFunction(()=>airQA.world.cam.e<13&&Math.abs(Math.atan2(-airQA.world.camera.position.x,airQA.world.camera.position.z)-Math.PI/2)<.15)
   await shot(width+'-east')
   await tap('sizeOverview')
   await show()
