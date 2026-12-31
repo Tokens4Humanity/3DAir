@@ -38,7 +38,7 @@ test('a globe-only request never loads the flight view and a closed globe stops 
  let requests=0,images=0,closed=0
  const service={request:async kind=>{
   requests++
-  if(kind==='buildings')return {count:0}
+  if(kind==='buildings'||kind==='canopy')return {count:0}
   images++
   return {image:{width:256,height:256,close:()=>closed++},source:'usgs',crop:[0,0,1],
    positions:new Float32Array(9),indices:new Uint16Array(3),uv:new Float32Array(6),center:frame.center}
@@ -64,4 +64,56 @@ test('a globe-only request never loads the flight view and a closed globe stops 
  surface.dispose()
  assert.equal(closed,images)
  assert.equal(surface.memoryBytes,0)
+})
+
+test('tree coverage has a separate visible budget and cannot block a usable terrain fallback',async()=>{
+ const center={lat:40.768,lon:-73.976},frame=localFrame(center,200)
+ const c=new PerspectiveCamera(34,16/9,.5,50000)
+ c.lookAt(0,-.33,-1)
+ const view=viewInSpace(c,frame)
+ const requests=[]
+ const service={request:async(kind,tile)=>{
+  if(kind==='canopy'){requests.push(tile);throw Error('Unavailable')}
+  if(kind==='buildings')return {count:0}
+  return {image:{width:256,height:256,close(){}},source:'usgs',crop:[0,0,1],
+   positions:new Float32Array(9),indices:new Uint16Array(3),uv:new Float32Array(6),center:frame.center}
+ }}
+ const surface=new OpenSurface(service)
+ const options={frame,view,ground:0,agl:200,height:720,budget:1e9,progress:1,now:0}
+ surface.update({...options,hold:true})
+ await turn()
+ assert.equal(requests.length,0)
+ surface.update(options)
+ await turn()
+ surface.update(options)
+ assert.ok(requests.length>0&&requests.length<=12)
+ assert.ok(requests.every(tile=>tile.z===14))
+ assert.ok(surface.selection.length>0&&surface.settled)
+ assert.equal(surface.qualityStats.crowns,0)
+ assert.ok(surface.failed>0)
+ surface.dispose()
+})
+
+test('an unavailable distant terrain tile does not remove a nearby stand during travel',async()=>{
+ const frame=localFrame({lat:40.71,lon:-74.15},180)
+ const camera=new PerspectiveCamera(33,16/9,.5,55000)
+ camera.lookAt(0,-.2,1)
+ const view=viewInSpace(camera,frame)
+ const service={request:async(kind,t)=>{
+  if(kind==='buildings')return {count:0}
+  if(kind==='canopy')return {count:1,matrices:new Float32Array(frame.toEarth.elements),
+   colors:new Uint8Array([100,130,52]),transform:frame.toEarth.toArray()}
+  if(t.z<=12)throw Error('Distant data missing')
+  return {image:{width:256,height:256,close(){}},source:'usgs',crop:[0,0,1],
+   positions:new Float32Array(9),indices:new Uint16Array(3),uv:new Float32Array(6),center:frame.center}
+ }}
+ const surface=new OpenSurface(service)
+ const args={frame,view,ground:0,agl:180,height:720,budget:1e9,progress:1,now:0}
+ surface.update(args)
+ await turn()
+ surface.update(args)
+ assert.ok(surface.failed>0)
+ assert.equal(surface.covered,false)
+ assert.ok(surface.qualityStats.crowns>0)
+ surface.dispose()
 })

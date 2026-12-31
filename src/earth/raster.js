@@ -75,9 +75,11 @@ export function oceanTile(rows,{x,y,z}){
  return true
 }
 let shore
+export function shoreline(){
+ return shore??=fetch('/data/shore/index.json').then(r=>r.json()).then(d=>d.rows).catch(()=>[])
+}
 async function readHeights(url,signal,source){
- shore??=fetch('/data/shore/index.json').then(r=>r.json()).then(d=>d.rows).catch(()=>[])
- if(oceanTile(await shore,source))return {width:1,data:new Uint8Array([128,0,0,255])}
+ if(oceanTile(await shoreline(),source))return {width:1,data:new Uint8Array([128,0,0,255])}
  const image=await bitmap(url,signal)
  const {width}=image
  try{

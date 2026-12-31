@@ -4,6 +4,7 @@ import {renderedHeight} from './topography.js'
 import {Coverage,resolveCoverage} from './coverage.js'
 import {imageryZoom} from './raster.js'
 import {TileStore} from './tile-store.js'
+import {Forest} from './forest.js'
 import {CityShadows} from './city-shadows.js'
 import {Bridges} from './bridges.js'
 import {makeTile} from './material.js'
@@ -40,11 +41,18 @@ function roofSource(tile){
  return source
 }
 
+function residentRaster(store,base){
+ let tile=roofSource(base)
+ while(tile&&!store.get(tile))tile=tile.parent
+ return tile
+}
+
 export class OpenSurface{
  constructor(service,{loaded,unloaded,limit=12}={}){
   this.roofs=new RoofAtlas()
   this.bridges=new Bridges()
   this.shadows=new CityShadows()
+  this.forest=new Forest()
   this.scene=new Scene()
   this.scene.matrixAutoUpdate=false
   this.service=service
@@ -54,15 +62,15 @@ export class OpenSurface{
   this.sources=new Set()
   this.version=0
   this.kind='terrain'
-  const makeStore=(structures,limit)=>new TileStore({
+  const makeStore=(kind,limit)=>new TileStore({
    limit,
    load:async (record,signal)=>{
     const {x,y,z,lat,lon,width}=record.base??record
-    const data=await service.request(structures?'buildings':'ground',{x,y,z,lat,lon,width},signal)
-    return makeTile(data,structures)
+    const data=await service.request(kind,{x,y,z,lat,lon,width},signal)
+    return kind==='canopy'?this.forest.make(data):makeTile(data,kind==='buildings')
    },
    onLoad:(tile,item)=>{
-    if(!structures){
+    if(kind==='ground'){
      tile.low=item.low;tile.high=item.high
      tile.resident=true
     }
@@ -75,8 +83,9 @@ export class OpenSurface{
     unloaded?.(tile)
    }
   })
-  this.land=makeStore(false,limit)
-  this.city=makeStore(true,3)
+  this.land=makeStore('ground',limit)
+  this.city=makeStore('buildings',3)
+  this.trees=makeStore('canopy',2)
  }
  sample({lat,lon}){
   for(const layer of [this.selection,this.globe])for(const tile of layer){
@@ -87,19 +96,26 @@ export class OpenSurface{
   }
  }
  get processing(){return Number(!!this.roofs.pending)+Number(!!this.shadows.pending)}
- get queued(){return this.land.queue.length+this.city.queue.length}
- get pending(){return this.land.pending+this.city.pending+this.processing}
- get failed(){return this.land.failed.size+this.city.failed.size}
- get memoryBytes(){return Math.round(this.land.bytes+this.city.bytes+this.roofs.bytes+this.bridges.bytes+this.shadows.bytes)}
+ get queued(){return this.land.queue.length+this.city.queue.length+this.trees.queue.length}
+ get pending(){return this.land.pending+this.city.pending+this.trees.pending+this.processing}
+ get failed(){return this.land.failed.size+this.city.failed.size+this.trees.failed.size}
+ get memoryBytes(){return Math.round(this.land.bytes+this.city.bytes+this.trees.bytes+this.roofs.bytes+this.bridges.bytes+this.shadows.bytes)}
  get received(){return this.service.received}
  get settled(){return !this.pending&&(this.covered||this.held)}
  plan(view,height,ground,agl,disk,threshold){
-  if(!view)return {terrain:empty,buildings:[],first:[],detail:[]}
+  if(!view)return {terrain:empty,buildings:[],trees:[],first:[],detail:[]}
   const options={view,height,ground,disk}
   const terrain=this.coverage.select({...options,threshold,maxZoom:imageryZoom})
   const city=agl<5200&&height>0?this.coverage.select({...options,
    minZoom:14,maxZoom:()=>14,rangeLimit:Math.max(4200,Math.min(8000,agl*3+3600)),buildings:true}):empty
-  return {terrain,buildings:nearby(city,view),...prioritize(terrain,this.land,this.quality?.coverage)}
+  const buildings=nearby(city,view)
+  // Request canopy only where a typical crown still spans several pixels.
+  // The small overhead camera uses its own pixel scale and radius.
+  const range=Math.min(3800,height*12/(5*Math.tan(view.fovy*.5)))
+  const trees=agl>2500?[]:buildings.filter(({base})=>
+   view.eye.distanceTo(base.center)-base.boundingSphere.radius<range)
+   .slice(0,disk?5:10).map(({base})=>base.stand??={base,tree:true,boundingSphere:base.boundingSphere})
+  return {terrain,buildings,trees,...prioritize(terrain,this.land,this.quality?.coverage)}
  }
  update({frame,view,inset,height,ground,agl,radius,budget,progress,now,hold=false,scale=1,quality,detail}){
   this.height=height
@@ -111,14 +127,16 @@ export class OpenSurface{
   const main=this.plan(view,height,ground,agl,0,arrival?940:460)
   const overhead=this.plan(inset,detail??896*scale,ground,agl,radius,320)
   const buildings=arrival?[]:[...new Set([...main.buildings,...overhead.buildings])]
+  const trees=arrival?[]:[...new Set([...main.trees,...overhead.trees])]
   const roofs=buildings.map(t=>roofSource(t.base))
   const tiles=[...main.first,...main.detail,...overhead.first,...overhead.detail,...roofs]
   this.land.request(tiles,hold,now)
   this.city.request(buildings,hold,now)
+  this.trees.request(trees,hold,now)
   const sources=this.sources
   sources.clear()
   this.buildings=0;this.estimated=0
-  this.qualityStats={roofs:0,inferredRoofs:0}
+  this.qualityStats={roofs:0,inferredRoofs:0,crowns:0}
   const selected=new Set()
   const collect=plan=>{
    const result=resolveCoverage(plan.terrain,tile=>!!this.land.get(tile))
@@ -130,8 +148,7 @@ export class OpenSurface{
    for(const tile of plan.buildings){
     const item=this.city.get(tile)
     if(!item?.mesh)continue
-    let t=roofSource(tile.base)
-    while(t&&!this.land.get(t))t=t.parent
+    const t=residentRaster(this.land,tile.base)
     if(!t)continue
     const {map,crop,source}=this.land.get(t)
     const n=2**(tile.base.z-t.z)
@@ -147,6 +164,14 @@ export class OpenSurface{
     tile.firstVisible??=now
     result.selection.push(tile)
    }
+   for(const tile of plan.trees){
+    const item=this.trees.get(tile)
+    if(!item?.mesh||!residentRaster(this.land,tile.base))continue
+    if(!selected.has(tile))this.qualityStats.crowns+=item.count
+    selected.add(tile)
+    tile.firstVisible??=now
+    result.selection.push(tile)
+   }
    return result
   }
   const primary=collect(main),secondary=collect(overhead)
@@ -158,9 +183,11 @@ export class OpenSurface{
   this.scene.matrix.copy(frame.toLocal)
   this.scene.matrixWorldNeedsUpdate=true
   // Prefer dropping distant buildings to leaving a hole in either camera.
-  for(const tile of [...main.detail,...overhead.detail,...buildings,...roofs])selected.add(tile)
-  this.city.trim(Math.max(budget*.27,budget-this.land.bytes),selected)
-  this.land.trim(budget-this.city.bytes,selected)
+  for(const tile of [...main.detail,...overhead.detail,...buildings,...trees,...roofs])selected.add(tile)
+  this.trees.trim(Math.min(64*2**20,budget*.05),selected)
+  const remaining=budget-this.trees.bytes-this.roofs.bytes-this.bridges.bytes-this.shadows.bytes
+  this.city.trim(Math.max(remaining*.27,remaining-this.land.bytes),selected)
+  this.land.trim(remaining-this.city.bytes,selected)
  }
  render(renderer,view,overhead,sun){
   if(this.planRoofs){
@@ -176,7 +203,7 @@ export class OpenSurface{
    const plan=this.lightPlan
    for(const tile of plan.casters){
     if(tile.base.center.distanceTo(plan.frame.center)>Math.min(10500,plan.agl*5+4000))continue
-    scene.add(this.city.get(tile).mesh)
+    scene.add((tile.tree?this.trees:this.city).get(tile).mesh)
    }
    this.bridges.add(scene,view,overhead?896:this.height,sunEye)
    shadows.update(renderer,scene,{...plan,sun})
@@ -186,6 +213,17 @@ export class OpenSurface{
   }
   const matrix=shadows.forEye(this.frame,view.camera)
   for(const tile of overhead?this.globe:this.selection){
+   if(tile.tree){
+    const tree=this.trees.get(tile)
+    const distance=Math.max(1,view.eye.distanceTo(tile.base.center))
+    const pixels=(overhead?896:this.height)*12/(2*Math.tan(view.fovy*.5)*distance)
+    this.forest.detail(tree,pixels)
+    const u=this.forest.material.uniforms
+    u.sunEye.value.copy(sunEye)
+    u.logFar.value=logFar
+    scene.add(tree.mesh)
+    continue
+   }
    const item=tile.base?this.city.get(tile):this.land.get(tile)
    if(!item?.mesh)continue
    item.uniforms.cityMatrix.value=matrix
@@ -200,6 +238,7 @@ export class OpenSurface{
   renderer.render(scene,view.camera)
  }
  releaseGraphics(){
+  for(const item of this.trees.resident.values())item.mesh?.dispose()
   for(const store of [this.land,this.city]){
    for(const item of store.resident.values()){
     item.map?.dispose()
@@ -207,6 +246,7 @@ export class OpenSurface{
     item.mesh?.geometry.dispose()
    }
   }
+  this.forest.dispose()
   this.shadows.dispose()
   this.bridges.dispose()
   this.roofs.dispose()
@@ -216,13 +256,16 @@ export class OpenSurface{
  suspend(){
   this.land.request([],true)
   this.city.request([],true)
+  this.trees.request([],true)
  }
  dispose(){
+  this.forest.dispose()
   this.shadows.dispose()
   this.bridges.dispose()
   this.roofs.dispose()
   this.land.clear()
   this.city.clear()
+  this.trees.clear()
   this.scene.clear()
   this.selection=[];this.globe=[]
  }

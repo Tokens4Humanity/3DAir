@@ -2,6 +2,7 @@ const sources={
  mapterhorn:['Mapterhorn & sources','https://mapterhorn.com/attribution/'],
  usgs:['USGS · USDA NAIP','https://www.usgs.gov/programs/national-geospatial-program/national-map'],
  nj:['NJ Office of GIS 2020','https://nj.gov/njgin/edata/imagery/'],
+ canopy:['WRI · Meta CHMv2','https://registry.opendata.aws/dataforgood-fb-forestsv2/'],
  buildings:['Overture Maps Foundation','https://docs.overturemaps.org/attribution/'],
  osm:['© OpenStreetMap contributors','https://www.openstreetmap.org/copyright'],
  night:['NASA Earth Observatory 2016','https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/']
@@ -18,11 +19,12 @@ export class Credits{
    keys.push('mapterhorn')
    if(surface.sources.has('usgs'))keys.push('usgs')
    if(surface.sources.has('nj'))keys.push('nj')
+   if(surface.qualityStats?.crowns)keys.push('canopy')
   }
   if(atmo.night.lights.shown)keys.push('night')
   const city=surface.buildings||surface.qualityStats?.bridges||surface.qualityStats?.globeBridges
   if(city||atmo.night.roads.shown)keys.push('buildings')
-  if(city||atmo.water.shown||atmo.night.lights.shown)keys.push('osm')
+  if(city||surface.qualityStats?.crowns||atmo.water.shown||atmo.night.lights.shown)keys.push('osm')
   const id=JSON.stringify([photo,attribution,keys])
   if(this.id===id)return
   this.id=id

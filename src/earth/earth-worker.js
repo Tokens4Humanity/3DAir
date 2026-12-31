@@ -2,6 +2,7 @@ import {meanSeaLevel} from 'egm96-universal'
 import {project,unproject} from './geodesy.js'
 import {HeightPool,readImage} from './raster.js'
 import {meshGrid,sampleTile,elevation} from './topography.js'
+import {canopies,landForTile,readCanopy} from './canopy.js'
 import {footprints,extrude} from './buildings.js'
 
 const pool=new HeightPool()
@@ -14,15 +15,21 @@ async function sample({lat,lon},signal){
 }
 async function build(kind,tile,signal){
  if(kind==='sample')return Promise.all(tile.map(p=>sample(p,signal).catch(()=>undefined)))
- if(kind==='buildings'){
-  const layers=await footprints(tile,signal,bytes=>self.postMessage({bytes}))
-  if(!layers.building&&!layers.building_part)return {count:0}
+ if(kind==='buildings'||kind==='canopy'){
+  const trees=kind==='canopy'
+  const read=trees?readCanopy:footprints
+  const data=await read(tile,signal,bytes=>self.postMessage({bytes}))
+  if(!data||!trees&&!data.building&&!data.building_part)return {count:0}
   const height=sampleTile(await pool.get(tile,signal),tile)
   const {x,y,z}=tile
-  return extrude(tile,layers,(u,v)=>{
+  const ground=(u,v)=>{
    const {lat,lon}=unproject({x:x+u,y:y+v,z})
    return height(u,v)+meanSeaLevel(lat,lon)
-  })
+  }
+  if(!trees)return extrude(tile,data,ground)
+  const land=await landForTile(tile)
+  signal.throwIfAborted()
+  return canopies(tile,data,ground,land)
  }
  // Start both reads together. Even when a DEM is missing, close an
  // already decoded bitmap before falling back to the coarser parent.

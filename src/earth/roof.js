@@ -15,6 +15,7 @@ export function prepareRoofs(selected,lookup){
  }
  const result=new Map()
  for(const building of selected){
+  if(building.tree)continue
   const base=building.base,children=byBase.get(base)
   if(!children||!lookup(base)?.map)continue
   const pieces=[]
