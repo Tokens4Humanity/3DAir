@@ -248,7 +248,7 @@ export class OpenSurface{
    this.qualityStats.skylinePasses=skyline.captures
    for(const tile of plan.casters){
     if(tile.base&&!tile.tree||(tile.base??tile).center.distanceTo(plan.frame.center)>limit)continue
-    scene.add(tile.tree?this.trees.get(tile).mesh:this.land.get(tile).cargo.mesh)
+    scene.add(tile.tree?this.forest.caster(this.trees.get(tile)):this.land.get(tile).cargo.mesh)
    }
    this.bridges.add(scene,view,overhead?896:this.height,sunEye)
    const last=shadows.captures
@@ -269,7 +269,7 @@ export class OpenSurface{
     const tree=this.trees.get(tile)
     const distance=Math.max(1,view.eye.distanceTo(tile.base.center))
     const pixels=(overhead?896:this.height)*12/(2*Math.tan(view.fovy*.5)*distance)
-    this.forest.detail(tree,pixels)
+    this.forest.detail(tree,pixels,overhead)
     scene.add(tree.mesh)
     continue
    }

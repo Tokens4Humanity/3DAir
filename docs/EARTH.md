@@ -31,6 +31,15 @@ We do not run the paper's video reconstruction pipeline, include its examples or
 | [Trees](../src/earth/canopy.js) | Estimated height above ground and a coastal land mask | Crown centres at supported peaks. A cluster may represent several trees. Trunks, branching, leaf shape, width and colour are estimates. |
 | [Freight](../src/earth/cargo.js) | Aligned rectangles in the New Jersey 2020 survey around Newark | Instanced boxes with estimated heights and corrugated sides. A trailer can look like a container. This step requires native pixels and browser support for video frame conversion. |
 
+Each tree uses a fixed set of [cutout branches](https://tecnicas-visuais-jogos.vercel.app/t/recorte.md) around one trunk.
+All trees share a 192 pixel square texture generated from a fixed seed.
+The branches stay in place as the camera moves.
+Light follows the shape of the crown, which softens the edges where the branches cross.
+A cell switches to 15 branch clusters when a 12 m crown at its centre would span more than 14 pixels.
+It returns to eight below 10 pixels.
+The flight and overhead cameras make that choice independently.
+A solid proxy casts the shadow at both levels.
+
 The [ground material](../src/earth/material.js) uses two signed bytes per vertex for the slope normal.
 The shader changes the light relative to a level patch facing the same sky.
 The response tapers on steep terrain to avoid darkening an existing photographic shadow too far.
@@ -73,7 +82,7 @@ The following limits reflect this viewer's cameras and data.
 Run the [local viewer](../README.md#run-locally) and use a second terminal.
 
 ```sh
-node tools/urban-qa.mjs west north east bridge park
+node tools/urban-qa.mjs west north east bridge grove park
 node tools/urban-qa.mjs cgh sdu alps
 node tools/precision-qa.mjs
 node tools/relief-qa.mjs
@@ -88,4 +97,5 @@ Then fly [Manhattan](http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day
 Compare the same weather, time, lens, display size and globe setting.
 A different survey, a missing feature or an inaccurate geoid correction can still leave a seam or a building above the ground.
 High magnification beyond a survey's native zoom enlarges the existing pixels.
+In the Alps test, the change in sharpness on the left slope lies inside a single photograph tile at zoom 14.
 Web Mercator coverage ends at about 85.05° north and south.

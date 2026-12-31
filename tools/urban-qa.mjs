@@ -18,6 +18,7 @@ const poses={
  street:[40.710156,-74.016610,250,78,9],
  midtown:[40.74817,-73.9943,370,80,14],
  bridge:[40.70172,-74.002379,210,50,15],
+ grove:[40.76741,-73.97561,100,24,17],
  park:[40.764252,-73.978713,230,24,16],
  sdu:[-22.925,-43.162,245,8,15],
  rio:[-22.919,-43.177,550,207,14],
@@ -123,6 +124,16 @@ try{
    })
    console.log('Lower mountain view',state.depth,'clearance',state.agl)
   }
+  if(name==='grove'||name==='park'){
+   // Shadows and trunk draws can both succeed with missing foliage.
+   // Count green pixels against fixed park views, including distant trees.
+   const rgb=await sharp(png).removeAlpha().raw().toBuffer()
+   let green=0
+   for(let i=0;i<rgb.length;i+=3){
+    if(rgb[i+1]>=rgb[i]*1.12+3&&rgb[i+1]>rgb[i+2]*1.1+3)green++
+   }
+   state.green=green*3/rgb.length
+  }
   state.municipalRequests=municipal-before
   delete state.tower
   if(process.env.LONG_TURN){
@@ -189,11 +200,12 @@ try{
    timing=await page.evaluate(async n=>{
     const {world:w}=airQA
     const times=[],r=w.aircraft.renderer,original=r.render
-    let calls=0,submissions=0
+    let calls=0,submissions=0,triangles=0
     r.render=function(...args){
      original.apply(this,args)
      submissions++
      calls+=this.info.render.calls
+     triangles+=this.info.render.triangles
     }
     const tick=()=>new Promise(resolve=>requestAnimationFrame(resolve))
     let t=await tick()
@@ -206,7 +218,7 @@ try{
      }
     }finally{r.render=original}
     times.sort((a,b)=>a-b)
-    return {samples:n,median:times[Math.floor(n*.5)],p95:times[Math.floor(n*.95)],calls:calls/n,submissions:submissions/n}
+    return {samples:n,median:times[Math.floor(n*.5)],p95:times[Math.floor(n*.95)],calls:calls/n,triangles:triangles/n,submissions:submissions/n}
    },Number(process.env.PROFILE))
    timing.scriptMs=(await time()-begin)*1000/timing.samples
    timing.requests=requests-count
@@ -220,6 +232,7 @@ try{
    assert.ok(state.depth.sky<100&&state.depth.longest<8,'Missing terrain in the lower 60 percent of the frame')
   }
   else assert.ok(state.buildings>0&&state.credit.includes('Overture'))
+  if(state.green!=null)assert.ok(state.green>(name==='grove'?.33:.13),'Tree crowns missing')
   if(state.revisit){
    assert.equal(state.revisit.buildings,state.buildings)
    assert.deepEqual(state.revisit.reads,{buildings:0,canopy:0})

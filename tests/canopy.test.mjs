@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {deflateSync} from 'node:zlib'
-import {Vector3,Matrix4} from 'three'
+import {Vector3,Matrix4,FrontSide} from 'three'
 import {canopies,readCanopy} from '../src/earth/canopy.js'
 import {Forest} from '../src/earth/forest.js'
 import {unproject,ecef} from '../src/earth/geodesy.js'
@@ -78,4 +78,78 @@ test('a false height on an offshore tower is excluded by the independent shoreli
  assert.ok(!land(near.lat,near.lon))
  assert.ok(land(point.lat,point.lon))
  assert.equal(canopies(tile,new Uint8Array(size).fill(11),()=>0,()=>false).count,0)
+})
+
+test('both crown levels keep the tree grounded, and shadows use the same solid outline at either level',()=>{
+ const cells=new Uint8Array(size)
+ for(let y=201;y<205;y++)for(let x=214;x<218;x++)cells[y*512+x]=18
+ const batch=canopies(tile,cells,()=>0)
+ const forest=new Forest(),item=forest.make(batch)
+ const lower=()=>{
+  const position=item.mesh.geometry.getAttribute('position')
+  let min=Infinity,max=-Infinity
+  for(let i=0;i<position.count;i++){
+   min=Math.min(min,position.getY(i))
+   max=Math.max(max,position.getY(i))
+  }
+  assert.ok(min<=0&&max>.91&&max<=1.06)
+  return position.count/3
+ }
+ forest.detail(item,44)
+ const close=item.mesh.geometry
+ assert.ok(lower()<=80)
+ forest.caster(item)
+ const shadow=item.mesh.geometry
+ assert.ok(shadow!==close&&lower()<=36)
+ // Crossing the hysteresis band after a shadow pass preserves the LOD.
+ forest.detail(item,12)
+ assert.equal(item.mesh.geometry,close)
+ forest.detail(item,4)
+ assert.ok(lower()<=24)
+ assert.notEqual(item.mesh.geometry,shadow)
+ forest.caster(item)
+ assert.equal(item.mesh.geometry,shadow)
+ item.dispose()
+ forest.dispose()
+})
+
+test('leaf planes face outward from all four sides and above using single-sided rasterization',()=>{
+ const forest=new Forest()
+ assert.equal(forest.material.side,FrontSide)
+ for(const geometry of [forest.high,forest.low]){
+  const points=geometry.attributes.position
+  for(const [x,y,z] of [[0,1,0],[0,.1,1],[0,.1,-1],[1,.1,0],[-1,.1,0]]){
+   const view=new Vector3(x,y,z).normalize()
+   let cover=0
+   for(let i=0;i<points.count;i+=3){
+    if(geometry.attributes.uv.getX(i)<0)continue
+    const a=new Vector3().fromBufferAttribute(points,i)
+    const b=new Vector3().fromBufferAttribute(points,i+1).sub(a)
+    const c=new Vector3().fromBufferAttribute(points,i+2).sub(a)
+    cover+=Math.max(0,b.cross(c).dot(view))*.5
+   }
+   assert.ok(cover>1.6,'Missing branch faces from '+view.toArray())
+  }
+ }
+ forest.dispose()
+})
+
+test('a coarse north-up capture cannot change the crown detail retained in the flight lens',()=>{
+ const cells=new Uint8Array(size)
+ for(let y=201;y<205;y++)for(let x=214;x<218;x++)cells[y*512+x]=12
+ const trees=canopies(tile,cells,()=>0)
+ const forest=new Forest(),item=forest.make(trees)
+ const draw=(px,overhead)=>{
+  forest.detail(item,px,overhead)
+  return item.mesh.geometry
+ }
+ const coarse=draw(4,true),fine=draw(22,false)
+ assert.notEqual(fine,coarse)
+ // Each lens stays on its own side of the transition until it leaves the band.
+ assert.equal(draw(12,true),coarse)
+ assert.equal(draw(12,false),fine)
+ assert.equal(draw(5,true),coarse)
+ assert.equal(draw(13,false),fine)
+ item.dispose()
+ forest.dispose()
 })
