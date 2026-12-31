@@ -1,0 +1,67 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {EarthService} from '../src/earth/service.js'
+import {OpenSurface} from '../src/earth/open.js'
+import {localFrame,viewInSpace} from '../src/earth/geodesy.js'
+import {PerspectiveCamera} from 'three'
+
+test('canceled work cannot replace a new flight and transferred images close once',async()=>{
+ const sent=[]
+ const mock={postMessage:x=>sent.push(x),terminate(){}}
+ const service=new EarthService(()=>mock)
+ const controller=new AbortController()
+ const terrain=service.request('ground',{x:4,y:3,z:3},controller.signal)
+ controller.abort()
+ await assert.rejects(terrain)
+ assert.equal(sent[1].cancel,sent[0].id)
+ let disposed=0
+ mock.onmessage({data:{id:sent[0].id,result:{image:{close(){disposed++}}}}})
+ assert.equal(disposed,1)
+ const heights=service.sample([{lat:0,lon:1}])
+ mock.onmessage({data:{id:sent[2].id,result:[12]}})
+ assert.deepEqual(await heights,[12])
+ const next=service.sample([])
+ service.dispose()
+ await assert.rejects(next)
+})
+
+const turn=()=>new Promise(resolve=>setImmediate(resolve))
+test('a globe-only request never loads the flight view and a closed globe stops scheduling',async()=>{
+ const center={lat:40.71,lon:-74.15}
+ const frame=localFrame(center,550)
+ const camera=new PerspectiveCamera(33,16/9,.5,55000)
+ camera.lookAt(0,-.2,1)
+ const globe=new PerspectiveCamera(120,1,.5,4500)
+ globe.position.set(0,100,0)
+ globe.up.set(0,0,-1);globe.lookAt(0,0,0)
+ const view=viewInSpace(camera,frame),inset=viewInSpace(globe,frame)
+ let requests=0,images=0,closed=0
+ const service={request:async kind=>{
+  requests++
+  if(kind==='buildings')return {count:0}
+  images++
+  return {image:{width:256,height:256,close:()=>closed++},source:'usgs',crop:[0,0,1],
+   positions:new Float32Array(9),indices:new Uint16Array(3),uv:new Float32Array(6),center:frame.center}
+ }}
+ const surface=new OpenSurface(service)
+ const args={frame,ground:0,agl:550,height:720,budget:1e9,progress:1,now:0,radius:1100}
+ surface.update({...args,inset})
+ await turn()
+ surface.update({...args,inset})
+ assert.equal(surface.selection.length,0)
+ assert.ok(surface.globe.length>0)
+ const count=requests
+ surface.update({...args,view,inset,hold:true})
+ await turn()
+ assert.equal(requests,count)
+ surface.update({...args,view})
+ await turn()
+ surface.update({...args,view})
+ assert.equal(surface.globe.length,0)
+ assert.ok(surface.selection.length>0)
+ assert.ok(requests>count)
+ assert.ok(surface.memoryBytes>0)
+ surface.dispose()
+ assert.equal(closed,images)
+ assert.equal(surface.memoryBytes,0)
+})

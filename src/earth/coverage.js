@@ -21,7 +21,7 @@ export class Coverage{
   this.tiles=new Map()
   this.frame=0
  }
- select({view,height,ground,maxZoom=()=>16,threshold=460,disk=0}){
+ select({view,height,ground,minZoom=6,maxZoom=()=>16,threshold=460,disk=0,rangeLimit=Infinity,buildings=false}){
   const leaves=[],branches=[]
   const frustum=new Frustum().setFromProjectionMatrix(view.clip)
   const resolution=height/(2*Math.tan(view.fovy*.5))
@@ -36,7 +36,7 @@ export class Coverage{
    // As the surface arrives tighten the vertical bounds. Before that
    // leave room for ridges above or below the ground under the aircraft.
    const low=tile.low??Math.max(-500,ground-width*.4-200)
-   const high=tile.high??Math.min(8900,ground+width*.4+260)
+   const high=(tile.high??Math.min(8900,ground+width*.4+260))+(buildings?550:0)
    const mid=(low+high)/2
    box.center.copy(center).addScaledVector(normal,mid)
    box.radius=Math.hypot(width*(z<6?1.1:.75),(high-low)*.5)+width*width/(4*radius)
@@ -50,7 +50,7 @@ export class Coverage{
    const horizontal=Math.hypot(Math.max(0,Math.abs(delta.dot(east))-half),
     Math.max(0,Math.abs(delta.dot(north))-half))
    if(z>=5){
-    if(disk&&horizontal>disk*1.01)return
+    if(horizontal>rangeLimit||disk&&horizontal>disk*1.01)return
     for(const plane of frustum.planes){
      const n=plane.normal
      const extent=half*(Math.abs(n.dot(east))+Math.abs(n.dot(north)))+vertical*Math.abs(n.dot(normal))
@@ -60,7 +60,7 @@ export class Coverage{
    const range=Math.hypot(horizontal,altitude-(tile.high==null?ground:mid))
    const pixels=resolution*width/Math.max(60,range)
    const node={tile,range,pixels}
-   if(z<6||pixels>threshold&&z<maxZoom(tile)){
+   if(z<minZoom||pixels>threshold&&z<maxZoom(tile)){
     const children=[]
     for(let i=0;i<4;i++){
      const child=visit(2*x+i%2,2*y+(i>>1),z+1,tile)
@@ -79,7 +79,7 @@ export class Coverage{
   if(stamp%90===0)for(const [id,t] of this.tiles){
    if(stamp-t.used>180&&!t.resident)this.tiles.delete(id)
   }
-  return {roots,leaves,branches}
+  return {roots,leaves,branches,threshold}
  }
 }
 

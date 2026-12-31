@@ -24,10 +24,14 @@ export function imagerySources(t){
  add('mapterhorn',13)
  return sources
 }
+function transferred(bytes){
+ if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope)self.postMessage({bytes})
+}
 async function bitmap(url,signal){
  const r=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(11000)])})
  if(!r.ok||r.headers.get('blank-tile')==='true')throw Error('No raster')
  const blob=await r.blob()
+ transferred(blob.size)
  signal.throwIfAborted()
  const image=await createImageBitmap(blob,{colorSpaceConversion:'none'})
  if(image.width!==image.height||![256,512].includes(image.width)||signal.aborted){

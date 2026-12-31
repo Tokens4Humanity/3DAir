@@ -1,0 +1,161 @@
+import {Scene,Vector3} from 'three'
+import {Coverage,resolveCoverage} from './coverage.js'
+import {imageryZoom} from './raster.js'
+import {TileStore} from './tile-store.js'
+import {makeTile} from './material.js'
+
+// Load one continuous layer before the final detail. Never request every
+// intermediate level or neighbours outside the camera's selection.
+function prioritize(plan,store){
+ const first=[],detail=[]
+ function walk(node,covered=false){
+  const {tile,children,pixels}=node
+  if(!children){detail.push(node);return}
+  if(!covered&&tile.z>=6&&(pixels<=plan.threshold*4||tile.z>=12)){
+   if(!store.get(tile))first.push(node)
+   covered=true
+  }
+  for(const child of children)walk(child,covered)
+ }
+ for(const root of plan.roots)walk(root)
+ const order=nodes=>nodes.sort((a,b)=>a.range-b.range).map(n=>n.tile)
+ return {first:order(first),detail:order(detail)}
+}
+
+const empty={roots:[],leaves:[]}
+const vector=new Vector3()
+function nearby(plan,view){
+ if(!view)return []
+ return plan.leaves.sort((a,b)=>a.center.distanceToSquared(view.eye)-b.center.distanceToSquared(view.eye))
+  .slice(0,32).map(tile=>tile.structure??={base:tile,boundingSphere:tile.boundingSphere})
+}
+function roofSource(tile){
+ let source=tile
+ while(source.z>imageryZoom(tile))source=source.parent
+ return source
+}
+
+export class OpenSurface{
+ constructor(service,{loaded,unloaded,limit=12}={}){
+  this.scene=new Scene()
+  this.scene.matrixAutoUpdate=false
+  this.service=service
+  this.coverage=new Coverage()
+  this.selection=[]
+  this.globe=[]
+  this.sources=new Set()
+  this.version=0
+  this.kind='terrain'
+  const makeStore=(structures,limit)=>new TileStore({
+   limit,
+   load:async (record,signal)=>{
+    const {x,y,z,lat,lon,width}=record.base??record
+    const data=await service.request(structures?'buildings':'ground',{x,y,z,lat,lon,width},signal)
+    return makeTile(data,structures)
+   },
+   onLoad:(tile,item)=>{
+    if(!structures){
+     tile.low=item.low;tile.high=item.high
+     tile.resident=true
+    }
+    this.version++
+    if(item.mesh)loaded?.(tile)
+   },
+   onUnload:tile=>{
+    tile.resident=false
+    this.version++
+    unloaded?.(tile)
+   }
+  })
+  this.land=makeStore(false,limit)
+  this.city=makeStore(true,3)
+ }
+ get pending(){return this.land.pending+this.city.pending}
+ get failed(){return this.land.failed.size+this.city.failed.size}
+ get memoryBytes(){return this.land.bytes+this.city.bytes}
+ get received(){return this.service.received}
+ get settled(){return !this.pending&&this.covered}
+ plan(view,height,ground,agl,disk,threshold){
+  if(!view)return {terrain:empty,buildings:[],first:[],detail:[]}
+  const options={view,height,ground,disk}
+  const terrain=this.coverage.select({...options,threshold,maxZoom:imageryZoom})
+  const city=agl<5200&&height>0?this.coverage.select({...options,
+   minZoom:14,maxZoom:()=>14,rangeLimit:Math.max(4200,Math.min(8000,agl*3+3600)),buildings:true}):empty
+  return {terrain,buildings:nearby(city,view),...prioritize(terrain,this.land)}
+ }
+ update({frame,view,inset,height,ground,agl,radius,budget,progress,now,hold=false,scale=1}){
+  const arrival=progress<.65
+  const main=this.plan(view,height,ground,agl,0,arrival?940:460)
+  const overhead=this.plan(inset,896*scale,ground,agl,radius,380)
+  const buildings=arrival?[]:[...new Set([...main.buildings,...overhead.buildings])]
+  const roofs=buildings.map(t=>roofSource(t.base))
+  const tiles=[...main.first,...main.detail,...overhead.first,...overhead.detail,...roofs]
+  this.land.request(tiles,hold,now)
+  this.city.request(buildings,hold,now)
+  const sources=this.sources
+  sources.clear()
+  this.buildings=0;this.estimated=0
+  const selected=new Set()
+  const collect=plan=>{
+   const result=resolveCoverage(plan.terrain,tile=>!!this.land.get(tile))
+   for(const tile of result.selection){
+    tile.firstVisible??=now
+    sources.add(this.land.get(tile).source)
+    selected.add(tile)
+   }
+   for(const tile of plan.buildings){
+    const item=this.city.get(tile)
+    if(!item?.mesh)continue
+    let t=roofSource(tile.base)
+    while(t&&!this.land.get(t))t=t.parent
+    if(!t)continue
+    const {map,crop,source}=this.land.get(t)
+    const n=2**(tile.base.z-t.z)
+    item.uniforms.ortho.value=map
+    item.crop.set(crop.x+(tile.base.x%n)*crop.z/n,crop.y+(tile.base.y%n)*crop.z/n,crop.z/n)
+    if(!selected.has(tile)){
+     this.buildings+=item.count;this.estimated+=item.estimated
+    }
+    sources.add(source)
+    selected.add(t);selected.add(tile)
+    tile.firstVisible??=now
+    result.selection.push(tile)
+   }
+   return result
+  }
+  const primary=collect(main),secondary=collect(overhead)
+  this.selection=primary.selection
+  this.globe=secondary.selection
+  this.covered=primary.covered&&secondary.covered
+  this.scene.matrix.copy(frame.toLocal)
+  this.scene.matrixWorldNeedsUpdate=true
+  // Prefer dropping distant buildings to leaving a hole in either camera.
+  for(const tile of [...main.detail,...overhead.detail,...buildings,...roofs])selected.add(tile)
+  this.city.trim(Math.max(budget*.27,budget-this.land.bytes),selected)
+  this.land.trim(budget-this.city.bytes,selected)
+ }
+ render(renderer,view,overhead,sun){
+  const scene=this.scene
+  scene.clear()
+  const logFar=Math.log2(1+view.camera.far)
+  const sunEye=vector.set(sun.x,sun.z,-sun.y).transformDirection(view.camera.matrixWorldInverse)
+  for(const tile of overhead?this.globe:this.selection){
+   const item=tile.base?this.city.get(tile):this.land.get(tile)
+   if(!item?.mesh)continue
+   item.uniforms.logFar.value=logFar
+   item.uniforms.sunEye.value.copy(sunEye)
+   scene.add(item.mesh)
+  }
+  renderer.render(scene,view.camera)
+ }
+ suspend(){
+  this.land.request([],true)
+  this.city.request([],true)
+ }
+ dispose(){
+  this.land.clear()
+  this.city.clear()
+  this.scene.clear()
+  this.selection=[];this.globe=[]
+ }
+}
