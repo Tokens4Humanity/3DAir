@@ -31,10 +31,10 @@ test('new strategies require the changed section and dated history',()=>{
  assert.ok(check(ordinary,[{filename:'AGENTS.md',status:'removed'}]).length)
 })
 test('the public export accepts only the reviewed README images and website pages',()=>{
- for(const path of ['docs/delta-new-york.jpg','docs/experimental.svg','docs/exterior.png','aircraft-credits.html']){
+ for(const path of ['docs/delta-new-york.jpg','docs/experimental.svg','docs/exterior.png','docs/BLENDER-TERMS.md','aircraft-credits.html']){
   assert.ok(publicFile(path),path)
  }
- for(const path of ['docs/private.jpg','docs/other.svg','aircraft-credits-backup.html']){
+ for(const path of ['docs/private.jpg','docs/other.svg','aircraft-credits-backup.html','license.html','BLENDER-LICENSE.md']){
   assert.equal(publicFile(path),false,path)
  }
 })

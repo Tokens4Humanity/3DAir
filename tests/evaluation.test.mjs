@@ -46,6 +46,15 @@ test('every saved flight has a reachable link and each time is within the record
  }
  assert.deepEqual([...seen].sort(),saved)
 })
+test('the README image leads to the same New York view in the guide and the app',()=>{
+ const replay=groups.find(g=>g.id==='replay')
+ const matches=replay.rows.flatMap(row=>row.slice(2)).filter(([label])=>label==='README view')
+ assert.equal(matches.length,1)
+ const path=matches[0][1]
+ assert.equal(new URL(path,'http://localhost').searchParams.get('replay'),'RPA5753')
+ assert.ok(read('docs/FLYING.md').includes('http://127.0.0.1:5183'+path+')'))
+ assert.ok(read('README.md').includes('(docs/delta-new-york.jpg)](docs/FLYING.md#replay-the-new-york-view)'))
+})
 test('globe comparisons vary only the radius',()=>{
  for(const g of groups.filter(g=>['globe','turn'].includes(g.id))){
   for(const [,,one,two] of g.rows)assert.equal(two[1],one[1]+'&globeRadius=2')

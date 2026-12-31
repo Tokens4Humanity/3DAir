@@ -4,6 +4,12 @@ Follow the [setup guide](../README.md#run-locally) first. The GitHub checkout in
 
 For the complete set of test URLs, shareable parameters and same-origin API endpoints, see [Flight tests](EVALUATION.md). Open the [interactive directory](http://127.0.0.1:5183/evaluation.html) from Map options.
 
+## Replay the New York view
+
+With [3DAir running locally](../README.md#run-locally), [open the view from the README](http://127.0.0.1:5183/?replay=RPA5753&t=179&pause=1&sun=day&bearing=-42&elevation=14&zoom=0.735&focus=0,-1.6,1.3&power=1). The replay pauses at 2:59 as Republic Airways flight RPA5753 flies along the Hudson River. The Embraer 170 wears Delta Connection colors. Central Park is on the left and Lower Manhattan is in the distance.
+
+Press **H** to hide the controls, keeping the map credits visible. The screenshot uses daylight and a 2:1 window. Press **H** again to show the controls and choose **Play** to follow the approach.
+
 ## Try a recorded flight
 
 These links run in your browser while the local server is open. The eight recordings use positions sampled on December 26–27, 2026. Replays use saved weather data and a single aircraft. Map tiles still stream over the internet.
@@ -46,6 +52,8 @@ Near cities, the camera prioritizes streets nearby as the view opens and after l
 Air mode uses WebGL 2 for the earth and the aircraft. Both request high-performance graphics. The browser chooses the device. See the [4K WebGL 2 and WebGPU measurements](VERIFICATION.md#graphics-api) for the aircraft comparison and the [city turn tests](VERIFICATION.md#turning-over-cities) for the effect of the overhead camera.
 
 ## Aircraft library
+
+[![A Delta Airbus A220-100 with its landing gear extended in Aircraft Lab](exterior.png)](http://127.0.0.1:5183/fleet.html?model=a221-delta&gear=1)
 
 The map footer opens **Aircraft Lab** and the [License page](http://127.0.0.1:5183/license.html). In the Lab, select **Info** or **Download** to see a link to the current aircraft’s terms. **Download** opens an explanation of how to [request private Blender files](../CONTRIBUTING.md#request-the-aircraft-library). It never transfers private files from the browser. The browser uses the same exteriors and paint as Air mode.
 

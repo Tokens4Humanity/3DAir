@@ -1,10 +1,10 @@
-# 3DAir
+# 3DAir [![Experimental](docs/experimental.svg)](#why-this-is-experimental)
 
-Follow a live flight from a satellite map into a 3D view alongside the aircraft. Orbit the exterior, watch an approach, or open **Aircraft Lab** to inspect liveries, lights, engines, flaps and landing gear.
+Pick a flight on the live satellite map and fly alongside it in 3D, from cruise to final approach.
 
-[![A Delta Airbus A220-100 with landing gear extended in 3DAir Aircraft Lab](docs/exterior.png)](docs/FLYING.md#aircraft-library)
+[![A Delta Connection Embraer 170 over New York City, with Central Park and the Hudson River in view](docs/delta-new-york.jpg)](docs/FLYING.md#replay-the-new-york-view)
 
-**[Read AGENTS.md first](AGENTS.md)** · **[Run locally](#run-locally)** · **[Aircraft licenses](docs/AIRCRAFT-RIGHTS.md)** · **[Request editable Blender files](#request-private-files)** · [Flight tests and links](docs/EVALUATION.md) · [Open issues](https://github.com/Tokens4Humanity/3DAir/issues)
+**[Replay New York](docs/FLYING.md#replay-the-new-york-view)** · [Run locally](#run-locally) · **[Read AGENTS.md first](AGENTS.md)** · [Flight tests](docs/EVALUATION.md) · [Aircraft licenses](docs/AIRCRAFT-RIGHTS.md) · [Blender access](#request-private-files) · [Issues](https://github.com/Tokens4Humanity/3DAir/issues)
 
 ## Contributing to 3DAir
 
@@ -16,7 +16,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for what to include in a pull request. Th
 
 ## What you can download
 
-**Clone the repository and you have the full web fleet.** Aircraft Lab and Air mode use the same files. No Blender session, Hugging Face login or separate aircraft download is needed to see the planes. The map and Aircraft Lab work without a Cesium key. Air mode needs one for the Earth.
+**The full web fleet comes with every clone.** You can see the aircraft without a Blender session, a Hugging Face account or a separate download. Air mode uses a Cesium ion token to stream the Earth. The map and Aircraft Lab work without one.
 
 | Location | Contents |
 | --- | --- |
@@ -32,7 +32,7 @@ The full library represents **121 ICAO types and 1,036 selectable combinations**
 
 **[Request Hugging Face access](https://tokens4humanity.com/datasets)** through Tokens4Humanity. The dataset is private and can look missing until you have access. Preview [what’s inside](docs/STORAGE.md) or [browse all 104 supported types](http://127.0.0.1:5183/license.html?filter=editable) without signing in.
 
-In **Aircraft Lab**, click **Download** to see whether the selected type has private working files. The dialog links to the [private Blender license](BLENDER-LICENSE.md) and the request form. Ask Tokens4Humanity for written permission before downloading, copying, modifying or sharing its proprietary scenes. This process applies to private work. [Public build sources](docs/AIRCRAFT-RIGHTS.md) require no approval.
+In **Aircraft Lab**, click **Download** to see whether the selected type has private working files. The dialog links to the [private Blender license](docs/BLENDER-TERMS.md) and the request form. Ask Tokens4Humanity for written permission before downloading, copying, modifying or sharing its proprietary scenes. This process applies to private work. [Public build sources](docs/AIRCRAFT-RIGHTS.md) require no approval.
 
 1. Create a personal [Hugging Face account](https://huggingface.co/join) and read [AGENTS.md](AGENTS.md).
 2. Sign in with GitHub on [Datasets](https://tokens4humanity.com/datasets). Choose a verified email, enter your Hugging Face username and tell us what you want to test or improve. Your request is private. We check the existing list of merged contributions automatically. You can apply even if we find no match.
@@ -53,11 +53,13 @@ npm run dev
 
 Open the [local map](http://127.0.0.1:5183/). With no flight key configured, the server uses [anonymous adsb.lol access](https://www.adsb.lol/docs/open-data/api/). To use your own key, set `ADSB_LOL_KEY` in `.env.local` and set `ADSB_LOL_PLAN=clearance` only for that plan. The key stays on your server. Never add it to a browser variable or a commit.
 
-Open the [Delta A320 in Aircraft Lab](http://127.0.0.1:5183/fleet.html?model=a320%2FDAL&reg=N357NW) or the [License page](http://127.0.0.1:5183/license.html). The [public inventory](assets/web.lock.json) records the exact size and SHA-256 digest of every web asset.
+**For Air mode**, add your own read-only `CESIUM_ION_TOKEN` to `.env.local` using [.env.example](.env.example). Restrict it to `http://127.0.0.1:5183/` and `http://localhost:5183/`. Enable Google Photorealistic 3D Tiles, World Terrain and OSM Buildings. This token reaches the browser. Check the provider’s terms and limits. Restart the server and [replay the New York flight shown above](docs/FLYING.md#replay-the-new-york-view).
+
+### Aircraft Lab
+
+[Open a Delta A320](http://127.0.0.1:5183/fleet.html?model=a320%2FDAL&reg=N357NW) to inspect its livery, turn on the lights, spin the fans and move the flaps and landing gear. The Lab uses the same aircraft files as Air mode. [See the controls](docs/FLYING.md#aircraft-library), [check a model’s license](http://127.0.0.1:5183/license.html) or [verify the web inventory](assets/web.lock.json).
 
 **Optional developer download.** After [approval](#request-private-files), use [uv](https://docs.astral.sh/uv/) and the [private installation instructions](CONTRIBUTING.md#choose-a-download) to add working files. Run `npm run assets:verify-private` to check a full private installation.
-
-**For Air mode**, add your own read-only `CESIUM_ION_TOKEN` to `.env.local` using [.env.example](.env.example). Restrict it to `http://127.0.0.1:5183/` and `http://localhost:5183/`. Enable Google Photorealistic 3D Tiles, World Terrain and OSM Buildings. This token reaches the browser. Check the provider’s terms and limits. Restart the server and [try the recorded flights](docs/FLYING.md).
 
 ## Reproduce a flight or a rendering test
 

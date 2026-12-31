@@ -4,7 +4,7 @@ Different parts of this repository have different licenses. The client can be fo
 
 ## Browser client
 
-The original browser code in `src/`, `index.html`, `fleet.html`, `requests.html`, `license.html` and `evaluation.html` is licensed under the [GNU General Public License, version 3](public/models/GPL-3.0.txt) (GPL-3.0-only). The original client build instructions, Vite client configuration, package manifests and tests needed to build, install or modify the GPL client are available on the same terms. This includes any original supporting code to the extent it forms part of the GPL client or is required as its corresponding source.
+The original browser code in `src/`, `index.html`, `fleet.html`, `requests.html`, `aircraft-credits.html` (served as `/license.html`) and `evaluation.html` is licensed under the [GNU General Public License, version 3](public/models/GPL-3.0.txt) (GPL-3.0-only). The original client build instructions, Vite client configuration, package manifests and tests needed to build, install or modify the GPL client are available on the same terms. This includes any original supporting code to the extent it forms part of the GPL client or is required as its corresponding source.
 
 `src/rig.js` and `src/gear-panels.js` retain their GPL-2.0-or-later notices. The combined client uses the version 3 option. Other upstream grants and notices remain in effect. The independent HTTP service is separately licensed. The browser can be used with an independently implemented service.
 
@@ -16,7 +16,7 @@ The browser files include the entire fleet. The [aircraft source guide](https://
 
 ## Private Blender work
 
-The [private Blender files license](BLENDER-LICENSE.md) requires written permission for independent proprietary Blender work. The public browser assets can be viewed without a Hugging Face account. Applicable upstream and corresponding-source rights remain intact.
+The [private Blender files license](docs/BLENDER-TERMS.md) requires written permission for independent proprietary Blender work. The public browser assets can be viewed without a Hugging Face account. Applicable upstream and corresponding-source rights remain intact.
 
 ## 3DAir Evaluation and Contribution License 1.0
 
