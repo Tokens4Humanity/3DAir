@@ -65,6 +65,14 @@ It does not ship a scenery archive.
   Positions and colours come from the 2020 photograph.
   The identification and heights are estimates.
   The derived scene is a 3DAir illustration, with errors possible, including missed containers and misidentified trailers.
+* Prefeitura do Município de São Paulo (PMSP) supplies the [GeoSampa 2020 orthophoto](https://docs.urbis.prefeitura.sp.gov.br/docs/general/mapa/base-maps/), layer `geoportal:ORTO_RGB_2020`.
+  The [municipal license notice](https://prefeitura.sp.gov.br/web/licenciamento/w/licen%C3%A7a-para-uso-de-dados-do-geosampa) specifies [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+  The [published WMS](https://raster.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wms?service=WMS&version=1.1.1&request=GetCapabilities) listed no fee or access constraint on 31 December 2026.
+  3DAir requests 512 px JPEG windows in Web Mercator, applies the image to the terrain and roofs and changes its lighting.
+  This adapted imagery remains under CC BY-SA 4.0.
+  Keep this notice and the license with any shared adaptation.
+  Level 14 through 16 windows cover part of central São Paulo and Congonhas.
+  The viewer avoids the white border of the municipal mosaic and limits each active renderer to three concurrent image requests to this service.
 * [High Resolution Canopy Height Maps, version 2](https://registry.opendata.aws/dataforgood-fb-forestsv2/) by Meta and World Resources Institute (WRI), 2026.
   Source imagery for CHM © 2016 Vantor.
   Accessed 31 December 2026 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

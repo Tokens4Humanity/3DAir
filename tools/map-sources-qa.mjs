@@ -12,7 +12,7 @@ try{
  const report=[],errors=[]
  page.on('pageerror',()=>errors.push('map error'))
  await page.route('**/api/traffic*',r=>r.fulfill({json:trafficFixture()}))
- const allowed=new Set(['tiles.mapterhorn.com','basemap.nationalmap.gov','maps.nj.gov'])
+ const allowed=new Set(['tiles.mapterhorn.com','basemap.nationalmap.gov','maps.nj.gov','raster.geosampa.prefeitura.sp.gov.br'])
  const hosts=new Set()
  let requests=0
  await page.route(/^https:[/][/]/,r=>{
@@ -34,7 +34,8 @@ try{
   ['manhattan',40.751,-73.98,15,'USGS'],
   ['newark',40.704,-74.159,17,'NJ'],
   ['zurich',47.374,8.542,16,'Mapterhorn'],
-  ['sao-paulo',-23.55,-46.63,17,'Mapterhorn'],
+  ['sao-paulo',-23.55,-46.63,17,'GeoSampa'],
+  ['recife',-8.05,-34.9,17,'Mapterhorn'],
   ['date-line',-16.46,179.994,10,'Mapterhorn']
  ]){
   if(name==='newark')await page.setViewportSize({width:320,height:568})

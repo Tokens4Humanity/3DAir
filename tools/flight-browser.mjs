@@ -19,7 +19,7 @@ export function flightBrowser(ipv6=origin.hostname==='localhost',args=[]){
 }
 
 // Count only scenery traffic. Retain no URL, request header or tile ID.
-const hosts=new Set(['tiles.mapterhorn.com','basemap.nationalmap.gov','maps.nj.gov',
+const hosts=new Set(['tiles.mapterhorn.com','basemap.nationalmap.gov','maps.nj.gov','raster.geosampa.prefeitura.sp.gov.br',
  'overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com','tile.googleapis.com'])
 export function sceneryRequest(request){
  const u=new URL(request.url())

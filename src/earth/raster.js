@@ -1,4 +1,5 @@
 import {ancestor,tileId,unproject} from './geodesy.js'
+import {centralSaoPaulo,cityImage,rasterBlob} from './municipal.js'
 import {terrarium} from './topography.js'
 
 const mapterhorn='https://tiles.mapterhorn.com/'
@@ -7,23 +8,31 @@ const jersey='https://maps.nj.gov/arcgis/rest/services/Basemap/Orthos_Natural_20
 
 // The regional services have irregular edges. Use the global layer below
 // them and on missing tiles. Never send a callsign or track to a provider.
-export function imageryZoom({lat,lon}){
- if(lat>45.81&&lat<47.82&&lon>5.94&&lon<10.49)return 18
- if(lat>40.45&&lat<40.96&&lon>-74.64&&lon<-74.105)return 18
- if(lat>24.5&&lat<49&&lon>-125&&lon<-66.9)return 16
- return 13
+function region(t){
+ const {lat,lon}=t
+ if(lat>45.81&&lat<47.82&&lon>5.94&&lon<10.49)return 'swiss'
+ if(lat>40.45&&lat<40.96&&lon>-74.64&&lon<-74.105)return 'nj'
+ if(lat>24.5&&lat<49&&lon>-125&&lon<-66.9)return 'usgs'
+ if(centralSaoPaulo(t))return 'geosampa'
+ return 'global'
 }
+const limits={swiss:18,nj:18,usgs:16,geosampa:16,global:13}
+export function imageryZoom(t){return limits[region(t)]}
 export function imagerySources(t){
- const zoom=imageryZoom(t),sources=[]
+ const area=region(t),sources=[]
  const add=(source,level,base)=>{
   const {x,y,z}=ancestor(t,Math.min(t.z,level))
   const url=base?base+z+'/'+y+'/'+x+'?blankTile=false':mapterhorn+'imagery/'+z+'/'+x+'/'+y+'.webp'
   sources.push({url,source,z})
  }
- if(zoom===18&&t.lon>0&&t.z>13)add('mapterhorn',18)
- if(zoom===18&&t.lon<0&&t.z>15)add('nj',18,jersey)
+ if(area==='swiss'&&t.z>13)add('mapterhorn',18)
+ if(area==='nj'&&t.z>15)add('nj',18,jersey)
  // Keep one mosaic across the levels visible from cruise altitude.
- if(zoom>=16&&t.lon<0&&t.z>=9)add('usgs',16,national)
+ if((area==='usgs'||area==='nj')&&t.z>=9)add('usgs',16,national)
+ if(area==='geosampa'&&t.z>13){
+  const tile=ancestor(t,Math.min(t.z,limits.geosampa))
+  sources.push({source:area,z:tile.z,url:cityImage(tile)})
+ }
  add('mapterhorn',13)
  return sources
 }
@@ -37,9 +46,7 @@ function transferred(bytes){
  if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope)self.postMessage({bytes})
 }
 async function bitmap(url,signal){
- const r=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(11000)])})
- if(!r.ok||r.headers.get('blank-tile')==='true')throw Error('No raster')
- const blob=await r.blob()
+ const blob=await rasterBlob(url,signal)
  transferred(blob.size)
  signal.throwIfAborted()
  const image=await createImageBitmap(blob,{colorSpaceConversion:'none'})

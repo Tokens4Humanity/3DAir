@@ -5,7 +5,7 @@ import {imagerySources,imageryZoom,HeightPool,readImage,removeByteNoise,mapImage
 
 const tile=(lat,lon,z)=>({...ancestor(project(lat,lon,z),z),lat,lon})
 test('open imagery uses XYZ for the global layer and row then column for regional orthos',()=>{
- const brazil=tile(-23.54,-46.63,13),ny=tile(40.73,-73.99,16),nj=tile(40.714,-74.15,18)
+ const brazil=tile(-8.05,-34.9,13),ny=tile(40.73,-73.99,16),nj=tile(40.714,-74.15,18)
  assert.equal(imageryZoom(brazil),13)
  assert.equal(imageryZoom(ny),16)
  assert.equal(imageryZoom(nj),18)
@@ -145,4 +145,32 @@ test('a transparent native map image asks Geowatch for a shared global backing',
  const t=tile(40.1,-73.3,15)
  const result=await readImage(t,new AbortController().signal,async()=>({image:{},alpha:true}),null,mapImagery(t))
  assert.equal(result.underlay,true)
+})
+
+test('the city orthophoto uses bounded metric WMS windows inside central São Paulo',()=>{
+ const cg=tile(-23.6273,-46.6564,16)
+ const [city,world]=imagerySources(cg)
+ assert.equal(city.source,'geosampa')
+ assert.equal(world.z,13)
+ assert.equal(imageryZoom(cg),16)
+ assert.deepEqual(mapImagery(cg).map(s=>s.source),['geosampa'])
+ const u=new URL(city.url),p=u.searchParams
+ assert.equal(u.hostname,'raster.geosampa.prefeitura.sp.gov.br')
+ assert.equal(p.get('layers'),'geoportal:ORTO_RGB_2020')
+ assert.equal(p.get('srs'),'EPSG:3857')
+ assert.equal(p.get('width'),'512')
+ const [west,south,east,north]=p.get('bbox').split(',').map(Number)
+ // Independent spherical Mercator point for the test airport.
+ const a=6378137,rad=Math.PI/180
+ const x=a*cg.lon*rad,y=a*Math.log(Math.tan(Math.PI/4+cg.lat*rad/2))
+ assert.ok(west<x&&x<east&&south<y&&y<north)
+ assert.ok(Math.abs(east-west-611.496)<.001)
+ const next=imagerySources({...cg,x:cg.x+1})[0]
+ assert.equal(+new URL(next.url).searchParams.get('bbox').split(',')[0],east)
+ assert.equal(imagerySources(tile(-23.56,-46.63,13))[0].source,'mapterhorn')
+ for(const [lat,lon] of [[-23.434,-46.478],[-23.46,-46.68],[-23.7,-46.62],[-22.9,-43.2]]){
+  const outside=tile(lat,lon,16)
+  assert.equal(imageryZoom(outside),13)
+  assert.deepEqual(mapImagery(outside),[])
+ }
 })

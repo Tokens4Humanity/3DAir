@@ -215,7 +215,8 @@
       // high-density level on settled views and skip unavailable districts.
       if (this.settled && !this.flying) {
         for (const t of visible(v, z + 1)) {
-          if (this.candidates(t)[0]?.source === "mapterhorn" && dpr <= 1.5)
+          const source = this.candidates(t)[0]?.source;
+          if (source === "geosampa" || (source === "mapterhorn" && dpr <= 1.5))
             continue;
           request(t, 3);
         }

@@ -1,5 +1,6 @@
 const sources={
  mapterhorn:['Mapterhorn & sources','https://mapterhorn.com/attribution/'],
+ geosampa:['PMSP · GeoSampa 2020 · CC BY-SA 4.0','https://prefeitura.sp.gov.br/web/licenciamento/w/licen%C3%A7a-para-uso-de-dados-do-geosampa'],
  usgs:['USGS · USDA NAIP','https://www.usgs.gov/programs/national-geospatial-program/national-map'],
  nj:['NJ Office of GIS 2020 · adapted by 3DAir','https://nj.gov/njgin/edata/imagery/'],
  canopy:['WRI · Meta CHMv2','https://registry.opendata.aws/dataforgood-fb-forestsv2/'],
@@ -17,7 +18,7 @@ function sourceLink(key,name=sources[key][0]){
 export function mapCredits(root){
  let previous
  return visible=>{
-  const labels={mapterhorn:'Mapterhorn & sources',usgs:'USGS · USDA',nj:'NJ Office of GIS'}
+  const labels={mapterhorn:'Mapterhorn & sources',usgs:'USGS · USDA',geosampa:'PMSP · GeoSampa · CC BY-SA 4.0',nj:'NJ Office of GIS'}
   const keys=Object.keys(labels).filter(k=>visible.has(k))
   if(!keys.length||previous===keys.join())return
   previous=keys.join()
@@ -38,8 +39,7 @@ export class Credits{
   const keys=[]
   if(!photo){
    keys.push('mapterhorn')
-   if(surface.sources.has('usgs'))keys.push('usgs')
-   if(surface.sources.has('nj'))keys.push('nj')
+   for(const key of ['usgs','nj','geosampa'])if(surface.sources.has(key))keys.push(key)
    if(surface.qualityStats?.crowns)keys.push('canopy')
   }
   if(atmo.night.lights.shown)keys.push('night')
