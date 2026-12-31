@@ -8,6 +8,27 @@ const sources={
  night:['NASA Earth Observatory 2016','https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/']
 }
 
+function sourceLink(key,name=sources[key][0]){
+ const link=document.createElement('a')
+ link.href=sources[key][1];link.textContent=name;link.target='_blank';link.rel='noopener'
+ return link
+}
+
+export function mapCredits(root){
+ let previous
+ return visible=>{
+  const labels={mapterhorn:'Mapterhorn & sources',usgs:'USGS · USDA',nj:'NJ Office of GIS'}
+  const keys=Object.keys(labels).filter(k=>visible.has(k))
+  if(!keys.length||previous===keys.join())return
+  previous=keys.join()
+  root.replaceChildren()
+  for(const key of keys){
+   if(root.childNodes.length)root.append(' · ')
+   root.append(sourceLink(key,labels[key]))
+  }
+ }
+}
+
 // Display provider text as text. In particular, never inject a provider's
 // attribution as HTML or combine Google's credits with our own overlays.
 export class Credits{
@@ -40,12 +61,7 @@ export class Credits{
    overlays.textContent='Aircraft and sky by 3DAir'
    row.append(overlays)
   }
-  for(const key of keys){
-   const [name,url]=sources[key]
-   const link=document.createElement('a')
-   link.href=url;link.textContent=name;link.target='_blank';link.rel='noopener'
-   row.append(link)
-  }
+  for(const key of keys)row.append(sourceLink(key))
   this.root.replaceChildren(row)
  }
 }

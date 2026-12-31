@@ -1,9 +1,7 @@
-/* 3Dair adaptation. Pause requests behind the 3D view and keep a progressive preview during flight transitions. */
-/* A viewport renderer for Esri World Imagery. Only request tiles that intersect
-   the current view. All network caching follows the origin's HTTP headers. */
+/* 3DAir adaptation of the Geowatch viewport renderer.
+   Use the shared imagery selector, pause during Air mode and keep a
+   progressive preview during flight transitions. See vendor/NOTICE. */
 (() => {
-  const source =
-    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/";
   const wrap = (v, n) => ((v % n) + n) % n;
   const tile = (z, x, y) => ({
     z,
@@ -12,25 +10,12 @@
     key: z + "/" + y + "/" + wrap(x, 2 ** z),
   });
   const parent = ({ z, x, y }) => tile(z - 1, x >> 1, y >> 1);
-  const block = ({ z, x, y }) =>
-    z + "/" + (y - (y % 16)) + "/" + (x - (x % 16)) + "/16/16";
-  const noData = new Map(),
-    coverage = new Map(),
-    images = new Map();
   const phone = matchMedia("(max-width:740px)").matches;
   const maxDecoded = phone ? 128 : 320;
   function remember(map, key, value, limit) {
     map.delete(key);
     map.set(key, value);
     if (map.size > limit) map.delete(map.keys().next().value);
-  }
-  function missing(t) {
-    if (noData.get(t.key) > Date.now()) return true;
-    const grid = coverage.get(block(t));
-    return (
-      grid?.until > Date.now() &&
-      grid.bits?.[16 * (t.y % 16) + (t.x % 16)] === 0
-    );
   }
   function visible(view, z) {
     const side = 256 * 2 ** (view.zoom - z),
@@ -58,30 +43,21 @@
     }
     return result.sort((a, b) => a.dist - b.dist);
   }
-  async function bitmap(t, signal) {
-    const r = await fetch(source + "tile/" + t.key + "?blankTile=false", {
-      signal,
-      credentials: "omit",
-    });
-    if (!r.ok || r.headers.get("blank-tile") === "true")
-      throw Error("Missing image");
-    const blob = await r.blob();
-    if (!blob.type.startsWith("image/")) throw Error("Unexpected image type");
-    if (typeof createImageBitmap === "function") {
-      try {
-        return await createImageBitmap(blob);
-      } catch {}
-    }
-    const img = new Image();
-    img.src = URL.createObjectURL(blob);
-    try {
-      await img.decode();
-      return img;
-    } finally {
-      URL.revokeObjectURL(img.src);
-    }
-  }
   const Satellite = L.Layer.extend({
+    initialize(sources, read, credit) {
+      this.sources = sources;
+      this.read = read;
+      this.credit = credit;
+      this.noData = new Map();
+      this.urls = new Map();
+      this.images = new Map();
+      this.decoded = 0;
+    },
+    candidates(t) {
+      if (!this.urls.has(t.key))
+        remember(this.urls, t.key, this.sources(t), 2048);
+      return this.urls.get(t.key);
+    },
     onAdd(map) {
       this.canvas = L.DomUtil.create("canvas", "sat", map.getPane("tilePane"));
       this.canvas.setAttribute("aria-hidden", "true");
@@ -105,6 +81,9 @@
       clearTimeout(this.idle);
       clearTimeout(this.retry);
       for (const req of this.running.values()) req.abort();
+      for (const { image } of this.images.values()) image.close?.();
+      this.images.clear();
+      this.decoded = 0;
       this.canvas.remove();
       this.canvas.width = this.canvas.height = 1;
     },
@@ -164,14 +143,29 @@
       ctx.fillStyle = "#112d48";
       ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
       ctx.imageSmoothingEnabled = true;
+      const images = this.images;
       const plans = new Map();
+      const providers = new Set();
+      const missing = (t) =>
+        this.noData.get(t.key) > Date.now() || !this.candidates(t).length;
+      const request = (t, priority) => {
+        if (images.has(t.key) || plans.has(t.key) || missing(t)) return;
+        plans.set(t.key, { t, priority });
+      };
       const keep = new Set();
       // Paint every zoom level back to front so a missing child can never
       // obscure its parent, even at mixed coverage boundaries.
       for (let depth = 0; depth <= Math.min(18, z + 2); depth++) {
         for (const t of visible(v, depth)) {
-          const img = images.get(t.key);
-          if (!img) continue;
+          const item = images.get(t.key);
+          if (!item) continue;
+          const { image: img, source, underlay } = item;
+          providers.add(source);
+          if (underlay && depth > 11) {
+            let backing = t;
+            while (backing.z > 11) backing = parent(backing);
+            request(backing, 0);
+          }
           keep.add(t.key);
           const x = Math.round(t.dx * dpr),
             y = Math.round(t.dy * dpr);
@@ -183,8 +177,8 @@
               y1 = Math.max(0, y);
             const w = Math.min(this.canvas.width, right) - x1,
               h = Math.min(this.canvas.height, bottom) - y1;
-            const sx = 256 / (right - x),
-              sy = 256 / (bottom - y);
+            const sx = img.width / (right - x),
+              sy = img.height / (bottom - y);
             if (w > 0 && h > 0)
               ctx.drawImage(
                 img,
@@ -200,17 +194,7 @@
           } else ctx.drawImage(img, x, y, right - x, bottom - y);
         }
       }
-      const request = (t, priority) => {
-        if (images.has(t.key) || plans.has(t.key) || missing(t)) return;
-        if (t.z >= 16) {
-          const id = block(t);
-          if (!(coverage.get(id)?.until > Date.now())) {
-            plans.set("grid/" + id, { grid: id, priority: priority - 0.5 });
-            return;
-          }
-        }
-        plans.set(t.key, { t, priority });
-      };
+      this.credit(providers);
       for (const t of visible(v, z)) {
         if (images.has(t.key)) continue;
         let best = t;
@@ -230,9 +214,13 @@
       // Limit secondary requests while scrolling. Preserve the previous
       // high-density level on settled views and skip unavailable districts.
       if (this.settled && !this.flying) {
-        for (const t of visible(v, z + 1)) request(t, 3);
+        for (const t of visible(v, z + 1)) {
+          if (this.candidates(t)[0]?.source === "mapterhorn" && dpr <= 1.5)
+            continue;
+          request(t, 3);
+        }
       }
-      if (images.size > maxDecoded) {
+      if (this.decoded > maxDecoded) {
         // Retain recent zoom levels before old, unrelated views.
         for (const key of keep) {
           const img = images.get(key);
@@ -245,9 +233,10 @@
         if (!plans.has(key)) req.abort();
       }
       // Never evict the current frame to make room for a previous one.
-      for (const [key, img] of images) {
-        if (images.size <= maxDecoded) break;
+      for (const [key, { image: img, size }] of images) {
+        if (this.decoded <= maxDecoded) break;
         if (keep.has(key)) continue;
+        this.decoded -= size;
         img.close?.();
         images.delete(key);
       }
@@ -266,57 +255,30 @@
         this.load(key, job, controller);
       }
     },
-    async load(key, { t, grid }, controller) {
+    async load(key, { t }, controller) {
       const signal = controller.signal;
       let timeout = false;
-      const timer = setTimeout(
-        () => {
-          timeout = true;
-          controller.abort();
-        },
-        grid ? 1600 : 7000,
-      );
+      const timer = setTimeout(() => {
+        timeout = true;
+        controller.abort();
+      }, 11000);
       try {
-        if (grid) {
-          const r = await fetch(source + "tilemap/" + grid + "?f=json", {
-            signal,
-            credentials: "omit",
-          });
-          const a = await r.json();
-          if (
-            !r.ok ||
-            a.adjusted ||
-            a.valid === false ||
-            a.data?.length !== 256
-          )
-            throw Error("Coverage unknown");
-          if (!signal.aborted)
-            remember(
-              coverage,
-              grid,
-              { bits: a.data, until: Date.now() + 3600000 },
-              128,
-            );
-        } else {
-          const img = await bitmap(t, signal);
-          if (signal.aborted || !this.active) {
-            img.close?.();
-            return;
-          }
-          images.set(key, img);
+        const item = await this.read(t, signal, this.candidates(t));
+        if (signal.aborted || !this.active) {
+          item.image.close?.();
+          return;
         }
+        item.size = (item.image.width * item.image.height) / (256 * 256);
+        this.decoded += item.size;
+        this.images.set(key, item);
       } catch {
         if (this.active && (!signal.aborted || timeout)) {
-          if (grid)
-            remember(coverage, grid, { until: Date.now() + 60000 }, 128);
-          else {
-            remember(noData, key, Date.now() + 30000, 1024);
-            if (!this.retry)
-              this.retry = setTimeout(() => {
-                this.retry = null;
-                this.schedule();
-              }, 31000);
-          }
+          remember(this.noData, key, Date.now() + 30000, 1024);
+          if (!this.retry)
+            this.retry = setTimeout(() => {
+              this.retry = null;
+              this.schedule();
+            }, 31000);
         }
       } finally {
         clearTimeout(timer);
@@ -325,5 +287,5 @@
       }
     },
   });
-  window.geowatchSatellite = () => new Satellite();
+  window.geowatchSatellite = (...args) => new Satellite(...args);
 })();

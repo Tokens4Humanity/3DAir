@@ -14,14 +14,28 @@ This local build uses regional observations and open aircraft assets. The viewer
 
 ## Scenery
 
-* The 2D layer is a local adaptation of the Geowatch satellite renderer. [Notice](../public/vendor/NOTICE), [Apache license](../public/vendor/LICENSE) and [Leaflet and Inter licenses](../public/vendor/licenses.txt) are included. Imagery is [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9), Esri, Maxar, Earthstar Geographics and the GIS User Community.
-* The default scenery streams Google Maps [Photorealistic 3D Tiles](https://developers.google.com/maps/documentation/tile/3d-tiles) through Cesium ion. Coverage and resolution vary. In the alternate view, Cesium World Terrain, Esri imagery and Cesium OSM Buildings supply the ground and structures. Dynamic provider credits stay visible, including in the screenshots. The project includes no locally distributed Google or Cesium scenery dataset.
+* The map uses a local adaptation of the Geowatch satellite renderer.
+  The [notice](../public/vendor/NOTICE), [Apache license](../public/vendor/LICENSE) and [Leaflet and Inter licenses](../public/vendor/licenses.txt) accompany it.
+  The map and Air mode use the [open providers below](#open-scenery-sources).
+  The former [Esri service](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) has separate service and [attribution conditions](https://developers.arcgis.com/documentation/mapping-apis-and-services/deployment/basemap-attribution/).
+  This build does not rely on permission to use or derive geometry from that service.
+* With a configured browser key, a visitor may choose Google Maps [Photorealistic 3D Tiles](https://developers.google.com/maps/documentation/tile/3d-tiles).
+  Google receives the key directly from the browser.
+  The key holder is responsible for billing, permitted use, origin and API restrictions and [Map Tiles policies](https://developers.google.com/maps/documentation/tile/policies).
+  Check the terms for your region before enabling the layer.
+  Display the Google Maps mark and all tile credits with the image, including any screenshot you may distribute.
+  The aircraft, lighting, clouds, water and labels are independent illustrations.
+  The application never uses Google imagery or meshes to reconstruct buildings, vegetation or other features.
 * [GeoNames](https://www.geonames.org/) under CC BY 4.0 and [OurAirports](https://ourairports.com/data/) in the public domain provide the [filtered place index](../public/data/landmarks/index.json). It covers 477,044 mountains, peaks and volcanoes, 17,097 cities and 4,010 airports. A label indicates a geographic bearing. The terrain, cloud cover or aircraft can obscure the actual landmark.
 * The historical radiance field is derived from [NASA Earth Observatory’s Black Marble 2016](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/), VIIRS aboard Suomi NPP, NASA and NOAA. [Night grid and sources](../public/data/night/index.json). Lights along streets are illustrative. Nearby geometry comes from [Overture transportation tiles](https://docs.overturemaps.org/examples/overture-tiles/), [© OpenStreetMap contributors and Overture Maps Foundation](https://docs.overturemaps.org/attribution/), ODbL 1.0. The [land mask](../public/data/coasts/index.json) uses [OpenStreetMap land polygons](https://osmdata.openstreetmap.de/data/land-polygons.html) under [ODbL](https://www.openstreetmap.org/copyright) and [Natural Earth lakes](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-lakes/) in the public domain.
 
 The [daylight water mask](../public/data/shore/index.json) also uses [OpenStreetMap land polygons](https://osmdata.openstreetmap.de/data/land-polygons.html) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), © OpenStreetMap contributors. It marks ocean and tidal water at roughly 54 m per sample at the equator. Reflections, ripples and the transition at the coast are simulated. Some small boats, narrow inlets, breakwaters and changes in source imagery can remain visible or appear blurred. Inland lakes are outside this mask.
 
-The overhead view draws the same Google tileset as the main camera. In **Terrain + buildings** it shares Cesium World Terrain, Esri imagery and the active OSM buildings instead. Both views contribute to the on-screen credits. Closing the circle stops its render pass. Google tiles stay under Cesium and browser lifetime controls. There is no offline Google tile store or hidden camera for speculative requests. See the [Map Tiles policies](https://developers.google.com/maps/documentation/tile/policies) and [Cesium tileset memory settings](https://cesium.com/learn/cesiumjs/ref-doc/Cesium3DTileset.html#cacheBytes).
+The overhead view and flight camera share resident surfaces and provider credits.
+Closing the circle stops its render pass.
+There is no speculative sweep, offline mode, persistent tile store or server relay for Google imagery.
+The renderer uses the credits of the selected tiles in both views.
+Keep the credit strip in frame even when the controls are hidden.
 
 The circle omits cloud cover so the ground stays visible. Its marker is a top view of the selected 3D exterior with an enlarged scale and a brightness adjustment at night. A heading symbol covers the first frame and devices without aircraft readback. The blue shape intersects the camera frustum with a local plane at the estimated ground elevation. Hills, tall buildings and Earth curvature can change which surfaces are really visible.
 
@@ -35,11 +49,16 @@ It does not ship a scenery archive.
   The linked [source credits](https://mapterhorn.com/attribution/) identify each provider and license in the [terrain](https://download.mapterhorn.com/attribution.json) and [imagery](https://download.mapterhorn.com/imagery/attribution.json) catalogs.
   Global coverage includes Copernicus GLO-30, Copernicus Sentinel data, NASA Earth Observatory Blue Marble and, in Switzerland, swisstopo.
   3DAir decodes Terrarium samples, estimates ellipsoid heights with EGM96 and shades the textured surface.
-  A vertical datum can differ by source.
+  Vertical datums can differ by source.
+  The map uses global imagery through level 13, with local detail through level 18 in Switzerland.
+  Higher zoom magnifies a parent where the catalog has no finer data.
+  The source mosaic can contain gaps or stripes, including around Fiji at 180°.
 * [USGS Imagery Only](https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer) supplies closer views of the contiguous United States, including USDA NAIP photography.
   Map services and data available from U.S. Geological Survey, National Geospatial Program.
   [The National Map terms](https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map) identify public-domain data.
   This layer excludes the restricted Alaska imagery.
+  It reaches level 16.
+  The renderer fills transparent pixels at the coast with the corresponding part of the global layer.
 * [New Jersey Office of Information Technology, Office of GIS](https://nj.gov/njgin/edata/imagery/) provides [2020 natural color photography](https://maps.nj.gov/arcgis/rest/services/Basemap/Orthos_Natural_2020_NJ_WM/MapServer) around Newark.
   NJOGIS permits public and commercial reuse and requests credit.
   3DAir adapts the data by projecting it onto terrain, relighting the surface and fitting illustrative freight boxes to parallel roof rectangles at the highest local resolution.

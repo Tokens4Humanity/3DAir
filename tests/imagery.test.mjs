@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {project,ancestor} from '../src/earth/geodesy.js'
-import {imagerySources,imageryZoom,HeightPool,readImage,removeByteNoise} from '../src/earth/raster.js'
+import {imagerySources,imageryZoom,HeightPool,readImage,removeByteNoise,mapImagery} from '../src/earth/raster.js'
 
 const tile=(lat,lon,z)=>({...ancestor(project(lat,lon,z),z),lat,lon})
 test('open imagery uses XYZ for the global layer and row then column for regional orthos',()=>{
@@ -26,7 +26,7 @@ test('a missing high resolution source falls back to the right quadrant of a rea
  const result=await readImage(t,new AbortController().signal,async url=>{
   record.push(url)
   if(record.length===1)throw Error('Unavailable')
-  return image
+  return {image}
  })
  assert.equal(result.image,image)
  assert.equal(result.source,'usgs')
@@ -87,4 +87,62 @@ test('an inland cruise does not switch between national and global mosaics at a 
  const sources=new Set([10,11,12,13,14,15,16].map(z=>imagerySources(tile(39.89,-106.4,z))[0].source))
  assert.deepEqual([...sources],['usgs'])
  assert.equal(imagerySources(tile(41,-30,11))[0].source,'mapterhorn')
+})
+
+test('map zoom requests each native level once and can draw an international parent',()=>{
+ const address=(lat,lon,z)=>ancestor(project(lat,lon,z),z)
+ assert.deepEqual(mapImagery(address(40.67,-73.82,9)).map(t=>t.source),['mapterhorn'])
+ assert.deepEqual(mapImagery(address(40.76,-73.99,15)).map(t=>t.source),['usgs'])
+ assert.deepEqual(mapImagery(address(40.705,-74.15,17)).map(t=>t.source),['nj'])
+ assert.deepEqual(mapImagery(address(-23.5,-46.63,17)),[])
+ assert.equal(mapImagery(address(-23.5,-46.63,13))[0].source,'mapterhorn')
+ const high=tile(47.37,8.54,17)
+ assert.equal(imageryZoom(high),18)
+ assert.equal(mapImagery(high)[0].z,17)
+ assert.deepEqual(imagerySources(high).map(t=>t.z),[17,13])
+})
+
+test('a partially transparent regional tile gets a real underlay with the right parent crop',async()=>{
+ const t=tile(40.75,-73.98,16),closed=[]
+ const fake=name=>({name,close(){closed.push(name)}})
+ const read=async url=>url.includes('nationalmap.gov')?{image:fake('front'),alpha:true}:{image:fake('back')}
+ const result=await readImage(t,new AbortController().signal,read,(front,back)=>{
+  assert.equal(front.name,'front')
+  assert.equal(back.image.name,'back')
+  assert.deepEqual(back.crop,[t.x%8/8,t.y%8/8,.125])
+  return fake('composite')
+ })
+ assert.equal(result.image.name,'composite')
+ assert.deepEqual(result.crop,[0,0,1])
+ assert.deepEqual(closed.sort(),['back','front'])
+})
+
+test('canceling an underlay closes all decoded inputs and cannot publish a partial result',async()=>{
+ const signal=new AbortController(),closed=[]
+ const read=async url=>{
+  const alpha=url.includes('nationalmap.gov')
+  if(!alpha)signal.abort()
+  return {alpha,image:{close(){closed.push(alpha)}}}
+ }
+ await assert.rejects(readImage(tile(40.75,-73.98,16),signal.signal,read))
+ assert.deepEqual(closed.sort(),[false,true])
+})
+
+test('a missing New Jersey image composites the full national parent at its own scale',async()=>{
+ const t=tile(40.723,-74.14,18)
+ const read=async url=>{
+  if(url.includes('maps.nj.gov'))throw Error('No image')
+  return {image:{close(){}},alpha:url.includes('nationalmap.gov')}
+ }
+ const parent=ancestor(t,16)
+ const result=await readImage(t,new AbortController().signal,read,(_,back)=>{
+  assert.deepEqual(back.crop,[parent.x%8/8,parent.y%8/8,1/8])
+  return {}
+ })
+ assert.deepEqual(result.crop,[t.x%4/4,t.y%4/4,1/4])
+})
+test('a transparent native map image asks Geowatch for a shared global backing',async()=>{
+ const t=tile(40.1,-73.3,15)
+ const result=await readImage(t,new AbortController().signal,async()=>({image:{},alpha:true}),null,mapImagery(t))
+ assert.equal(result.underlay,true)
 })

@@ -1,4 +1,6 @@
 import L from 'leaflet'
+import {mapImagery,readMapImage} from './earth/raster.js'
+import {mapCredits} from './earth/credits.js'
 import 'leaflet/dist/leaflet.css'
 import {Track,wrap,diff,clamp,ease,aircraftAltitude,displayedAltitude} from './motion.js'
 import {displayCall,typeInfo} from './catalog.js'
@@ -27,7 +29,7 @@ function plane(ctx,x,y,f,focus,valid,scale){
 export async function makeMap(start,library,choose,changed){
  await new Promise((ok,fail)=>{const s=document.createElement('script');s.src='/vendor/geowatch-satellite.js';s.onload=ok;s.onerror=fail;document.head.appendChild(s)})
  const map=L.map('map',{attributionControl:false,zoomControl:false,zoomAnimation:false,fadeAnimation:false,zoomSnap:0,zoomDelta:1,minZoom:2,maxZoom:17,worldCopyJump:true,preferCanvas:true}).setView([start.lat,start.lon],start.zoom,{animate:false})
- const satellite=window.geowatchSatellite().addTo(map)
+ const satellite=window.geowatchSatellite(mapImagery,readMapImage,mapCredits($('imageryCredit'))).addTo(map)
  const layer=document.createElement('canvas')
  Object.assign(layer.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:600})
  $('map').appendChild(layer)

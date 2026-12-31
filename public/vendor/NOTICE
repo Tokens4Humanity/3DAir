@@ -15,4 +15,7 @@ See docs/SOURCES.md, README.md and the in-app Sources panel.
 The separate src/regional-br*.json database is © OpenStreetMap contributors,
 distributed under ODbL 1.0. See https://www.openstreetmap.org/copyright.
 
-3Dair modifies the local copy of the satellite layer to suspend work when hidden, prioritize a moving preview, and avoid secondary refinements during the 3D transition. The original Geowatch project is unchanged.
+3DAir modifies the local copy of the satellite layer to share the open
+imagery providers with Air mode, display their credits, account for image
+sizes, suspend work when hidden and prioritize the transition preview.
+The original Geowatch project is unchanged.

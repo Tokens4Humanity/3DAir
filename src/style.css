@@ -21,6 +21,8 @@ button:not(:disabled):hover{color:var(--blue)}.icon:not(:disabled):hover,.drop b
 svg{width:19px;height:19px;stroke-width:1.8;flex-shrink:0}
 a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
 [hidden],.flight-only,.travel .map-only,.follow .map-only,.hiddenUI .hud{display:none!important}
+.travel:not(.follow) #sources{display:flex!important}
+#imageryCredit a{white-space:nowrap}
 .follow:not(.hiddenUI) .flight-only{display:flex!important}
 .glass,#hover{background:var(--panel);box-shadow:0 4px 20px #09142729,0 1px 3px #0001;border:1px solid #fff9;border-radius:15px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .hud{position:absolute;z-index:5}
@@ -97,7 +99,7 @@ dialog#info{background:white;border:0;max-width:min(465px,92vw);max-height:85dvh
 @media(max-width:650px){:root{--gap:12px}
 #mapButtons{top:auto;bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 #lookup{padding-left:11px;gap:6px;height:50px}#brand{padding-right:10px;font-size:19px}#brand img{width:23px}
-#lookup>svg{width:15px}#query{font-size:12px}#live{bottom:calc(68px + env(safe-area-inset-bottom,0px));font-size:11px}
+#lookup>svg{width:15px}#query{font-size:12px}#live{bottom:calc(80px + env(safe-area-inset-bottom,0px));font-size:11px}
 #card{bottom:43px;min-width:0;width:calc(100% - 24px);padding:13px 15px}
 #card.compact{width:max-content}.summary h1{font-size:19px}.readings{padding-top:10px;margin-top:10px}
 #sources{font-size:10px;gap:0;flex-direction:column-reverse;padding:1px 10px 6px}

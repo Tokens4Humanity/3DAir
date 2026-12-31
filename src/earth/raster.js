@@ -8,6 +8,7 @@ const jersey='https://maps.nj.gov/arcgis/rest/services/Basemap/Orthos_Natural_20
 // The regional services have irregular edges. Use the global layer below
 // them and on missing tiles. Never send a callsign or track to a provider.
 export function imageryZoom({lat,lon}){
+ if(lat>45.81&&lat<47.82&&lon>5.94&&lon<10.49)return 18
  if(lat>40.45&&lat<40.96&&lon>-74.64&&lon<-74.105)return 18
  if(lat>24.5&&lat<49&&lon>-125&&lon<-66.9)return 16
  return 13
@@ -19,11 +20,18 @@ export function imagerySources(t){
   const url=base?base+z+'/'+y+'/'+x+'?blankTile=false':mapterhorn+'imagery/'+z+'/'+x+'/'+y+'.webp'
   sources.push({url,source,z})
  }
- if(zoom===18&&t.z>15)add('nj',18,jersey)
+ if(zoom===18&&t.lon>0&&t.z>13)add('mapterhorn',18)
+ if(zoom===18&&t.lon<0&&t.z>15)add('nj',18,jersey)
  // Keep one mosaic across the levels visible from cruise altitude.
- if(zoom>=16&&t.z>=9)add('usgs',16,national)
+ if(zoom>=16&&t.lon<0&&t.z>=9)add('usgs',16,national)
  add('mapterhorn',13)
  return sources
+}
+// A 512 px global tile already provides two pixels per CSS pixel on
+// the map. Let Geowatch choose one shared parent beyond native zoom.
+export function mapImagery({x,y,z}){
+ const center=unproject({x:x+.5,y:y+.5,z})
+ return imagerySources({x,y,z,...center}).filter(t=>t.z===z&&(z>=12||t.source==='mapterhorn'))
 }
 function transferred(bytes){
  if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope)self.postMessage({bytes})
@@ -39,18 +47,47 @@ async function bitmap(url,signal){
   image.close()
   throw Error('Invalid raster')
  }
- return image
+ return {image,alpha:blob.type==='image/png'}
 }
-export async function readImage(tile,signal,read=bitmap){
- for(const {url,source,z} of imagerySources(tile)){
-  signal.throwIfAborted()
-  try{
-   const image=await read(url,signal)
-   const n=2**(tile.z-z)
-   return {image,source,crop:[tile.x%n/n,tile.y%n/n,1/n]}
-  }catch{signal.throwIfAborted()}
+
+function composite(front,{image,crop:[u,v,scale]}){
+ const w=front.width,h=front.height
+ const canvas=new OffscreenCanvas(w,h),ctx=canvas.getContext('2d')
+ ctx.drawImage(image,u*image.width,v*image.height,scale*image.width,scale*image.height,0,0,w,h)
+ ctx.drawImage(front,0,0)
+ return canvas.transferToImageBitmap()
+}
+
+// National imagery sometimes returns HTTP 200 and transparent ocean.
+// A fallback is cropped in the coordinate system of its own parent.
+export async function readImage(tile,signal,read=bitmap,compose=composite,sources=imagerySources(tile)){
+ async function layer(start){
+  for(let i=start;i<sources.length;i++){
+   const {source,url,z}=sources[i]
+   signal.throwIfAborted()
+   let decoded
+   try{decoded=await read(url,signal)}catch{signal.throwIfAborted();continue}
+   const {image,alpha}=decoded,n=2**(tile.z-z)
+   const crop=[tile.x%n/n,tile.y%n/n,1/n]
+   if(signal.aborted){image.close();signal.throwIfAborted()}
+   if(!alpha||i+1===sources.length)return {image,source,crop,underlay:!!alpha}
+   // The regional layer can itself be a parent. Composite at its level.
+   let back
+   try{
+    back=await layer(i+1)
+    signal.throwIfAborted()
+    const [u,v,s]=back.crop
+    back.crop=[u-crop[0]*s*n,v-crop[1]*s*n,s*n]
+    return {image:compose(image,back),source,crop}
+   }finally{back?.image.close();image.close()}
+  }
+  throw Error('Imagery unavailable')
  }
- throw Error('Imagery unavailable')
+ return layer(0)
+}
+
+export function readMapImage(tile,signal,candidates){
+ return readImage(tile,signal,bitmap,composite,candidates)
 }
 
 // Some browsers perturb canvas readback by a byte. A one-byte change
@@ -80,7 +117,7 @@ export function shoreline(){
 }
 async function readHeights(url,signal,source){
  if(oceanTile(await shoreline(),source))return {width:1,data:new Uint8Array([128,0,0,255])}
- const image=await bitmap(url,signal)
+ const {image}=await bitmap(url,signal)
  const {width}=image
  try{
   if(typeof VideoFrame!=='undefined'){
