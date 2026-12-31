@@ -15,6 +15,7 @@ for(const phone of [false,true]){
  page.on('response',r=>{if(r.status()>=400||new URL(r.url()).pathname.includes('/api/'))errors.push(r.status()+' '+new URL(r.url()).pathname)})
  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>window.clip=s}}))
  const shot=async label=>{
+  await page.locator('#aircraft[data-ready]').waitFor()
   await page.waitForTimeout(125)
   const p=await page.screenshot({path:dir+'/'+(phone?'m-':'d-')+label+'.png'})
   return sharp(p).resize(180,120).removeAlpha().raw().toBuffer()

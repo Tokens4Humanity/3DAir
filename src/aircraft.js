@@ -7,7 +7,8 @@ import {separateEngines} from './nacelles.js'
 import {gearPanels} from './gear-panels.js'
 import {archiveRig} from './archive-rig.js'
 import {gearKits} from './aircraft-files.js'
-import {aircraftFinish} from './finish.js'
+import {aircraftFinish,finishReady} from './finish.js'
+import {readyPrograms,yieldToBrowser} from './aircraft-programs.js'
 import {regionalCoat} from './regional-paint.js'
 import {profileFinish,canMark} from './profile-paint.js'
 import * as T from 'three'
@@ -74,11 +75,12 @@ export class Aircraft {
   this.renderer.toneMappingExposure=1.03
   this.renderer.shadowMap.enabled=true
   this.renderer.shadowMap.type=T.PCFShadowMap
+  // The first anisotropic texture would otherwise query the limit after
+  // the shadow passes and synchronously wait for those draws.
+  this.renderer.capabilities.getMaxAnisotropy()
   this.scene=new T.Scene()
   this.camera=new T.PerspectiveCamera(36,1,.25,100000)
-  this.env=skyMap(this.renderer)
   this.fixedProbe=import.meta.env.DEV&&new URLSearchParams(location.search).get('reflection')==='fixed'
-  this.scene.environment=this.env.texture
   this.scene.environmentIntensity=.78
   this.sun=new T.DirectionalLight(0xfff0d7,2.1)
   this.sun.position.set(-46,68,-31)
@@ -95,16 +97,59 @@ export class Aircraft {
   this.nightEarth=new T.Color(0x49577b);this.earthTint=new T.Color(0xc3b4a1)
   this.pivot=new T.Group();this.scene.add(this.pivot)
   this.serial=0
+  canvas.addEventListener('webglcontextlost',()=>{
+   this.preparing=null
+   // Detach the old context's disposal listeners while its handles still
+   // belong to it. Keep the CPU copies and pose for the restored frame.
+   this.releaseResources()
+   this.env?.dispose();this.env=null;this.scene.environment=null
+   this.skyReflections?.filter?.dispose();this.skyReflections=null
+  })
+  canvas.addEventListener('webglcontextrestored',()=>this.renderer.capabilities.getMaxAnisotropy())
+ }
+ environment(target){
+  this.env?.dispose()
+  this.env=target
+  this.scene.environment=target.texture
+ }
+ prepareSky(){
+  if(this.env)return
+  if(this.fixedProbe)this.environment(skyMap(this.renderer))
+  else{
+   this.skyReflections=new SkyReflections(this.renderer)
+   this.environment(this.skyReflections.prepare())
+  }
+ }
+ async prepare({compile,progress}={}){
+  const {renderer,scene,camera}=this.host||this
+  const job=this.preparing={}
+  const current=()=>this.preparing===job
+  const gl=renderer.getContext()
+  try{
+   // Give input a turn after decoding and posing the exterior.
+   await yieldToBrowser()
+   if(!current()||gl.isContextLost())return false
+   if(compile)compile()
+   else renderer.compile(scene,camera)
+   const [ready]=await Promise.all([readyPrograms(renderer,current,{progress,materials:this.materials}),finishReady()])
+   return ready&&current()&&!gl.isContextLost()
+  }finally{if(current())this.preparing=null}
+ }
+ releaseResources(){
+  this.house?.dispose();this.tailTag?.dispose();this.film?.dispose();this.rig?.dispose()
+  this.pivot.children.forEach(dispose)
+  this.paint?.dispose();this.engine?.dispose()
  }
  clear(){
   this.serial++
+  this.preparing=null
   this.groundOffset=undefined
   this.inlets=null
-  this.house?.dispose();this.house=null
-  this.tailTag?.dispose();this.tailTag=null
-  this.film?.dispose();this.film=null;this.rig?.dispose();this.rig=null;this.materials=null;this.painted=false;this.hasPaint=false;this.lettered=false
-  this.pivot.children.forEach(dispose);this.pivot.clear()
-  this.paint?.dispose();this.engine?.dispose();this.engine=null;this.paint=null;this.body=null;this.fans=[];this.lights=[]
+  this.releaseResources()
+  this.house=null;this.tailTag=null;this.film=null;this.rig=null;this.materials=null
+  this.painted=false;this.hasPaint=false;this.lettered=false
+  this.pivot.clear()
+  this.engine=null;this.paint=null;this.body=null;this.fans=[];this.lights=[]
   this.renderer?.clear()
  }
  async load(f,id){
@@ -302,11 +347,7 @@ export class Aircraft {
   if(Number.isFinite(sun.height)&&!this.fixedProbe){
    this.skyReflections??=new SkyReflections(this.renderer)
    const next=this.skyReflections.render(sun)
-   if(next){
-    const old=this.env
-    this.env=next;this.scene.environment=next.texture
-    old.dispose()
-   }
+   if(next)this.environment(next)
   }
   this.scene.environmentIntensity=.087+.648*day
   this.hemisphere.color.copy(this.nightBlue).lerp(this.skyBlue,day)
@@ -344,6 +385,7 @@ export class Aircraft {
   this.render(offset,fov,aim)
  }
  render(offset,fov,aim){
+  if(!this.env)this.environment(skyMap(this.renderer))
   this.camera.fov=fov;this.camera.updateProjectionMatrix()
   this.camera.position.copy(offset)
   if(aim)this.camera.lookAt(aim)

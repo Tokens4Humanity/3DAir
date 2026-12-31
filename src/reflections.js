@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {planEnvironment} from './aircraft-programs.js'
 
 // Independent, low-frequency illumination for the aircraft's polished
 // surfaces. Integrate over roughness in linear radiance. No ground imagery
@@ -58,7 +59,7 @@ void main(){
 export class SkyReflections{
  constructor(renderer){
   this.source=new T.Scene()
-  this.filter=new T.PMREMGenerator(renderer)
+  this.renderer=renderer
   this.toSun=new T.Vector3()
   this.air=new T.Vector4()
   this.cover=new T.Vector3()
@@ -72,6 +73,11 @@ export class SkyReflections{
   this.source.add(new T.Mesh(new T.BoxGeometry(2,2,2),material))
   this.updates=0
  }
+ prepare(){
+  const {filter,target}=planEnvironment(this.renderer,this.source)
+  this.filter=filter
+  return target
+ }
  render(s){
   // The probe belongs to the world, not to the mouse or the camera.
   // Refresh only after a material change to the lighting or elevation.
@@ -82,6 +88,7 @@ export class SkyReflections{
   this.air.set(s.height,s.day,s.warm,s.strength)
   this.cover.set(s.above,s.below,s.shade)
   this.updates++
+  this.filter??=new T.PMREMGenerator(this.renderer)
   return this.filter.fromScene(this.source,0,.1,4,{size:256})
  }
 }

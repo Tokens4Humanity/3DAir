@@ -10,6 +10,7 @@ import {createIcons,Download,ArrowUpRight,ArrowLeft,ChevronDown,ChevronLeft,Chev
 import * as T from 'three'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {Aircraft} from './aircraft.js'
+import {planEnvironment,yieldToBrowser} from './aircraft-programs.js'
 import {hangarIndex,lookup,fromParams,cleanName,assemblyFor,suggestedExterior} from './hangar-index.js'
 import {loadExterior,requestType,sendSelection} from './model-options.js'
 import {studioShadow} from './studio-shadow.js'
@@ -39,7 +40,7 @@ let dark=params.get('dark')==='1'
 let current,variant,base,frames,air,shadow,point,reg,loading=true,selection=0,messageTimer,menu=null,focus=-1,rows=[],queued=0
 let library,standIn='',paintError=false,pendingRequest,operating=''
 let vertices,lighting,controls,clock=0,lightTimer,fitCache,shadowTime=0,shadowGear,shadowFlaps
-let partsView,tour,inset
+let partsView,tour,inset,roomPlan,opening
 const airborne={heading:0,track:0,rate:0,roll:0,gs:350}
 const wheel=new WheelAim()
 const offset=new T.Vector3(),center=new T.Vector3()
@@ -49,9 +50,55 @@ function message(value,ms=2000){
  $('status').textContent=value||''
  if(value&&ms)messageTimer=setTimeout(()=>message(''),ms)
 }
+function waitForPicture(){
+ $('status').style.removeProperty('--prepared')
+ if(canvas.getAttribute('aria-busy')==='true')return
+ message('')
+ delete canvas.dataset.ready
+ canvas.setAttribute('aria-busy','true')
+ opening=setTimeout(()=>message('Opening exterior…',0),220)
+}
+function progress(ready,total){
+ // The last step is the complete frame, including the enamel texture.
+ $('status').style.setProperty('--prepared',ready/(total+1))
+}
+function withoutLamps(action){
+ // Match the lighting of the studio mask, including after context loss.
+ lighting.lamps.visible=false
+ try{action()}finally{lighting.lamps.visible=dark}
+}
+function prepareRoom(){
+ const room=new RoomEnvironment()
+ const {filter,target}=planEnvironment(air.renderer,room,.04)
+ air.environment(target)
+ roomPlan={room,filter}
+ withoutLamps(shadow.prepare)
+}
+async function preparePicture(){
+ if(loading)return
+ waitForPicture()
+ const seq=selection
+ try{
+  if(!await air.prepare({progress}))return
+  if(roomPlan){
+   const {room,filter}=roomPlan
+   air.environment(filter.fromScene(room,.04))
+   filter.dispose();room.dispose();roomPlan=null
+  }
+  redraw()
+ }catch(err){
+  if(seq!==selection)return
+  // A transfer can fail after writing some rows. Keep redraws blocked
+  // until a new selection has loaded a complete exterior.
+  loading=true
+  clearTimeout(opening)
+  canvas.setAttribute('aria-busy','false')
+  console.error(err);message('Couldn’t load this exterior. Select another paint or aircraft.',0)
+ }
+}
 function render(now){
  queued=0
- if(loading||!air.body||document.hidden)return
+ if(loading||air.preparing||!air.body||document.hidden||air.renderer.getContext().isContextLost())return
  const dt=clock?clamp((now-clock)/1000,0,.125):0
  clock=now
  const state=controls.step(dt)
@@ -84,9 +131,7 @@ function render(now){
  air.camera.setViewOffset(w,h,fit.x*w*centering*squeeze,fit.y*h*centering*squeeze+inset.y,w,h)
  const changed=state.gear!==shadowGear||state.flaps!==shadowFlaps
  if(changed&&e>-.02&&(now-shadowTime>75||!controls.moves.gear&&!controls.moves.flaps||shadowGear==null)){
-  lighting.lamps.visible=false
-  shadow.capture()
-  lighting.lamps.visible=dark
+  withoutLamps(shadow.capture)
   shadowTime=now;shadowGear=state.gear;shadowFlaps=state.flaps
  }
  shadow.update(e,dark)
@@ -94,7 +139,13 @@ function render(now){
  air.render(offset,fov,target)
  sound.update({aim:focusPoint,radius:Math.max(.41,1/zoom),power:Math.max(1,zoom*.41),rpm:state.spin})
  positions()
- canvas.dataset.ready=variant.id;canvas.setAttribute('aria-busy','false')
+ if(canvas.getAttribute('aria-busy')==='true'){
+  // Present the new background together with the matching aircraft lights.
+  document.documentElement.classList.toggle('dark',dark)
+  clearTimeout(opening);message('')
+  canvas.dataset.ready=variant.id;canvas.setAttribute('aria-busy','false')
+  $('info').disabled=$('download').disabled=$('copy').disabled=false
+ }
  if(controls.moving||tour||pulse===0)redraw()
  else{
   clock=0
@@ -218,7 +269,7 @@ function pose(){
  fitCache=inset=null;clock=0;shadowGear=shadowFlaps=null
  for(const b of document.querySelectorAll('[data-part]'))b.disabled=!partsView.available(b.dataset.part)
  $('adjust').disabled=false
- updateLabels();redraw();save()
+ updateLabels();preparePicture();save()
 }
 function controlLabels(){
  const {enabled,goal}=controls
@@ -270,12 +321,12 @@ function panel(open){
  if(open)positions()
 }
 function theme(){
- document.documentElement.classList.toggle('dark',dark)
+ if(loading)document.documentElement.classList.toggle('dark',dark)
  $('theme').setAttribute('aria-pressed',String(dark))
  $('theme').title=(dark?'Light mode':'Dark mode')+' (D)'
  $('theme').replaceChildren(createElement(dark?Sun:Moon))
  lighting?.mode(dark)
- redraw();save()
+ preparePicture();save()
 }
 function closePicker(restore=false){
  if(!menu)return
@@ -297,7 +348,7 @@ async function load(frame,v,neutral=false,isFirst=false,source,request){
  tour=null
  finishRequest()
  pendingRequest=request
- closePicker()
+ closePicker(true)
  panel(false);sound.detach();lighting.clear()
  const seq=++selection
  const same=current===frame
@@ -306,15 +357,14 @@ async function load(frame,v,neutral=false,isFirst=false,source,request){
  $('standIn').hidden=true
  if(!isFirst){if(!same||point){zoom=1;wheel.reset()}point=null}
  current=frame;variant=v;base=neutral||!!v.plain
- delete canvas.dataset.ready;canvas.setAttribute('aria-busy','true')
+ waitForPicture()
  loading=true
  $('title').textContent=frame.name
  $('airline').textContent=base?'Base finish':v.label
+ $('coat').disabled=frame.variants.length<=1
  for(const id of [...parts,'info','download','copy','paint','adjust'])$(id).disabled=true
  const preset={'a320/DAL':'N357NW','a21n-delta':'N526DE','a35k-baw-rb':'G-XWBP','b77w-united':'N2136U','b764/UAL':'N76065','b764/DAL':'N839MH','a320-jbu-rb':'N708JB','a320-jetblue':'N641JB'}
  reg=standIn&&standIn!==frame.type?'':isFirst&&params.has('reg')?(markable(original)?original:''):preset[v.id]||''
- message('')
- const pending=setTimeout(()=>{if(seq===selection&&loading)message('Opening exterior…',0)},220)
  try{
   const entry={...v,name:frame.name,renderType:frame.type,brand:v.op}
   operating=entry.operating=isFirst&&!standIn?deltaOperator({...entry,operating:params.get('operator')}):''
@@ -344,14 +394,15 @@ async function load(frame,v,neutral=false,isFirst=false,source,request){
    const pos=params.get('point').split(',').map(Number)
    if(pos.length===3&&pos.every(n=>Number.isFinite(n)&&Math.abs(n)<air.span*.85))point=new T.Vector3(...pos)
   }
-  $('info').disabled=$('download').disabled=$('copy').disabled=false
-  loading=false;message('');pose()
+  loading=false;pose()
  }catch(err){
   if(seq!==selection)return
+  clearTimeout(opening)
+  canvas.setAttribute('aria-busy','false')
   if(pendingRequest)finishRequest()
   else if(!isFirst&&err.message==='Aircraft exterior unavailable')sendSelection(v,{shown:false,failed:true})
   console.error(err);message('Couldn’t load this exterior. Select another paint or aircraft.',0)
- }finally{clearTimeout(pending)}
+ }
 }
 function switchCoat(){
  if(loading)return
@@ -361,7 +412,7 @@ function switchCoat(){
   return
  }
  base=!base
- air.toggle(!base);updateLabels();redraw();save()
+ air.toggle(!base);updateLabels();preparePicture();save()
 }
 function nextFinish(frame){
  return frame.variants.find(v=>variant.house?v.house&&!v.original:v.op&&v.op===variant.op&&!v.displayOnly)||frame.primary
@@ -409,15 +460,15 @@ function updatePicker(){
   const opts=current.variants.filter(v=>terms.every(t=>v.search.some(s=>s.includes(t))))
   const main=!variant.original&&current.variants.find(v=>v.plain&&!v.original)
   if(!main&&!terms.length)add('Base finish','',()=>{
-   closePicker()
+   closePicker(true)
    if(!base)switchCoat()
   },base)
   for(const v of opts){
    if(v.plain&&!v.original&&v!==main)continue
    const sub=[v.note,v.op].filter(Boolean).join(' · ')
    add(v.label,sub,()=>{
-    if(!loading&&v===main&&air.hasPaint){closePicker();if(!base)switchCoat()}
-    else if(!loading&&v===variant){closePicker();if(base&&(v.op||v.house))switchCoat()}
+    if(!loading&&v===main&&air.hasPaint){closePicker(true);if(!base)switchCoat()}
+    else if(!loading&&v===variant){closePicker(true);if(base&&(v.op||v.house))switchCoat()}
     else load(current,v)
    },base&&v===main||v===variant&&!base)
   }
@@ -546,12 +597,13 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&menu){closePicker(true);return}
  if(e.key==='Escape'&&!$('systems').hidden){panel(false);$('adjust').focus();return}
  if(e.target.type==='range'&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End','PageUp','PageDown'].includes(e.key))return
- if(menu||loading)return
+ if(menu||!current)return
  const key=e.key.toLowerCase()
  if(key==='/'||key==='f')picker('plane')
  else if(key==='l')picker('paint')
- else if(key==='p')$('paint').click()
  else if(key==='d'&&!e.repeat)$('theme').click()
+ else if(loading)return
+ else if(key==='p')$('paint').click()
  else if(key==='e'&&!e.repeat)$('spin').click()
  else if(key==='v'&&!e.repeat)$('flaps').click()
  else if(key==='g'&&!e.repeat)$('gear').click()
@@ -567,15 +619,19 @@ function access(){
 async function startUp(){
  if(!hasLibrary)return access()
  const requests=['catalog','detail','kit-names'].map(k=>fetch('/data/'+k+'.json').then(r=>r.json()))
+ await yieldToBrowser()
  air=new Aircraft(canvas)
- const room=new RoomEnvironment()
- const env=new T.PMREMGenerator(air.renderer)
- air.env.dispose()
- air.env=env.fromScene(room,.04)
- air.scene.environment=air.env.texture
- env.dispose();room.dispose()
  lighting=new StudioLighting(air);theme()
  shadow=studioShadow(air)
+ canvas.addEventListener('webglcontextlost',()=>{
+  waitForPicture()
+  roomPlan?.filter.dispose();roomPlan?.room.dispose();roomPlan=null
+ })
+ canvas.addEventListener('webglcontextrestored',()=>{
+  shadowGear=shadowFlaps=null
+  prepareRoom();preparePicture()
+ })
+ prepareRoom()
  resize();window.addEventListener('resize',resize)
  const [catalog,detail,kitNames]=await Promise.all(requests)
  library={...catalog,detail}
