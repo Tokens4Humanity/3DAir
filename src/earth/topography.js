@@ -1,0 +1,60 @@
+import {Vector3} from 'three'
+import {ecef,unproject,rad,radius} from './geodesy.js'
+
+// Terrarium contains numeric samples. Decode before filtering, including
+// the carry between the low and high bytes. Pixel centres lie inside a tile.
+export const terrarium=(r,g,b)=>r*256+g+b/256-32768
+const sample=(data,i)=>terrarium(data[i],data[i+1],data[i+2])
+export function elevation({data,width},u,v){
+ const x=Math.min(width-1,Math.max(0,u*width-.5)),y=Math.min(width-1,Math.max(0,v*width-.5))
+ const i=Math.floor(x),j=Math.floor(y),s=x-i,t=y-j
+ const a=4*(j*width+i),b=i+1<width?a+4:a
+ const step=j+1<width?4*width:0
+ return (1-t)*((1-s)*sample(data,a)+s*sample(data,b))+
+  t*((1-s)*sample(data,a+step)+s*sample(data,b+step))
+}
+
+export function sampleTile(source,tile){
+ const scale=2**(source.z-tile.z)
+ const x=tile.x*scale-source.x,y=tile.y*scale-source.y
+ return (u,v)=>elevation(source,x+u*scale,y+v*scale)
+}
+
+// A small vertical wall joins levels with different edge sampling. Apply
+// the same imagery coordinates on both sides to avoid a dark fringe.
+export function meshGrid({x,y,z},n,height,geoid){
+ const middle=unproject({x:x+.5,y:y+.5,z})
+ const center=ecef(middle.lat,middle.lon)
+ const width=2*Math.PI*radius*Math.cos(middle.lat*rad)*2**-z
+ const skirt=Math.min(750,Math.max(20,.04*width))
+ const inner=(n+1)**2,count=inner+4*n
+ const positions=new Float32Array(count*3),uv=new Float32Array(count*2)
+ const indices=new Uint16Array((n*n+4*n)*6)
+ const p=new Vector3()
+ let low=Infinity,high=-Infinity,k=0
+ const add=(i,u,v,drop)=>{
+  const {lat,lon}=unproject({x:x+u,y:y+v,z})
+  const h=height(u,v)+geoid(lat,lon)
+  if(!drop){low=Math.min(low,h);high=Math.max(high,h)}
+  ecef(lat,lon,h-drop,p).sub(center).toArray(positions,3*i)
+  uv[2*i]=u;uv[2*i+1]=v
+ }
+ const quad=(a,b,c,d)=>{
+  indices[k++]=a;indices[k++]=b;indices[k++]=c
+  indices[k++]=c;indices[k++]=b;indices[k++]=d
+ }
+ for(let j=0;j<=n;j++){
+  for(let i=0;i<=n;i++){
+   const a=j*(n+1)+i,b=a+n+1
+   add(a,i/n,j/n,0)
+   if(i<n&&j<n)quad(a,b,a+1,b+1)
+  }
+ }
+ const rim=i=>i<n?i:i<2*n?n+(i-n)*(n+1):i<3*n?inner-1-(i-2*n):(4*n-i)*(n+1)
+ for(let i=0;i<4*n;i++){
+  const a=rim(i),next=(i+1)%(4*n)
+  add(inner+i,uv[2*a],uv[2*a+1],skirt)
+  quad(a,rim(next),inner+i,inner+next)
+ }
+ return {positions,uv,indices,center,low,high}
+}
