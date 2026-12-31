@@ -22,6 +22,7 @@
   },
   "dependencies": {
     "@mapbox/vector-tile": "^3.0.0",
+    "3d-tiles-renderer": "0.5.5",
     "cesium": "^1.148.1",
     "egm96-universal": "^1.2.1",
     "leaflet": "^1.9.4",
