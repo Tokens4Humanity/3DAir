@@ -1,7 +1,7 @@
 const sources={
  mapterhorn:['Mapterhorn & sources','https://mapterhorn.com/attribution/'],
  usgs:['USGS · USDA NAIP','https://www.usgs.gov/programs/national-geospatial-program/national-map'],
- nj:['NJ Office of GIS 2020','https://nj.gov/njgin/edata/imagery/'],
+ nj:['NJ Office of GIS 2020 · adapted by 3DAir','https://nj.gov/njgin/edata/imagery/'],
  canopy:['WRI · Meta CHMv2','https://registry.opendata.aws/dataforgood-fb-forestsv2/'],
  buildings:['Overture Maps Foundation','https://docs.overturemaps.org/attribution/'],
  osm:['© OpenStreetMap contributors','https://www.openstreetmap.org/copyright'],

@@ -120,7 +120,7 @@ void main(){
 }
 `
 
-export function makeTile(data,structures){
+export function makeTile(data,structures,freight){
  const {image,positions,uv,indices,color,wall,source,count=0,estimated=0}=data
  if(!image&&!count)return {bytes:0,dispose(){}}
  const geometry=new BufferGeometry()
@@ -149,10 +149,12 @@ export function makeTile(data,structures){
  // Coverage has already culled these tiles in Earth coordinates.
  mesh.frustumCulled=false
  const arrays=Object.values(geometry.attributes).reduce((sum,a)=>sum+a.array.byteLength,indices.byteLength)
- const bytes=2*arrays+(data.heights?.byteLength??0)+(map?Math.ceil(image.width*image.height*4*(1+4/3)):0)
- return {bytes,map,mesh,uniforms,crop,source,count,estimated,roofs:data.roofs,inferredRoofs:data.inferredRoofs,
+ const cargo=data.cargo?.count?freight.make(data.cargo):null
+ const bytes=2*arrays+(cargo?.bytes??0)+(data.heights?.byteLength??0)+(map?Math.ceil(image.width*image.height*4*(1+4/3)):0)
+ return {bytes,map,mesh,cargo,uniforms,crop,source,count,estimated,roofs:data.roofs,inferredRoofs:data.inferredRoofs,
   low:data.low,high:data.high,heights:data.heights,
   dispose(){
+   cargo?.dispose()
    mesh.removeFromParent()
    geometry.dispose()
    material.dispose()

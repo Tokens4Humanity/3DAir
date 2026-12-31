@@ -42,7 +42,10 @@ It does not ship a scenery archive.
   This layer excludes the restricted Alaska imagery.
 * [New Jersey Office of Information Technology, Office of GIS](https://nj.gov/njgin/edata/imagery/) provides [2020 natural color photography](https://maps.nj.gov/arcgis/rest/services/Basemap/Orthos_Natural_2020_NJ_WM/MapServer) around Newark.
   NJOGIS permits public and commercial reuse and requests credit.
-  The perspective, draping, lighting and compositing are 3DAir modifications.
+  3DAir adapts the data by projecting it onto terrain, relighting the surface and fitting illustrative freight boxes to parallel roof rectangles at the highest local resolution.
+  Positions and colours come from the 2020 photograph.
+  The identification and heights are estimates.
+  The derived scene is a 3DAir illustration, with errors possible, including missed containers and misidentified trailers.
 * [High Resolution Canopy Height Maps, version 2](https://registry.opendata.aws/dataforgood-fb-forestsv2/) by Meta and World Resources Institute (WRI), 2026.
   Source imagery for CHM © 2016 Vantor.
   Accessed 31 December 2026 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

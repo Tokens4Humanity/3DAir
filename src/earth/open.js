@@ -4,6 +4,7 @@ import {renderedHeight} from './topography.js'
 import {Coverage,resolveCoverage} from './coverage.js'
 import {imageryZoom} from './raster.js'
 import {TileStore} from './tile-store.js'
+import {Freight} from './instances.js'
 import {Forest} from './forest.js'
 import {CityShadows} from './city-shadows.js'
 import {Bridges} from './bridges.js'
@@ -53,6 +54,7 @@ export class OpenSurface{
   this.bridges=new Bridges()
   this.shadows=new CityShadows()
   this.forest=new Forest()
+  this.freight=new Freight()
   this.scene=new Scene()
   this.scene.matrixAutoUpdate=false
   this.service=service
@@ -67,7 +69,7 @@ export class OpenSurface{
    load:async (record,signal)=>{
     const {x,y,z,lat,lon,width}=record.base??record
     const data=await service.request(kind,{x,y,z,lat,lon,width},signal)
-    return kind==='canopy'?this.forest.make(data):makeTile(data,kind==='buildings')
+    return kind==='canopy'?this.forest.make(data):makeTile(data,kind==='buildings',this.freight)
    },
    onLoad:(tile,item)=>{
     if(kind==='ground'){
@@ -136,13 +138,15 @@ export class OpenSurface{
   const sources=this.sources
   sources.clear()
   this.buildings=0;this.estimated=0
-  this.qualityStats={roofs:0,inferredRoofs:0,crowns:0}
+  this.qualityStats={roofs:0,inferredRoofs:0,crowns:0,cargo:0}
   const selected=new Set()
   const collect=plan=>{
    const result=resolveCoverage(plan.terrain,tile=>!!this.land.get(tile))
    for(const tile of result.selection){
     tile.firstVisible??=now
-    sources.add(this.land.get(tile).source)
+    const item=this.land.get(tile)
+    if(item.cargo&&!selected.has(tile))this.qualityStats.cargo+=item.cargo.count
+    sources.add(item.source)
     selected.add(tile)
    }
    for(const tile of plan.buildings){
@@ -175,7 +179,7 @@ export class OpenSurface{
    return result
   }
   const primary=collect(main),secondary=collect(overhead)
-  this.lightPlan={frame,agl,height,now,casters:[...selected].filter(t=>t.base)}
+  this.lightPlan={frame,agl,height,now,casters:[...selected].filter(t=>t.base||this.land.get(t)?.cargo)}
   this.planRoofs=prepareRoofs(selected,t=>this.land.get(t))
   this.selection=primary.selection
   this.globe=secondary.selection
@@ -202,8 +206,9 @@ export class OpenSurface{
   if(this.lightPlan){
    const plan=this.lightPlan
    for(const tile of plan.casters){
-    if(tile.base.center.distanceTo(plan.frame.center)>Math.min(10500,plan.agl*5+4000))continue
-    scene.add((tile.tree?this.trees:this.city).get(tile).mesh)
+    if((tile.base??tile).center.distanceTo(plan.frame.center)>Math.min(10500,plan.agl*5+4000))continue
+    if(tile.base)scene.add((tile.tree?this.trees:this.city).get(tile).mesh)
+    else scene.add(this.land.get(tile).cargo.mesh)
    }
    this.bridges.add(scene,view,overhead?896:this.height,sunEye)
    const last=shadows.captures
@@ -214,15 +219,16 @@ export class OpenSurface{
    scene.clear()
   }
   const matrix=shadows.forEye(this.frame,view.camera)
+  for(const layer of [this.freight,this.forest]){
+   layer.material.uniforms.sunEye.value.copy(sunEye)
+   layer.material.uniforms.logFar.value=logFar
+  }
   for(const tile of overhead?this.globe:this.selection){
    if(tile.tree){
     const tree=this.trees.get(tile)
     const distance=Math.max(1,view.eye.distanceTo(tile.base.center))
     const pixels=(overhead?896:this.height)*12/(2*Math.tan(view.fovy*.5)*distance)
     this.forest.detail(tree,pixels)
-    const u=this.forest.material.uniforms
-    u.sunEye.value.copy(sunEye)
-    u.logFar.value=logFar
     scene.add(tree.mesh)
     continue
    }
@@ -234,6 +240,7 @@ export class OpenSurface{
    item.uniforms.logFar.value=logFar
    item.uniforms.sunEye.value.copy(sunEye)
    scene.add(item.mesh)
+   if(item.cargo)scene.add(item.cargo.mesh)
   }
   const bridges=this.bridges.add(scene,view,overhead?896:this.height,sunEye)
   this.qualityStats[overhead?'globeBridges':'bridges']=bridges
@@ -244,11 +251,13 @@ export class OpenSurface{
   for(const store of [this.land,this.city]){
    for(const item of store.resident.values()){
     item.map?.dispose()
+    item.cargo?.mesh.dispose()
     item.mesh?.material.dispose()
     item.mesh?.geometry.dispose()
    }
   }
   this.forest.dispose()
+  this.freight.dispose()
   this.shadows.dispose()
   this.bridges.dispose()
   this.roofs.dispose()
@@ -262,6 +271,7 @@ export class OpenSurface{
  }
  dispose(){
   this.forest.dispose()
+  this.freight.dispose()
   this.shadows.dispose()
   this.bridges.dispose()
   this.roofs.dispose()

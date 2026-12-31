@@ -1,7 +1,8 @@
 import {meanSeaLevel} from 'egm96-universal'
 import {project,unproject} from './geodesy.js'
 import {HeightPool,readImage} from './raster.js'
-import {meshGrid,sampleTile,elevation} from './topography.js'
+import {loadCargo} from './cargo.js'
+import {meshGrid,sampleTile,elevation,renderedHeight} from './topography.js'
 import {canopies,landForTile,readCanopy} from './canopy.js'
 import {footprints,extrude} from './buildings.js'
 
@@ -40,7 +41,10 @@ async function build(kind,tile,signal){
   signal.throwIfAborted()
   if(!raster)throw Error('Height unavailable')
   const segments=tile.z<12?64:tile.z<14?96:tile.z<16?48:20
-  return {...image,...meshGrid(tile,segments,sampleTile(raster,tile),meanSeaLevel)}
+  const ground=meshGrid(tile,segments,sampleTile(raster,tile),meanSeaLevel)
+  const cargo=await loadCargo(tile,image,(u,v)=>renderedHeight(ground,u,v)).catch(()=>null)
+  signal.throwIfAborted()
+  return {...image,...ground,cargo}
  }catch(error){image.image.close();throw error}
 }
 
@@ -52,6 +56,7 @@ self.onmessage=async ({data:{id,kind,tile,cancel}})=>{
   const result=await build(kind,tile,controller.signal)
   const buffers=Object.values(result).filter(ArrayBuffer.isView).map(a=>a.buffer)
   if(result.image)buffers.push(result.image)
+  if(result.cargo)buffers.push(result.cargo.matrices.buffer,result.cargo.colors.buffer)
   self.postMessage({id,result},buffers)
  }catch{self.postMessage({id,error:true})}
  finally{jobs.delete(id)}

@@ -1,8 +1,9 @@
 import {
  BufferGeometry,CylinderGeometry,DataTexture,Float32BufferAttribute,IcosahedronGeometry,
  LinearFilter,LinearMipmapLinearFilter,RepeatWrapping,
- InstancedBufferAttribute,InstancedMesh,ShaderMaterial,Vector3
+ ShaderMaterial,Vector3
 } from 'three'
+import {instances} from './instances.js'
 
 function tree(near){
  const positions=[],normals=[],leaves=[]
@@ -99,17 +100,7 @@ export class Forest{
   this.high=tree(true)
   this.material=leaves()
  }
- make({count,matrices,colors,transform}){
-  if(!count)return {count:0,bytes:0,dispose(){}}
-  const mesh=new InstancedMesh(this.low,this.material,count)
-  mesh.instanceMatrix.array=matrices
-  mesh.instanceColor=new InstancedBufferAttribute(colors,3,true)
-  mesh.matrix.fromArray(transform)
-  mesh.matrixAutoUpdate=false
-  mesh.frustumCulled=false
-  const bytes=2*(matrices.byteLength+colors.byteLength)
-  return {mesh,bytes,count,dispose(){mesh.removeFromParent();mesh.dispose()}}
- }
+ make(data){return instances(data,this.low,this.material)}
  detail(item,pixels){
   const mesh=item.mesh
   // Hysteresis prevents switching back and forth on a shallow turn.
