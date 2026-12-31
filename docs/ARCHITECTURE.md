@@ -128,6 +128,31 @@ Cesium applies FXAA edge filtering. Automatic multisampling uses a single sample
 
 The current scene has no translucent Cesium models that need order-independent blending. It draws clouds, water and nearby traffic in a depth-aware post-process and handles the selected aircraft in Three.js. The widget disables [order-independent translucency](https://cesium.com/learn/cesiumjs/ref-doc/CesiumWidget.html) and [screen depth picking](https://cesium.com/learn/cesiumjs/ref-doc/Scene.html#useDepthPicking). Normal scene depth stays available. Inspect uses a Three.js ray and wheel contact uses loaded tile geometry. Revisit these settings if translucent models or geography picked with `scene.pickPosition` enter the scene.
 
+### The first aircraft frame
+
+The first draw used to wait for the driver after linking each new program.
+The [aircraft loader](../src/aircraft.js) now asks Three.js to compile the active passes before they draw.
+The Lab uses studio reflections, a floor mask and blur, sun depth and the main camera.
+Air mode uses sky reflections, sun depth, the ground mask, the main camera and the marker when the globe is open.
+Visible nearby aircraft prepare their own camera crop.
+Earth can keep loading while the aircraft prepares.
+
+In Three.js r188, `compileAsync` checks each material's current program.
+A material can also have another program for an offscreen target.
+The [preparation code](../src/aircraft-programs.js) visits the real reflection passes with a compile-only renderer, then polls the linked programs between frames.
+With `KHR_parallel_shader_compile` it waits for the batch before asking for uniform and attribute locations.
+Doing a lookup between draws can force the browser to wait for earlier draws.
+Without the extension, the same lookups yield after a small time budget, but a single driver call can still block.
+Check `isReady`, `getUniforms`, texture allocation and the offscreen passes when upgrading Three.js.
+
+Large decoded bitmaps transfer in full-width bands before the first draw.
+An interrupted transfer starts over at the first row.
+The Lab keeps its busy state through the first complete frame, including the enamel request or its existing error fallback.
+The line under the opening message counts completed work and leaves room for that frame.
+A newer choice or lost context invalidates the pending work.
+The Lab prepares the current selection again on restoration.
+An interrupted flight returns to the map.
+
 ### When a frame can rest
 
 `src/render-demand.js` checks the exterior and Earth separately. Only a paused replay at the end of the camera approach can rest. The exterior responds to changes in simulation time, camera, lighting, paint, aircraft, rig and size. Photorealistic Earth also waits for pending downloads, decoding, the displayed inset and the final ground detail. Lighting, atmosphere, changing shadows, shoreline data, layer controls and the tile diagnostics can wake it.
