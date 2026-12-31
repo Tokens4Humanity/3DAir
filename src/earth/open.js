@@ -197,7 +197,6 @@ export class OpenSurface{
   this.globe=secondary.selection
   this.covered=primary.covered&&secondary.covered
   this.scene.matrix.copy(frame.toLocal)
-  this.scene.matrixWorldNeedsUpdate=true
   // Prefer dropping distant buildings to leaving a hole in either camera.
   for(const tile of [...main.detail,...overhead.detail,...buildings,...trees,...roofs])selected.add(tile)
   this.trees.trim(Math.min(64*2**20,budget*.05),selected)
@@ -273,6 +272,8 @@ export class OpenSurface{
   }
   const bridges=this.bridges.add(scene,view,overhead?896:this.height,sunEye)
   this.qualityStats[overhead?'globeBridges':'bridges']=bridges
+  // Each camera attaches its own subset after the depth passes.
+  scene.matrixWorldNeedsUpdate=true
   renderer.render(scene,view.camera)
  }
  releaseGraphics(){

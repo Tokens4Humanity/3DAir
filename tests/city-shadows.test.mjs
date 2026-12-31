@@ -91,3 +91,25 @@ test('a slow stream of city blocks coalesces and includes the last block before 
  assert.equal(shadows.members.size,scene.children.length)
  assert.equal(shadows.pending,false)
 })
+
+test('a bridge attached after the skyline pass casts its first shadow in the current local frame',()=>{
+ const {scene,shadows,renderer,params}=fixture()
+ const bridge=new Mesh()
+ bridge.matrixAutoUpdate=false
+ bridge.matrix.makeTranslation(...params.frame.center.clone().addScaledVector(params.frame.up,-210).toArray())
+ renderer.render=()=>scene.updateMatrixWorld()
+ for(const offset of [0,.001]){
+  const frame=localFrame({lat:40.71,lon:-74+offset},200)
+  scene.remove(bridge)
+  scene.matrix.copy(frame.toLocal)
+  // The preceding skyline pass draws only the buildings.
+  scene.updateMatrixWorld(true)
+  scene.add(bridge)
+  shadows.clear()
+  shadows.update(renderer,scene,{...params,frame})
+  const position=new Vector3().setFromMatrixPosition(bridge.matrixWorld)
+  const expected=new Vector3().setFromMatrixPosition(bridge.matrix).applyMatrix4(frame.toLocal)
+  assert.ok(position.distanceTo(expected)<.001)
+ }
+ shadows.dispose()
+})

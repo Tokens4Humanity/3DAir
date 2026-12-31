@@ -99,6 +99,30 @@ try{
    exposure=[.1,.5,.9].map(q=>Math.round(samples[Math.floor(q*samples.length)]))
   }
   delete state.tower
+  let recovery
+  if(process.env.RECOVER){
+   await page.evaluate(()=>{
+    window.contextLoss=airQA.world.aircraft.renderer.getContext().getExtension('WEBGL_lose_context')
+    contextLoss.loseContext()
+   })
+   await page.waitForFunction(()=>airQA.world.lost)
+   await page.waitForTimeout(750)
+   await page.evaluate(()=>contextLoss.restoreContext())
+   await page.waitForFunction(()=>!airQA.world.lost&&airQA.world.scene.requestRenderMode&&airQA.world.surface.settled)
+   await page.waitForTimeout(450)
+   const restored=await page.screenshot({path:out+'/'+name+'-restored.png'})
+   const rgb=bytes=>sharp(bytes).removeAlpha().raw().toBuffer()
+   const one=await rgb(png),two=await rgb(restored)
+   let changed=0
+   for(let i=0;i<one.length;i++)if(Math.abs(one[i]-two[i])>5)changed++
+   recovery=await page.evaluate(()=>({quality:airQA.world.surface.qualityStats,
+    gl:airQA.world.aircraft.renderer.getContext().getError()}))
+   recovery.changed=changed/one.length
+   console.log(name,'after context recovery',recovery)
+   assert.equal(recovery.gl,0)
+   assert.ok(recovery.changed<.001)
+   if(name==='west')assert.ok(state.quality.skylinePasses&&recovery.quality.skylinePasses>state.quality.skylinePasses)
+  }
   let timing
   if(process.env.PROFILE){
    const count=requests,begin=await time()
@@ -127,7 +151,7 @@ try{
    timing.scriptMs=(await time()-begin)*1000/timing.samples
    timing.requests=requests-count
   }
-  report.frames.push({name,pose,ready,...state,exposure,timing})
+  report.frames.push({name,pose,ready,...state,exposure,timing,recovery})
   console.log(name,'visible parts',state.buildings,'GL',state.gl,'exposure',exposure,'timing',timing)
   assert.equal(state.gl,0)
   assert.ok(state.buildings>0&&state.credit.includes('Overture'))

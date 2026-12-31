@@ -60,6 +60,9 @@ export class CityDepth{
    scene.overrideMaterial=this.depth
    renderer.setRenderTarget(this.target)
    renderer.clear()
+   // A previous pass may have consumed the new origin before the
+   // rest of the casters were attached. Their matrices are manual.
+   scene.matrixWorldNeedsUpdate=true
    renderer.render(scene,camera)
   }finally{
    scene.overrideMaterial=before
