@@ -21,7 +21,7 @@ export class CityShadows{
  forEye(frame,camera){
   return this.matrix.copy(this.projection).multiply(frame.toEarth).multiply(camera.matrixWorld)
  }
- update(renderer,scene,{frame,sun,agl,height,now}){
+ update(renderer,scene,{frame,sun,agl,height,now,streaming}){
   this.pending=false
   if(sun.z<=.09||agl>4200||!scene.children.length){
    this.clear()
@@ -38,7 +38,7 @@ export class CityShadows{
    if(this.members.size===casters.length&&casters.every(mesh=>this.members.has(mesh.id)))return
    // Coalesce city tiles arriving in a burst. The last change still gets
    // a pass in a paused scene even when no more network activity follows.
-   if(now-this.time<165){this.pending=true;return}
+   if(now-this.time<(streaming?780:165)){this.pending=true;return}
   }
   if(!this.target||this.target.width!==size){
    this.clear()

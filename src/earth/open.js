@@ -206,7 +206,9 @@ export class OpenSurface{
     scene.add((tile.tree?this.trees:this.city).get(tile).mesh)
    }
    this.bridges.add(scene,view,overhead?896:this.height,sunEye)
-   shadows.update(renderer,scene,{...plan,sun})
+   const last=shadows.captures
+   shadows.update(renderer,scene,{...plan,sun,streaming:this.city.pending+this.trees.pending>0})
+   if(shadows.captures!==last)this.version++
    this.lightPlan=null
    this.qualityStats.shadowPasses=shadows.captures
    scene.clear()

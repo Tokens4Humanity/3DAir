@@ -20,9 +20,11 @@ export class ReplayFrames{
  }
  // Track both cameras and all asynchronously updated inputs. In a
  // memory-only preview the absence of full coverage is intentional.
- drawGround(w,clock,exterior){
+ drawGround(w,clock,exterior,now=performance.now()){
   const {atmo:a,overview:o,surface:s,scene}=w
-  if(!s.settled||s.pending||s.processing||o?.active&&!o.settled){
+  const open=s.kind==='terrain'
+  const busy=!s.settled||s.pending||s.processing||o?.active&&!o.settled
+  if(!open&&busy||open&&s.roofs?.pending){
    this.ground=null
    return true
   }
@@ -33,7 +35,13 @@ export class ReplayFrames{
    a.water.pending,a.water.enabled,a.water.surface,a.water.center.z,
    a.night.lights.texture,a.night.lights.center.z,a.night.roads.texture,a.night.roads.center.z]
   if(w.mode==='photo')next.push(w.detail.error,w.detail.density,w.detail.falloff)
-  const changed=exterior||!unchanged(this.ground,next)
+  // The open worker pumps requests without a draw. Wake for arrivals,
+  // switches, delayed shadow work and retries. An idle network request
+  // must not resubmit a full city at the display refresh rate.
+  if(open)next.push(s.pending,s.failed,s.processing,s.held,s.settled,o?.active&&o.settled)
+  const interval=s.processing?90:s.failed&&!s.pending?1000:190
+  const changed=exterior||!unchanged(this.ground,next)||!!busy&&now-this.lastDraw>=interval
+  if(changed)this.lastDraw=now
   this.ground=next
   return changed
  }

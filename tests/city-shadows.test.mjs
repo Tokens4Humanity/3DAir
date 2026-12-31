@@ -78,3 +78,16 @@ test('depth submission restores the previous render target and material on failu
  assert.equal(scene.overrideMaterial,old)
  assert.equal(shadows.captures,0)
 })
+
+test('a slow stream of city blocks coalesces and includes the last block before sleeping',()=>{
+ const {scene,shadows,renderer,params}=fixture()
+ for(let i=0;i<10;i++){
+  const mesh=new Mesh()
+  mesh.position.copy(params.frame.center);scene.add(mesh)
+  shadows.update(renderer,scene,{...params,streaming:true,now:i*200})
+ }
+ assert.ok(shadows.captures<=3)
+ shadows.update(renderer,scene,{...params,streaming:false,now:2010})
+ assert.equal(shadows.members.size,scene.children.length)
+ assert.equal(shadows.pending,false)
+})

@@ -133,3 +133,30 @@ test('once open coverage is complete a change in photographic error does not red
  w.surface.version++
  assert.ok(frames.drawGround(w,1,false))
 })
+
+test('a paused open scene sleeps between network events but still drains GPU work and retries',()=>{
+ const frames=new ReplayFrames(),w=fixture()
+ w.mode='terrain'
+ Object.assign(w.surface,{kind:'terrain',settled:false,pending:15,roofs:{pending:false},failed:0})
+ w.overview.settled=false
+ const draw=(now,exterior=false)=>frames.drawGround(w,1,exterior,now)
+ assert.ok(draw(0))
+ assert.equal(draw(16),false)
+ assert.equal(draw(33),false)
+ w.surface.version++
+ assert.ok(draw(50))
+ assert.equal(draw(85),false)
+ assert.ok(draw(92,true))
+ assert.ok(draw(370))
+ w.surface.roofs.pending=true
+ assert.ok(draw(400)&&draw(416))
+ w.surface.roofs.pending=false
+ w.surface.pending=0;w.surface.failed=1
+ assert.ok(draw(450))
+ assert.equal(draw(700),false)
+ assert.ok(draw(1900))
+ w.surface.settled=true;w.surface.failed=0;w.overview.settled=true
+ assert.ok(draw(1950))
+ assert.equal(draw(2150),false)
+ assert.equal(draw(31000),false)
+})

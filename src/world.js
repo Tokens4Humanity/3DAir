@@ -396,7 +396,7 @@ export class FlightWorld{
    if(!this.globeOnly&&!this.entrance)this.atmo.shadow.update(plane,offset,lighting,agl)
   }
   o?.follow(f,frame,above,alt-above,progress)
-  s.requestRenderMode=frozen&&!this.replayFrames.drawGround(this,clock,exterior)
+  s.requestRenderMode=frozen&&!this.replayFrames.drawGround(this,clock,exterior,now)
   if(!s.requestRenderMode){
    const remaining=Math.max(Math.abs(diff(c.a,this.target.a)),Math.abs(c.e-this.target.e))
    const crossing=tracking&&this.turnWindow.crossing(now,remaining,familiar)
