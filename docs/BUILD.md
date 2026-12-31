@@ -76,6 +76,11 @@ The publish step writes local files only. It filters internal geometry, retains 
 
 ## Build the base models and finishes
 
+[The archive converter](../tools/archive-gltf.mjs) reads the 40 static, embedded glTF 1.0 models in the pinned FlightGear collection.
+It maps diffuse paint to base color and preserves the authored transforms and triangle order.
+It stops on conversion errors.
+Use another importer for animated or externally referenced assets.
+
 A complete pack rewrites the catalog. Run the entire sequence in order. The detailed fleet must exist before regional paints and neutral templates are prepared. Keep `assets/source/` backed up if any Blender files have been hand-edited.
 
 ```sh
