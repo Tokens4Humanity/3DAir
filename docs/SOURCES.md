@@ -49,7 +49,17 @@ It does not ship a scenery archive.
   Overture publishes these tiles for inspection and does not promise a production basemap.
   Reported heights can be estimates.
   Missing heights use 3.2 m per floor or two floors where the floor count is unknown.
-  Roofs, facades and windows are illustrative.
+  When present, measured parts, facade paint, material, floor count and roof shape guide the model.
+  Roof pitches, glazing, door patterns, lights and finishes can be inferred.
+* The [East River spans](../src/earth/crossings.js) use six tower centres and heights from the Overture Maps buildings release 2026-12-16.0.
+  The centres are bounding-box midpoints of the tall bridge footprints in level 14 vector tiles, rounded to six decimal places.
+  The tower data in that file remains available under ODbL 1.0, © OpenStreetMap contributors and Overture Maps Foundation and sources.
+  NYC DOT publishes the lengths of the [Brooklyn](https://www.nyc.gov/html/dot/html/infrastructure/brooklyn-bridge.shtml), [Manhattan](https://www.nyc.gov/html/dot/html/infrastructure/manhattan-bridge.shtml) and [Williamsburg](https://www.nyc.gov/html/dot/html/infrastructure/williamsburg-bridge.shtml) spans.
+  The first and last bridges use the published 135 ft centre clearance.
+  The renderer estimates the other clearance, approach lengths, deck profiles, widths, materials, portals, cables, hangers and lights.
+  It places the local sea surface at the EGM96 separation at each midpoint.
+  These are simplified illustrations.
+  They do not establish a safe clearance.
 
 ### Newark data for a future airport model
 

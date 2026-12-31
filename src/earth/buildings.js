@@ -2,6 +2,7 @@ import {ShapeUtils,Vector2,Vector3} from 'three'
 import {classifyRings,VectorTile} from '@mapbox/vector-tile'
 import {PbfReader} from 'pbf'
 import {PMTiles} from 'pmtiles'
+import {replacesTower} from './crossings.js'
 import {ecef,unproject,rad} from './geodesy.js'
 import {buildingShape,facade,fitRoof} from './architecture.js'
 export {buildingShape} from './architecture.js'
@@ -84,6 +85,8 @@ export function extrude(tile,layers,height){
     const triangles=ShapeUtils.triangulateShape(outer,holes)
     if(!triangles.length)continue
     if(props.building_id)parts.add(props.building_id)
+    const centroid=outer.reduce((sum,v)=>sum.add(v),new Vector2()).multiplyScalar(1/outer.length)
+    if(props.class==='bridge_structure'&&replacesTower(props,unproject({x:x+centroid.x,y:y+centroid.y,z})))continue
     const area=Math.abs(ShapeUtils.area(outer))*width**2
     const profile=facade(props,area,shape,props.id??i)
     const {color:front,roof}=profile
@@ -91,7 +94,6 @@ export function extrude(tile,layers,height){
     const pitched=!holes.length&&fitRoof(props,shape,outer,width,area)
     count++
     if(shape.estimated)estimated++
-    const centroid=outer.reduce((sum,v)=>sum.add(v),new Vector2()).multiplyScalar(1/outer.length)
     const ground=height(centroid.x,centroid.y)
     const top=ground+shape.top,eave=top-(pitched?.rise||0)
     const bottom=ground+(shape.bottom>0?shape.bottom:-4)

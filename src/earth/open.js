@@ -4,6 +4,7 @@ import {renderedHeight} from './topography.js'
 import {Coverage,resolveCoverage} from './coverage.js'
 import {imageryZoom} from './raster.js'
 import {TileStore} from './tile-store.js'
+import {Bridges} from './bridges.js'
 import {makeTile} from './material.js'
 import {RoofAtlas,prepareRoofs} from './roof.js'
 
@@ -41,6 +42,7 @@ function roofSource(tile){
 export class OpenSurface{
  constructor(service,{loaded,unloaded,limit=12}={}){
   this.roofs=new RoofAtlas()
+  this.bridges=new Bridges()
   this.scene=new Scene()
   this.scene.matrixAutoUpdate=false
   this.service=service
@@ -86,7 +88,7 @@ export class OpenSurface{
  get queued(){return this.land.queue.length+this.city.queue.length}
  get pending(){return this.land.pending+this.city.pending+(this.roofs.pending?1:0)}
  get failed(){return this.land.failed.size+this.city.failed.size}
- get memoryBytes(){return Math.round(this.land.bytes+this.city.bytes+this.roofs.bytes)}
+ get memoryBytes(){return Math.round(this.land.bytes+this.city.bytes+this.roofs.bytes+this.bridges.bytes)}
  get received(){return this.service.received}
  get settled(){return !this.pending&&(this.covered||this.held)}
  plan(view,height,ground,agl,disk,threshold){
@@ -98,6 +100,7 @@ export class OpenSurface{
   return {terrain,buildings:nearby(city,view),...prioritize(terrain,this.land,this.quality?.coverage)}
  }
  update({frame,view,inset,height,ground,agl,radius,budget,progress,now,hold=false,scale=1,quality,detail}){
+  this.height=height
   this.held=hold
   this.budget=budget
   this.quality=quality
@@ -171,6 +174,8 @@ export class OpenSurface{
    item.uniforms.sunEye.value.copy(sunEye)
    scene.add(item.mesh)
   }
+  const bridges=this.bridges.add(scene,view,overhead?896:this.height,sunEye)
+  this.qualityStats[overhead?'globeBridges':'bridges']=bridges
   renderer.render(scene,view.camera)
  }
  releaseGraphics(){
@@ -181,6 +186,7 @@ export class OpenSurface{
     item.mesh?.geometry.dispose()
    }
   }
+  this.bridges.dispose()
   this.roofs.dispose()
   this.roofs=new RoofAtlas()
   this.version++
@@ -190,6 +196,7 @@ export class OpenSurface{
   this.city.request([],true)
  }
  dispose(){
+  this.bridges.dispose()
   this.roofs.dispose()
   this.land.clear()
   this.city.clear()

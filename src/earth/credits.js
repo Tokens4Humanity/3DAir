@@ -20,8 +20,9 @@ export class Credits{
    if(surface.sources.has('nj'))keys.push('nj')
   }
   if(atmo.night.lights.shown)keys.push('night')
-  if(surface.buildings||atmo.night.roads.shown)keys.push('buildings')
-  if(surface.buildings||atmo.water.shown||atmo.night.lights.shown)keys.push('osm')
+  const city=surface.buildings||surface.qualityStats?.bridges||surface.qualityStats?.globeBridges
+  if(city||atmo.night.roads.shown)keys.push('buildings')
+  if(city||atmo.water.shown||atmo.night.lights.shown)keys.push('osm')
   const id=JSON.stringify([photo,attribution,keys])
   if(this.id===id)return
   this.id=id
