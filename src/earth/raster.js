@@ -51,8 +51,7 @@ function transferred(bytes){
  if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope)self.postMessage({bytes})
 }
 async function bitmap(url,signal,source){
- const blob=await rasterBlob(url,signal)
- transferred(blob.size)
+ const blob=source?await photos.cell(url,signal):await download(url,signal)
  signal.throwIfAborted()
  const image=await createImageBitmap(blob,{colorSpaceConversion:'none'})
  if(image.width!==image.height||![256,512].includes(image.width)||signal.aborted){
@@ -151,54 +150,32 @@ async function readHeights(url,signal,source){
  }finally{image.close()}
 }
 
-// A DEM tile often serves several imagery tiles, a group of buildings
-// and the clearance strip. Release the request only with its last reader.
-export class HeightPool{
- constructor(read=readHeights,limit=64,clock=Date.now){
+// Share each in-flight read until its last consumer leaves. A visible
+// ancestor can serve many different child crops. Share compressed bytes,
+// never ImageBitmaps, because each tile owns and closes its own bitmap.
+export class RasterReads{
+ constructor(read,limit=0,clock=Date.now){
   this.read=read;this.limit=limit;this.clock=clock
   this.retry=new Map()
   this.pending=new Map()
   this.ready=new Map()
  }
- async get(tile,signal){
-  const start=Math.min(tile.z,12)
-  // A single missing height cell should not hide every street inside
-  // it. Share the coarser samples across all readers, including AGL.
-  for(let z=start;z>=Math.max(0,start-2);z--){
-   signal.throwIfAborted()
-   const source=ancestor(tile,z),id=tileId(source)
-   if(this.retry.get(id)>this.clock())continue
-   this.retry.delete(id)
-   try{return await this.cell(source,id,signal)}
-   catch{signal.throwIfAborted()}
-  }
-  throw Error('Elevation unavailable')
- }
- async cell(source,id,signal){
+ async cell(id,signal,source){
+  signal.throwIfAborted()
   const cached=this.ready.get(id)
   if(cached){
    this.ready.delete(id)
    this.ready.set(id,cached)
    return cached
   }
+  if(this.retry.get(id)>this.clock())throw Error('Raster cooldown')
+  this.retry.delete(id)
   let entry=this.pending.get(id)
   if(!entry){
    const controller=new AbortController()
    entry={users:0,controller}
    this.pending.set(id,entry)
-   entry.promise=this.read(mapterhorn+id+'.webp',controller.signal,source).then(result=>{
-    controller.signal.throwIfAborted()
-    const raster={...source,...result}
-    this.ready.set(id,raster)
-    if(this.ready.size>this.limit)this.ready.delete(this.ready.keys().next().value)
-    return raster
-   }).catch(error=>{
-    if(!controller.signal.aborted){
-     this.retry.set(id,this.clock()+15000)
-     if(this.retry.size>this.limit*3)this.retry.delete(this.retry.keys().next().value)
-    }
-    throw error
-   }).finally(()=>{
+   entry.promise=this.fetch(id,controller.signal,source).finally(()=>{
     if(this.pending.get(id)===entry)this.pending.delete(id)
    })
   }
@@ -211,12 +188,54 @@ export class HeightPool{
   }
   signal.addEventListener('abort',release,{once:true})
   try{
-   const raster=await entry.promise
+   const value=await entry.promise
    signal.throwIfAborted()
-   return raster
+   return value
   }finally{
    signal.removeEventListener('abort',release)
    if(!signal.aborted)release()
   }
+ }
+ async fetch(id,signal,source){
+  try{
+   const result=await this.read(id,signal,source)
+   signal.throwIfAborted()
+   if(this.limit){
+    this.ready.set(id,result)
+    if(this.ready.size>this.limit)this.ready.delete(this.ready.keys().next().value)
+   }
+   return result
+  }catch(error){
+   if(!signal.aborted){
+    this.retry.set(id,this.clock()+15000)
+    if(this.retry.size>256)this.retry.delete(this.retry.keys().next().value)
+   }
+   throw error
+  }
+ }
+}
+
+async function download(url,signal){
+ const blob=await rasterBlob(url,signal)
+ transferred(blob.size)
+ return blob
+}
+const photos=new RasterReads(download)
+
+// One decoded height field can also serve the buildings, canopy and
+// clearance strip. Keep a bounded set of those numeric samples in memory.
+export class HeightPool extends RasterReads{
+ constructor(read=readHeights,limit=64,clock=Date.now){
+  super(async(id,signal,source)=>({...source,...await read(mapterhorn+id+'.webp',signal,source)}),limit,clock)
+ }
+ async get(tile,signal){
+  const start=Math.min(tile.z,12)
+  for(let z=start;z>=Math.max(0,start-2);z--){
+   signal.throwIfAborted()
+   const source=ancestor(tile,z)
+   try{return await this.cell(tileId(source),signal,source)}
+   catch{signal.throwIfAborted()}
+  }
+  throw Error('Elevation unavailable')
  }
 }

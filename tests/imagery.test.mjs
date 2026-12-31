@@ -247,3 +247,47 @@ test('Rio city and airport windows agree with the map and stop before Niterói',
  assert.equal(imageryZoom(tile(-22.89,-43.095,16)),13)
  assert.equal(imagerySources(tile(-22.919,-43.17,13))[0].source,'mapterhorn')
 })
+
+test('several visible crops share one image transfer and a missing parent cools down',async()=>{
+ const {RasterReads}=await import('../src/earth/raster.js')
+ const parent=imagerySources(tile(40.715,-74.135,18)).at(-1).url
+ let now=0,calls=0
+ const loads=new RasterReads(async()=>{
+  calls++
+  if(!now)throw Error('Unavailable')
+  return new Blob(['map'])
+ },0,()=>now)
+ const c=new AbortController()
+ await Promise.all(Array.from({length:10},()=>assert.rejects(loads.cell(parent,c.signal))))
+ await assert.rejects(loads.cell(parent,c.signal))
+ assert.equal(calls,1)
+ now=16000
+ const [a,b]=await Promise.all([loads.cell(parent,c.signal),loads.cell(parent,c.signal)])
+ assert.equal(await a.text(),'map')
+ assert.equal(a,b)
+ assert.equal(calls,2)
+ assert.equal(loads.ready.size,0,'only concurrent image readers share bytes')
+})
+test('an aborted image crop releases its share and never closes the parent used by another camera',async()=>{
+ const {RasterReads}=await import('../src/earth/raster.js')
+ const jobs=[]
+ const loads=new RasterReads((id,signal)=>new Promise((done,reject)=>{
+  jobs.push({signal,done})
+  signal.addEventListener('abort',()=>reject(signal.reason))
+ }))
+ const a=new AbortController(),b=new AbortController()
+ const one=loads.cell('area',a.signal),two=loads.cell('area',b.signal)
+ a.abort()
+ assert.equal(jobs.length,1)
+ assert.ok(!jobs[0].signal.aborted)
+ jobs[0].done(1)
+ await assert.rejects(one,{name:'AbortError'})
+ assert.equal(await two,1)
+ const last=loads.cell('area',b.signal)
+ b.abort()
+ assert.ok(jobs[1].signal.aborted)
+ const next=loads.cell('area',new AbortController().signal)
+ jobs[2].done(2)
+ await assert.rejects(last,{name:'AbortError'})
+ assert.equal(await next,2)
+})

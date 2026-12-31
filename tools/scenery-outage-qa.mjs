@@ -20,12 +20,22 @@ try{
  await page.route('**/api/traffic*',r=>r.fulfill({json:trafficFixture()}))
  // A globe may independently supply the missing parent.
  if(imagery)await page.addInitScript(()=>localStorage.setItem('3dair.overview','off'))
- const cells=new Set()
+ const cells=new Set(),overlap=new Map()
+ report.repeatedAirImages=0
  const pattern=imagery?/^https:\/\/(?:tiles\.mapterhorn\.com\/imagery|basemap\.nationalmap\.gov\/[^?]+\/tile)\/1[1-9]\//:
   /^https:\/\/tiles\.mapterhorn\.com\/12\//
  await page.context().route(pattern,r=>{
   report.failedRequests++
-  cells.add(new URL(r.request().url()).pathname)
+  const address=new URL(r.request().url())
+  cells.add(address.pathname)
+  if(imagery){
+   const id=address.host+address.pathname
+   const n=(overlap.get(id)??0)+1
+   overlap.set(id,n)
+   // The map and flight worker are separate consumers. More than two
+   // failures in the same cooldown indicate repeated parent reads.
+   if(n>2)report.repeatedAirImages++
+  }
   return r.fulfill({status:503,body:''})
  })
  const r=await page.goto(local+'?replay='+report.replay+'&t='+report.second+
@@ -51,6 +61,7 @@ try{
  assert.ok(report.coverage&&report.terrain)
  if(imagery){
   assert.ok(!report.overhead&&report.failures>0&&report.finest<report.simulatedMissingImagery)
+  assert.equal(report.repeatedAirImages,0)
   // Successful coverage with a coarser parent should come to rest.
   const before=report.failedRequests
   await page.waitForTimeout(1200)
