@@ -135,3 +135,19 @@ test('runway contact samples only loaded tiles, rejects outliers and stops at a 
  assert.equal(seen.length,7)
  assert.deepEqual(seen[0],[f.lon,f.lat])
 })
+
+test('an elevated approach still gets a ground strip above 4,200 m without a weather report',async()=>{
+ let reads=0
+ const probe=new TerrainProbe({sample:async positions=>{
+  reads++
+  return positions.map(()=>4330)
+ }})
+ const f={lat:30.6,lon:101.5,geo:4720/.3048,gs:148,track:11}
+ probe.request(f)
+ await new Promise(resolve=>setImmediate(resolve))
+ assert.equal(reads,1)
+ assert.ok(Math.abs(sceneHeight(f,probe.surface.points[0]).agl-390)<.01)
+ probe.clear()
+ probe.request({...f,geo:36000})
+ assert.equal(reads,1,'high cruise does not need a full approach strip')
+})

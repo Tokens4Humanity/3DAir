@@ -7,9 +7,11 @@ import assert from 'node:assert/strict'
 import sharp from 'sharp'
 import {meanSeaLevel} from 'egm96-universal'
 import {flightBrowser,local,qaFolder,sceneryRequest} from './flight-browser.mjs'
+import {measureGround} from './terrain-depth.mjs'
 import {trafficFixture} from './flight-fixtures.mjs'
 
 const poses={
+ alps:[45.956,7.711,5290,304,18],
  west:[40.71051,-74.02542,400,76,9],
  north:[40.72552,-74.010796,500,189,10],
  east:[40.711,-74.0034,610,283,23],
@@ -59,7 +61,7 @@ try{
  })
  for(const name of names){
   const pose=poses[name],started=performance.now(),before=municipal
-  await page.evaluate(([lat,lon,msl,heading,e,undulation])=>{
+  await page.evaluate(([lat,lon,msl,heading,e,undulation,skipProbe])=>{
    const {world:w,active:a}=airQA
    const f={...sample,lat,lon,heading,track:heading,undulation,geo:(msl+undulation)/.3048,
     baro:msl/.3048,runway:null,gs:0,at:sample.at+Math.round(performance.now())}
@@ -67,9 +69,11 @@ try{
    w.target.a=w.cam.a=180
    w.target.e=w.cam.e=e
    w.probe.clear()
+   if(skipProbe)w.probe.request=()=>{}
+   else delete w.probe.request
    w.replayFrames.reset()
    window.idle=null
-  },[...pose,meanSeaLevel(pose[0],pose[1])])
+  },[...pose,meanSeaLevel(pose[0],pose[1]),name==='alps'&&process.env.NO_PROBE==='1'])
   await page.waitForTimeout(350)
   await page.waitForFunction(()=>{
    const {active:a,world:w}=airQA
@@ -102,6 +106,22 @@ try{
    }
    samples.sort((a,b)=>a-b)
    exposure=[.1,.5,.9].map(q=>Math.round(samples[Math.floor(q*samples.length)]))
+  }
+  if(name==='alps'){
+   state.skipProbe=process.env.NO_PROBE==='1'
+   state.depth=await measureGround(page,.6)
+   state.resolution=await page.evaluate(()=>{
+    const s=airQA.world.surface
+    const detail={}
+    for(const t of s.selection){
+     if(t.base)continue
+     const p=s.land.get(t),z=t.z+Math.log2(p.crop.z)
+     const name=p.source+'@'+z+(p.crop.z<1?' parent':'')
+     detail[name]=(detail[name]??0)+1
+    }
+    return detail
+   })
+   console.log('Lower mountain view',state.depth,'clearance',state.agl)
   }
   state.municipalRequests=municipal-before
   delete state.tower
@@ -194,7 +214,12 @@ try{
   report.frames.push({name,pose,ready,...state,exposure,timing,recovery})
   console.log(name,'visible parts',state.buildings,'GL',state.gl,'exposure',exposure,'timing',timing)
   assert.equal(state.gl,0)
-  assert.ok(state.buildings>0&&state.credit.includes('Overture'))
+  if(name==='alps'){
+   assert.ok(state.credit.includes('Mapterhorn')&&!state.failed)
+   if(!state.skipProbe)assert.ok(state.agl>0&&state.agl<4200,'Missing local mountain clearance')
+   assert.ok(state.depth.sky<100&&state.depth.longest<8,'Missing terrain in the lower 60 percent of the frame')
+  }
+  else assert.ok(state.buildings>0&&state.credit.includes('Overture'))
   if(state.revisit){
    assert.equal(state.revisit.buildings,state.buildings)
    assert.deepEqual(state.revisit.reads,{buildings:0,canopy:0})

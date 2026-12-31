@@ -106,6 +106,7 @@ A plane crossing a mountain ridge can maintain its altitude above sea level and 
 
 When terrain matters, [the clearance probe](../src/clearance.js) requests nine heights along about 14 seconds of travel.
 The strip spans 680 to 3,600 m.
+In the absence of a regional height hint, the probe continues through 9,100 m ellipsoid height so an elevated approach still has a local reference.
 The worker reads Terrarium samples at pixel centres and adds the EGM96 geoid separation to put each height on the ellipsoid.
 It shares elevation cells with terrain, buildings and trees.
 A missing cell falls back by up to two levels.
@@ -214,7 +215,10 @@ Provider credits remain visible with the scene. The two scenery modes, weather o
 The [open selector](../src/earth/coverage.js) walks XYZ tiles for each camera independently.
 It tests a conservative sphere and oriented bounds against the Earth-space frustum.
 The inset also clips selection to a disk.
-The renderer tightens height bounds as grids arrive.
+A missing clearance sample or a valley floor cannot put an upper bound on the next ridge.
+Until a survey arrives, allow elevations from -500 to 9,100 m.
+Use a coarse image and height cell before refining a region that intersects the lens only under the wider bounds.
+The renderer tightens those bounds from the nearest surveyed ancestor.
 It compares projected tile width with the available image resolution and the current lens.
 Municipal 512 px images cover twice the width of a 256 px tile at the same texel density.
 

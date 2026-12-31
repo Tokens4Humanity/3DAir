@@ -1,5 +1,6 @@
 // Run with the local dev server. Two Queensland fixes adapted from the
 // adsb.lol trace (ODbL, docs/SOURCES.md). The replay override is page-local.
+import {measureGround} from './terrain-depth.mjs'
 import {flightBrowser,local,qaFolder} from './flight-browser.mjs'
 import fs from 'node:fs/promises'
 import assert from 'node:assert/strict'
@@ -33,45 +34,7 @@ try{
   window.resumeRequests=()=>{layer.update=update;w.replayFrames.reset()}
   window.observed={start:w.scene.draws}
  })
- // Test actual coverage before the sky and aircraft are composited. Render
- // a binary mask of clear depth. No source imagery enters the readback.
- const measure=()=>page.evaluate(()=>{
-  const w=airQA.world,s=w.scene,r=s.renderer
-  const {width,height,depthTexture}=s.ground,previous=r.getRenderTarget()
-  const mask=s.main.clone()
-  mask.material=new s.main.material.constructor({vertexShader:s.main.material.vertexShader,glslVersion:s.main.material.glslVersion,depthTest:false,depthWrite:false})
-  mask.material.uniforms={field:{value:depthTexture}}
-  mask.material.fragmentShader=`precision highp float;
-   uniform highp sampler2D field;
-   out vec4 color;
-   void main(){
-    float z=texelFetch(field,ivec2(gl_FragCoord.xy),0).x;
-    color=vec4(step(1.,z),0.,1.,1.);
-   }`
-  const output=s.inset.clone()
-  output.setSize(width,height)
-  output.texture.generateMipmaps=false
-  try{
-   r.setRenderTarget(output)
-   r.render(mask,s.camera)
-   const pixels=new Uint8Array(width*height*4)
-   r.readRenderTargetPixels(output,0,0,width,height,pixels)
-   let sky=0,longest=0,run=0,read=0
-   for(let i=0;i<pixels.length;i+=4){
-    if(pixels[i+2]===255)read++
-    if(pixels[i]){sky++;longest=Math.max(longest,++run)}
-    else run=0
-   }
-   if(read!==width*height)throw Error('Depth mask did not cover the viewport')
-   const detail=w.surface.selection.filter(t=>t.z>=12).length
-   const partial=w.surface.partial.main.size
-   return {sky,longest,selected:w.surface.selection.length,detail,partial,gl:r.getContext().getError()}
-  }finally{
-   r.setRenderTarget(previous)
-   output.dispose()
-   mask.material.dispose()
-  }
- })
+ const measure=()=>measureGround(page)
  let mixed=0
  const cases=[[-136,31,.138],[-124,34.365884,.138],[-118,34.98998,.088],[-112,34.63719,.138]]
  for(const [i,[a,e,z]] of cases.entries()){

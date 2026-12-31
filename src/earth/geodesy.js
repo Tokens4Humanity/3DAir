@@ -2,6 +2,8 @@ import {Matrix4,Vector3} from 'three'
 
 export const rad=Math.PI/180
 export const radius=6378137
+// Leave room above Earth's highest ranges for geoid and survey errors.
+export const terrainCeiling=9100
 const flattening=1/298.257223563
 const eccentricity2=flattening*(2-flattening)
 

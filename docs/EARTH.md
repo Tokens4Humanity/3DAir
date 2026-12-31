@@ -74,7 +74,7 @@ Run the [local viewer](../README.md#run-locally) and use a second terminal.
 
 ```sh
 node tools/urban-qa.mjs west north east bridge park
-node tools/urban-qa.mjs cgh sdu
+node tools/urban-qa.mjs cgh sdu alps
 node tools/precision-qa.mjs
 node tools/relief-qa.mjs
 node tools/terrain-seams-qa.mjs

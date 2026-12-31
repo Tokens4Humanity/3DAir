@@ -16,6 +16,7 @@ See the [renderer comparison](PERFORMANCE.md#why-the-open-renderer-uses-one-cont
 | [Close zoom](../tools/terrain-seams-qa.mjs) | A high-altitude wing view with delayed detail and four held drag directions showed zero sky pixels in eight ground-depth checks. The mixed detail path kept six sharp selections in a case where a whole parent left one. |
 | [Precision](../tools/precision-qa.mjs) | DAL1420 at 86 to 102 seconds moved 4,339 m in 65 samples. Holding aircraft attitude, animation and camera pose fixed gave zero changed silhouette pixels at 0.42 zoom. This isolates changes of coordinates from actual flight motion. |
 | [Graphics recovery](../tools/urban-qa.mjs) | A synthetic tower view and a bridge view restored after a forced WebGL loss. The first attempt exposed a height jump and stale shadow transforms. Retaining completed height samples and updating transforms before the depth passes resolved both cases. |
+| [High valley](../tools/urban-qa.mjs) | A synthetic camera near the Matterhorn at 5,290 m MSL originally left 1,913,500 clear depth pixels in the lower 60% of a 3,600 × 2,025 buffer. Both the normal run and a run with the clearance probe disabled ended with zero. The normal run showed about 2,147 m above ground. A source resolution change remains visible to the left. |
 | [Mountain light](../tools/relief-qa.mjs) | On the Colorado replay a test turned only the terrain light. Of 256,038 samples, 3.23% became more than four greyscale levels brighter and 26.29% became more than four levels darker. The same test previously changed none. The return was stable within two levels and requested no new scenery. The 88-tile scene took 2.89 MiB more estimated resident memory. |
 | [Horizon](../tools/horizon-qa.mjs) | A synthetic distant surface tested day, sunset and night. Maximum channel steps at the horizon fell from 34, 47 and 10 to one level in each case. |
 
@@ -497,6 +498,8 @@ node tools/roundtrip-qa.mjs manhattan-off ny off paused auto 1280x720 18 10 7
 node tools/terrain-seams-qa.mjs
 node tools/precision-qa.mjs
 node tools/horizon-qa.mjs
+node tools/urban-qa.mjs alps
+NO_PROBE=1 node tools/urban-qa.mjs alps
 node tools/scenery-outage-qa.mjs
 node tools/scenery-outage-qa.mjs imagery
 node tools/map-sources-qa.mjs

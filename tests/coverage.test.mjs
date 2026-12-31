@@ -166,3 +166,32 @@ test('an ocean crossing bounds empty records without dropping useful layers or t
  store.clear()
  assert.equal(store.resident.size,0)
 })
+
+// The first frame may have no clearance fix or a valid one far below
+// the mountain ahead. Candidate cells have to include the visible ridge
+// before a survey can tighten the actual elevation range.
+test('a high valley view includes the nearby ridge even before the first terrain sample',()=>{
+ const args=camera(45.956,7.711,5290,304,18)
+ for(const ground of [0,1800,3100]){
+  const coverage=new Coverage()
+  const plan=coverage.select({...args,ground})
+  for(const [x,y] of [[-.5,-.8],[.25,-.9],[0,.15],[.72,-.65]]){
+   const p=new Vector3(x,y,.5).unproject(args.view.camera)
+   p.multiplyScalar((3960-5290)/p.y)
+   const lat=45.956-p.z/111195,lon=7.711+p.x/(111195*Math.cos(45.956*Math.PI/180))
+   assert.ok(has(plan.leaves,lat,lon),'Missing an on-screen slope at '+[x,y].join(','))
+  }
+ }
+})
+
+test('a speculative mountain bounds check does not refine invisible streets behind the camera',()=>{
+ const coverage=new Coverage(),args=camera(40.71,-74.15,150,26,-26)
+ const first=coverage.select(args)
+ // The whole lens is above the horizon. Unknown hills justify a coarse
+ // lookup, but they cannot justify street detail over the entire cone.
+ assert.ok(first.leaves.length>0)
+ assert.ok(first.leaves.every(t=>t.z<=12))
+ for(const t of first.leaves)t.low=t.high=0
+ const surveyed=coverage.select(args)
+ assert.equal(surveyed.leaves.length,0)
+})

@@ -1,4 +1,5 @@
 import {aircraftAltitude,clamp,diff,displayedAltitude,greatCircle} from './motion.js'
+import {terrainCeiling} from './earth/geodesy.js'
 const rad=Math.PI/180
 // Sample a short strip centred on the terrain track, in ellipsoid metres.
 // Projection onto the strip is used only for clearance, never to move the track.
@@ -64,7 +65,9 @@ export class TerrainProbe{
   return Number.isFinite(sample.height)&&Math.abs(sample.height-terrain)<=3?sample.height:terrain
  }
  request(f,regionalHeight=0){
-  if(aircraftAltitude(f)>Math.max(4200,regionalHeight+2700))return
+  // A high ellipsoid fix can still be close to a mountain or runway.
+  // Weather stations in a distant valley cannot bound the local relief.
+  if(aircraftAltitude(f)>Math.max(terrainCeiling,regionalHeight+2700))return
   const now=performance.now()
   if(now<this.next||this.busy)return
   if(Number.isFinite(interpolateElevation(this.surface,f))){

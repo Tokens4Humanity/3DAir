@@ -1,5 +1,5 @@
 import {Frustum,Sphere,Vector3} from 'three'
-import {ecef,rad,radius,tileId,unproject} from './geodesy.js'
+import {ecef,rad,radius,terrainCeiling,tileId,unproject} from './geodesy.js'
 
 function describe(x,y,z,parent){
  const {lat,lon}=unproject({x:x+.5,y:y+.5,z})
@@ -25,20 +25,28 @@ export class Coverage{
  select({view,height,ground,minZoom=6,maxZoom=()=>16,threshold=460,disk=0,rangeLimit=Infinity,buildings=false}){
   const leaves=[],branches=[]
   const frustum=new Frustum().setFromProjectionMatrix(view.clip)
-  const resolution=height/(2*Math.tan(view.fovy*.5))
+  const tangent=Math.tan(view.fovy*.5)
+  const resolution=height/(2*tangent)
   const delta=new Vector3(),box=new Sphere()
   const stamp=++this.frame
-  const visit=(x,y,z,parent)=>{
+  const visit=(x,y,z,parent,survey)=>{
    const id=z+'/'+x+'/'+y
    let tile=this.tiles.get(id)
    if(!tile)this.tiles.set(id,tile=describe(x,y,z,parent))
    tile.parent=parent
    tile.used=stamp
    const {center,width,normal,east,north}=tile
-   // As the surface arrives tighten the vertical bounds. Before that
-   // leave room for ridges above or below the ground under the aircraft.
-   const low=tile.low??Math.max(-500,ground-width*.4-200)
-   const high=(tile.high??Math.min(8900,ground+width*.4+260))+(buildings?550:0)
+   // A valley floor or a missing clearance fix cannot put an upper
+   // bound on the next ridge. Use the closest measured ancestor. Before
+   // the first survey allow the full relief, but qualify uncertain views
+   // with a coarse cell before requesting any street-level detail.
+   const measured=tile.low!=null&&tile.high!=null
+   if(measured)survey=tile
+   const margin=survey?Math.max(8,Math.min(survey.width/40,(survey.high-survey.low)*.5)):0
+   const low=survey?survey.low-margin:-500
+   const top=survey?survey.high+margin:terrainCeiling
+   const high=top+(buildings?550:0)
+   let probe=false
    const mid=(low+high)/2
    box.center.copy(center).addScaledVector(normal,mid)
    box.radius=Math.hypot(width*(z<6?1.1:.75),(high-low)*.5)+width*width/(4*radius)
@@ -53,19 +61,28 @@ export class Coverage{
     Math.max(0,Math.abs(delta.dot(north))-half))
    if(z>=5){
     if(horizontal>rangeLimit||disk&&horizontal>disk*1.01)return
+    const rise=view.direction.dot(normal)-tangent*(Math.abs(view.up.dot(normal))+view.aspect*Math.abs(view.right.dot(normal)))
+    if(rise>=0&&altitude>high)return
+    if(!survey&&rise>=0&&altitude>ground)probe=true
     for(const plane of frustum.planes){
      const n=plane.normal
-     const extent=half*(Math.abs(n.dot(east))+Math.abs(n.dot(north)))+vertical*Math.abs(n.dot(normal))
-     if(plane.distanceToPoint(box.center)<-extent)return
+     const dot=n.dot(normal)
+     const extent=half*(Math.abs(n.dot(east))+Math.abs(n.dot(north)))+vertical*Math.abs(dot)
+     const inside=plane.distanceToPoint(box.center)+extent
+     if(inside<0)return
+     if(!survey&&z>=12){
+      const assumed=dot>0?ground+width*.4+260:ground-width*.4-200
+      if(inside<dot*((dot>0?top:low)-assumed))probe=true
+     }
     }
    }
-   const range=Math.hypot(horizontal,altitude-(tile.high==null?ground:mid))
+   const range=Math.hypot(horizontal,altitude-(survey?mid:ground))
    const pixels=resolution*width/Math.max(60,range)
    const node={tile,range,pixels}
-   if(z<minZoom||pixels>threshold&&z<maxZoom(tile,pixels/threshold)){
+   if(z<minZoom||pixels>threshold&&(!probe||z<12)&&z<maxZoom(tile,pixels/threshold)){
     const children=[]
     for(let i=0;i<4;i++){
-     const child=visit(2*x+i%2,2*y+(i>>1),z+1,tile)
+     const child=visit(2*x+i%2,2*y+(i>>1),z+1,tile,survey)
      if(child)children.push(child)
     }
     if(!children.length)return
