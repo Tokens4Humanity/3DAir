@@ -3,6 +3,7 @@ import {Coverage,resolveCoverage} from './coverage.js'
 import {imageryZoom} from './raster.js'
 import {TileStore} from './tile-store.js'
 import {makeTile} from './material.js'
+import {RoofAtlas,prepareRoofs} from './roof.js'
 
 // Load one continuous layer before the final detail. Never request every
 // intermediate level or neighbours outside the camera's selection.
@@ -37,6 +38,7 @@ function roofSource(tile){
 
 export class OpenSurface{
  constructor(service,{loaded,unloaded,limit=12}={}){
+  this.roofs=new RoofAtlas()
   this.scene=new Scene()
   this.scene.matrixAutoUpdate=false
   this.service=service
@@ -70,9 +72,9 @@ export class OpenSurface{
   this.land=makeStore(false,limit)
   this.city=makeStore(true,3)
  }
- get pending(){return this.land.pending+this.city.pending}
+ get pending(){return this.land.pending+this.city.pending+(this.roofs.pending?1:0)}
  get failed(){return this.land.failed.size+this.city.failed.size}
- get memoryBytes(){return this.land.bytes+this.city.bytes}
+ get memoryBytes(){return Math.round(this.land.bytes+this.city.bytes+this.roofs.bytes)}
  get received(){return this.service.received}
  get settled(){return !this.pending&&this.covered}
  plan(view,height,ground,agl,disk,threshold){
@@ -124,6 +126,7 @@ export class OpenSurface{
    return result
   }
   const primary=collect(main),secondary=collect(overhead)
+  this.planRoofs=prepareRoofs(selected,t=>this.land.get(t))
   this.selection=primary.selection
   this.globe=secondary.selection
   this.covered=primary.covered&&secondary.covered
@@ -135,6 +138,10 @@ export class OpenSurface{
   this.land.trim(budget-this.city.bytes,selected)
  }
  render(renderer,view,overhead,sun){
+  if(this.planRoofs){
+   this.roofs.update(renderer,this.planRoofs,this.city)
+   this.planRoofs=null
+  }
   const scene=this.scene
   scene.clear()
   const logFar=Math.log2(1+view.camera.far)
@@ -153,6 +160,7 @@ export class OpenSurface{
   this.city.request([],true)
  }
  dispose(){
+  this.roofs.dispose()
   this.land.clear()
   this.city.clear()
   this.scene.clear()

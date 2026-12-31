@@ -63,14 +63,14 @@ export function extrude(tile,layers,height){
  const center=ecef(mid.lat,mid.lon)
  const positions=[],uv=[],wall=[],color=[],indices=[]
  const p=new Vector3()
- let count=0,estimated=0
+ let count=0,estimated=0,style=0
  const emit=(point,alt,edge,rise,paint)=>{
   const {lat,lon}=unproject({x:x+point.x,y:y+point.y,z})
   ecef(lat,lon,alt,p).sub(center)
   positions.push(p.x,p.y,p.z)
   uv.push(point.x,point.y)
   wall.push(edge,rise)
-  color.push(...paint)
+  color.push(...paint,style)
  }
  const parts=new Set()
  for(const name of ['building_part','building']){
@@ -89,6 +89,14 @@ export function extrude(tile,layers,height){
     const triangles=ShapeUtils.triangulateShape(outer,holes)
     if(!triangles.length)continue
     if(props.building_id)parts.add(props.building_id)
+    const area=Math.abs(ShapeUtils.area(outer))*tile.width**2
+    const tall=shape.top>38
+    const warehouse=shape.top<22&&(area>1400||props.subtype==='industrial')
+    const kind=warehouse?1:tall?3:shape.top>14?2:0
+    // Keep window rhythm stable as a building crosses the tile edge.
+    let seed=0
+    for(const letter of String(props.id??i))seed=(seed*31+letter.charCodeAt(0))&63
+    style=kind*64+seed
     count++
     if(shape.estimated)estimated++
     // A flat roof, with the base slightly buried to meet a sloped DEM.
