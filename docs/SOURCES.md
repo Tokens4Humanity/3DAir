@@ -15,7 +15,7 @@ This local build uses regional observations and open aircraft assets. The viewer
 ## Scenery
 
 * The map uses a local adaptation of the Geowatch satellite renderer.
-  The [notice](../public/vendor/NOTICE), [Apache license](../public/vendor/LICENSE) and [Leaflet and Inter licenses](../public/vendor/licenses.txt) accompany it.
+  The [notice](../public/vendor/NOTICE), [Apache license](../public/vendor/LICENSE) and [library and font licenses](../public/vendor/licenses.txt) accompany it.
   The map and Air mode use the [open providers below](#open-scenery-sources).
   The former [Esri service](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) has separate service and [attribution conditions](https://developers.arcgis.com/documentation/mapping-apis-and-services/deployment/basemap-attribution/).
   This build does not rely on permission to use or derive geometry from that service.
