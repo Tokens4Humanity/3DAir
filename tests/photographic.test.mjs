@@ -65,3 +65,12 @@ test('an unusable photographic root reports failure once, with no provider URL',
  assert.deepEqual(errors,[[]])
  surface.dispose()
 })
+
+test('a 20-pixel silhouette across the river still refines after a low-altitude turn settles',()=>{
+ const {tiles,surface,options}=setup()
+ surface.update({...options,quality:{error:5.75,density:.00034,falloff:74}})
+ const allowance=tiles.errorFalloff*(1-Math.exp(-((6000*tiles.errorFalloffDensity)**2)))
+ assert.ok(20-allowance>tiles.errorTarget)
+ assert.ok(allowance>4)
+ surface.dispose()
+})

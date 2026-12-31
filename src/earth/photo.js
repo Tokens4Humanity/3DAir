@@ -133,7 +133,10 @@ export class PhotoSurface{
   tiles.lruCache.minBytesSize=budget
   tiles.lruCache.maxBytesSize=budget+this.overflow
   tiles.errorTarget=quality?.error??7.5
-  tiles.errorFalloff=quality?.falloff??17
+  // This renderer subtracts the full allowance in CSS pixels before
+  // testing the target. Cap distant savings at about 10 px on approach
+  // so a 20 px skyline or bridge still refines across the river.
+  tiles.errorFalloff=(quality?.falloff??17)*.13
   tiles.errorFalloffDensity=quality?.density??.0002
   tiles.group.matrix.copy(frame.toLocal)
   tiles.group.matrixWorldNeedsUpdate=true
