@@ -143,7 +143,17 @@ The [preparation code](../src/aircraft-programs.js) visits the real reflection p
 With `KHR_parallel_shader_compile` it waits for the batch before asking for uniform and attribute locations.
 Doing a lookup between draws can force the browser to wait for earlier draws.
 Without the extension, the same lookups yield after a small time budget, but a single driver call can still block.
-Check `isReady`, `getUniforms`, texture allocation and the offscreen passes when upgrading Three.js.
+
+On Metal, even a linked program can hold up the next frame while the driver builds its graphics pipeline.
+The Lab checks the first room draw with a zero-timeout GPU fence.
+If that takes 100 ms or more, it draws the visible materials one program at a time on a separate target, yielding between draws.
+It also does this for programs still linking after 100 ms, including new night lighting.
+Faster visits skip those extra draws.
+An empty scissor on the main canvas cleared the previous picture in Chrome.
+The separate 4 × 4 target leaves that picture in place and never contributes pixels to the result.
+It matches the canvas sample count and uses RGBA8 for both the multisample buffer and the resolved texture.
+Three.js r188 uses the XR target flag to select the screen color space and tone mapping on this target.
+On a Three.js upgrade, check that flag, `currentProgram`, `isReady`, `getUniforms`, texture allocation and the offscreen passes.
 
 Large decoded bitmaps transfer in full-width bands before the first draw.
 An interrupted transfer starts over at the first row.

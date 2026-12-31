@@ -53,6 +53,7 @@ Preserve the visible, north-up [896 × 896 overhead pass](src/overhead.js) in th
 - Prepare the [programs and paint for the selected exterior](docs/ARCHITECTURE.md#the-first-aircraft-frame) before drawing it.
   Include its shadows, reflections and any visible overhead marker.
   Leave the picker usable while the driver works.
+  In the Lab, prepare slow first draws offscreen so a lighting change keeps the last complete picture visible.
   Discard late results on selection, paint or context changes.
   Keep the full textures, drawing buffer and lights.
   A driver without parallel compilation can still block on an individual lookup.
@@ -93,6 +94,6 @@ Preserve the visible, north-up [896 × 896 overhead pass](src/overhead.js) in th
 | 2026-12-31 | Reserve the New York flight image, Experimental badge and `aircraft-credits.html` in the public file list. This lets a subsequent change use those paths without opening all images or HTML to the public export. | [File boundary checks](tests/handbook.test.mjs) and [PR review](tools/community/check-pr.mjs) |
 | 2026-12-31 | Put the New York Air mode replay first and move the Lab screenshot to the controls guide. Keep the web credits page and Blender terms separate from GitHub’s License tab while preserving the web routes and linking both documents. | [New York replay](docs/FLYING.md#replay-the-new-york-view), [license route checks](tests/aircraft-licenses.test.mjs) and [file boundaries](tests/handbook.test.mjs) |
 | 2026-12-31 | Deployed [3dair.org](https://3dair.org/) on Workers, R2 and D1. Personal local credentials take priority. A separate, rotatable Cesium preview lets contributors fly from a clean checkout without the production traffic key. | [Hosting and local access](#hosting-and-local-access), [site checks](tests/site.test.mjs), [release procedure](docs/CLOUDFLARE.md) |
-| 2026-12-31 | Prepare the aircraft passes together and transfer large bitmaps in bands. The A320 Lab and UAL441 replay both waited on program queries during the first draw. Keep the current choice and its complete paint together. | [First and repeated visits](docs/PERFORMANCE.md#first-aircraft-frame), [selection and context recovery](tools/aircraft-ready-qa.mjs) and [transfer tests](tests/aircraft-programs.test.mjs) |
+| 2026-12-31 | Prepare the aircraft passes together and transfer large bitmaps in bands. The A320 Lab and UAL441 replay both waited on program queries. Metal could still stall the first night draw in the Lab, so prepare slow draws offscreen before showing the complete aircraft. Individual driver calls can still block. | [First and repeated visits](docs/PERFORMANCE.md#first-aircraft-frame), [selection and context recovery](tools/aircraft-ready-qa.mjs) and [transfer tests](tests/aircraft-programs.test.mjs) |
 
 Keep the chronology at the level of decisions that affect later work. Use the linked guides for measurements, reproduction steps and known limitations.

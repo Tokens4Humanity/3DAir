@@ -37,10 +37,14 @@ Record the linked program count, time in program queries and the count and longe
 A null duration means no such task was observed.
 `submitted` measures navigation to the first aircraft draw and `picture` samples a GPU fence on subsequent animation frames.
 The fence cannot tell when the display showed the pixels.
+`frameGap` is the longest gap between animation callbacks, measured from probe startup through that fence.
+A gap can mean the compositor is waiting even when JavaScript still handles input.
 Compare pictures with unmodified shaders at the same camera and lighting.
 
 Run `node tools/aircraft-ready-qa.mjs` against `npm run dev` in Chrome with parallel shader compilation.
-It delays a completion signal and the finish image while checking selection, keyboard focus, paint, lighting and context recovery.
+It delays a completion signal, the finish image and a GPU fence while checking selection, keyboard focus, paint, lighting and context recovery.
+Check the first night switch from above and below the aircraft.
+The view from below can skip the studio floor pass, so the sun shadow can need a different program.
 Check Air mode separately with the Newark replay, a visible globe and the paint switch.
 Measure the aircraft canvas separately from Cesium.
 
