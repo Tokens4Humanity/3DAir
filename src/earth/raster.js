@@ -16,7 +16,13 @@ function region(t){
  return cityCoverage(t)??'global'
 }
 const limits={swiss:18,nj:18,usgs:16,geosampa:16,rio:16,global:13}
-export function imageryZoom(t){return limits[region(t)]}
+export function imageryZoom(t,scale=Infinity){
+ const source=region(t)
+ // Dynamic city windows carry twice the samples of a 256 px national
+ // tile. Keep the same texel footprint before splitting another level.
+ if(t.z>=14&&(source==='geosampa'||source==='rio')&&scale<=2)return Math.min(t.z,limits[source])
+ return limits[source]
+}
 export function imagerySources(t){
  const area=region(t),sources=[]
  const add=(source,level,base)=>{

@@ -144,3 +144,21 @@ test('a long turn outside high resolution imagery reuses resident building and c
  assert.deepEqual(vector,previous)
  surface.dispose()
 })
+
+test('the flight lens spends municipal resolution on the near field and keeps fine airport markings',()=>{
+ const surface=new OpenSurface({})
+ const setup=(lat,lon,altitude,bearing,angle)=>{
+  const camera=new PerspectiveCamera(33,16/9,.5,110000)
+  const rad=Math.PI/180
+  camera.lookAt(Math.sin(bearing*rad),-Math.tan(angle*rad),-Math.cos(bearing*rad))
+  const view=viewInSpace(camera,localFrame({lat,lon},altitude))
+  return surface.plan(view,810,0,altitude,0,460).detail.filter(tile=>tile.z>13)
+ }
+ const city=setup(-22.919,-43.177,550,207,14)
+ // Bound the number of dynamic requests in an oblique, 1.2 MP view.
+ assert.ok(city.length>0&&city.length<=60,city.length+' city windows')
+ const runway=setup(-22.925,-43.162,245,8,15)
+ assert.ok(runway.some(tile=>tile.z===16))
+ assert.ok(runway.every(tile=>tile.z<=16))
+ surface.dispose()
+})

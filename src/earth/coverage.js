@@ -62,7 +62,7 @@ export class Coverage{
    const range=Math.hypot(horizontal,altitude-(tile.high==null?ground:mid))
    const pixels=resolution*width/Math.max(60,range)
    const node={tile,range,pixels}
-   if(z<minZoom||pixels>threshold&&z<maxZoom(tile)){
+   if(z<minZoom||pixels>threshold&&z<maxZoom(tile,pixels/threshold)){
     const children=[]
     for(let i=0;i<4;i++){
      const child=visit(2*x+i%2,2*y+(i>>1),z+1,tile)

@@ -35,8 +35,11 @@ try{
  const client=await page.context().newCDPSession(page)
  await client.send('Performance.enable')
  const time=async()=>(await client.send('Performance.getMetrics')).metrics.find(m=>m.name==='ScriptDuration').value
- let requests=0
- page.context().on('request',r=>{if(sceneryRequest(r))requests++})
+ let requests=0,municipal=0
+ page.context().on('request',r=>{
+  if(sceneryRequest(r))requests++
+  if(['pgeo3.rio.rj.gov.br','raster.geosampa.prefeitura.sp.gov.br'].includes(new URL(r.url()).hostname))municipal++
+ })
  page.on('pageerror',()=>report.errors++)
  page.on('console',m=>{if(/shader error|GL_INVALID|VALIDATE_STATUS false/i.test(m.text()))report.errors++})
  await page.route('**/api/traffic*',r=>r.fulfill({json:trafficFixture()}))
@@ -55,7 +58,7 @@ try{
   window.sample=a.sample()
  })
  for(const name of names){
-  const pose=poses[name],started=performance.now()
+  const pose=poses[name],started=performance.now(),before=municipal
   await page.evaluate(([lat,lon,msl,heading,e,undulation])=>{
    const {world:w,active:a}=airQA
    const f={...sample,lat,lon,heading,track:heading,undulation,geo:(msl+undulation)/.3048,
@@ -100,6 +103,7 @@ try{
    samples.sort((a,b)=>a-b)
    exposure=[.1,.5,.9].map(q=>Math.round(samples[Math.floor(q*samples.length)]))
   }
+  state.municipalRequests=municipal-before
   delete state.tower
   if(process.env.LONG_TURN){
    const away=await page.evaluate(async()=>{
