@@ -26,7 +26,7 @@ await mkdir(out,{recursive:true})
 const hosts=new Set()
 page.on('pageerror',()=>report.errors++)
 page.on('console',m=>{
- if(/shader error|validate_status false|GL_INVALID/i.test(m.text()))report.shaders++
+ if(/shader error|validate_status false|GL_INVALID|WebGL: INVALID_/i.test(m.text()))report.shaders++
 })
 page.on('request',req=>{
  const url=new URL(req.url())
@@ -51,8 +51,16 @@ const capture=async name=>{
  return frame
 }
 const settled=async()=>{
- await page.waitForFunction(()=>airQA.world.scene.requestRenderMode&&airQA.world.surface.settled,null,{timeout:45000})
- await page.waitForTimeout(500)
+ await page.evaluate(()=>{frameTrace.idle=null})
+ await page.waitForFunction(()=>{
+  const {world:w}=airQA,t=frameTrace
+  if(!w.scene.requestRenderMode||!w.surface.settled||w.surface.held||!w.surface.covered){
+   t.idle=null
+   return false
+  }
+  if(t.idle?.draws!==w.scene.draws)t.idle={start:performance.now(),draws:w.scene.draws}
+  return performance.now()-t.idle.start>850
+ },null,{timeout:45000})
 }
 try{
  await page.addInitScript(()=>{
@@ -79,7 +87,7 @@ try{
  report.steps=steps.length
  assert.equal(count,1)
  if(scenario==='globe'){
-  await page.waitForFunction(()=>airQA.world.overview.settled&&!document.querySelector('#revealFlight').disabled)
+  await page.waitForFunction(()=>airQA.world.overview.settled&&document.querySelector('#globeStatus').innerText.includes('Ready'))
   const preview=await capture('preview')
   assert.equal(preview.earth,0)
   assert.ok(preview.globe>0)
@@ -137,6 +145,7 @@ try{
  }
  await page.click('#back')
  await page.waitForFunction(()=>!airQA.active)
+ await page.waitForTimeout(220)
  assert.equal(report.errors+report.shaders,0)
  assert.ok(!hosts.has('tile.googleapis.com'))
 }finally{

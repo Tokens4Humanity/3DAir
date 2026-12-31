@@ -6,6 +6,7 @@ import {PerspectiveCamera,Vector3} from 'three'
 import {localFrame,viewInSpace} from './earth/geodesy.js'
 import {OpenSurface} from './earth/open.js'
 import {EarthRenderer} from './earth/composite.js'
+import {releaseGraphics} from './earth/graphics.js'
 import {Credits} from './earth/credits.js'
 import {presets,lens,detailLimit,maxZoom} from './view.js'
 import {EarthService} from './earth/service.js'
@@ -78,14 +79,10 @@ export class FlightWorld{
    event.preventDefault()
    this.lost=true
    this.suspend()
+   releaseGraphics(this)
    if(this.ready)this.notice('Graphics paused. Waiting for the GPU.',0)
   })
   this.scene.canvas.addEventListener('webglcontextrestored',()=>{
-   this.scene.release()
-   this.surface?.restore?.()
-   this.atmo.shadow.serial=null
-   this.nearby.clear()
-   if(this.aircraft.skyReflections)this.aircraft.skyReflections.last=null
    if(this.overview)this.overview.captured=0
    this.replayFrames.reset()
    this.lost=false

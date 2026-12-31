@@ -170,7 +170,14 @@ export class OpenSurface{
   }
   renderer.render(scene,view.camera)
  }
- restore(){
+ releaseGraphics(){
+  for(const store of [this.land,this.city]){
+   for(const item of store.resident.values()){
+    item.map?.dispose()
+    item.mesh?.material.dispose()
+    item.mesh?.geometry.dispose()
+   }
+  }
   this.roofs.dispose()
   this.roofs=new RoofAtlas()
   this.version++

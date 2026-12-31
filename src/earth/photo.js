@@ -1,4 +1,5 @@
 import {Frustum,MeshBasicMaterial,Scene,Sphere,Vector3} from 'three'
+import {releaseMeshes} from './graphics.js'
 import {DownloadPriorityQueue,LRUCache} from '3d-tiles-renderer/core'
 
 const offset=new Vector3()
@@ -163,6 +164,7 @@ export class PhotoSurface{
   this.logFar.value=Math.log2(1+view.camera.far)
   renderer.render(this.scene,view.camera)
  }
+ releaseGraphics(){this.tiles.forEachLoadedModel(scene=>releaseMeshes(scene))}
  suspend(){this.slots(0)}
  dispose(){
   this.stopped=true
