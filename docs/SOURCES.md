@@ -25,6 +25,32 @@ The overhead view draws the same Google tileset as the main camera. In **Terrain
 
 The circle omits cloud cover so the ground stays visible. Its marker is a top view of the selected 3D exterior with an enlarged scale and a brightness adjustment at night. A heading symbol covers the first frame and devices without aircraft readback. The blue shape intersects the camera frustum with a local plane at the estimated ground elevation. Hills, tall buildings and Earth curvature can change which surfaces are really visible.
 
+### Open scenery sources
+
+The web client requests only the raster and vector tiles needed for the current views, height strips and selected labels.
+It does not ship a scenery archive.
+
+* [Mapterhorn](https://mapterhorn.com/data-access/) serves tiled elevations and imagery.
+  Its [usage guidance](https://mapterhorn.com/faq/) permits interactive commercial and non-commercial access under the original licenses.
+  The linked [source credits](https://mapterhorn.com/attribution/) identify each provider and license in the [terrain](https://download.mapterhorn.com/attribution.json) and [imagery](https://download.mapterhorn.com/imagery/attribution.json) catalogs.
+  Global coverage includes Copernicus GLO-30, Copernicus Sentinel data, NASA Earth Observatory Blue Marble and, in Switzerland, swisstopo.
+  3DAir decodes Terrarium samples, estimates ellipsoid heights with EGM96 and shades the textured surface.
+  A vertical datum can differ by source.
+* [USGS Imagery Only](https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer) supplies closer views of the contiguous United States, including USDA NAIP photography.
+  Map services and data available from U.S. Geological Survey, National Geospatial Program.
+  [The National Map terms](https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map) identify public-domain data.
+  This layer excludes the restricted Alaska imagery.
+* [New Jersey Office of Information Technology, Office of GIS](https://nj.gov/njgin/edata/imagery/) provides [2020 natural color photography](https://maps.nj.gov/arcgis/rest/services/Basemap/Orthos_Natural_2020_NJ_WM/MapServer) around Newark.
+  NJOGIS permits public and commercial reuse and requests credit.
+  The perspective, draping, lighting and compositing are 3DAir modifications.
+* [Overture Maps building tiles](https://docs.overturemaps.org/examples/overture-tiles/) supply visible footprints and parts at level 14.
+  [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [Overture Maps Foundation and sources](https://docs.overturemaps.org/attribution/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+  3DAir reads ranges from one published release per session, with 2026-12-16.0 as the catalog fallback.
+  Overture publishes these tiles for inspection and does not promise a production basemap.
+  Reported heights can be estimates.
+  Missing heights use 3.2 m per floor or two floors where the floor count is unknown.
+  Roofs, facades and windows are illustrative.
+
 ### Newark data for a future airport model
 
 The [New Jersey 2025 orthophoto index](https://www.nj.gov/njgin/edata/imagery/) and [Northeast NJ Post-Sandy 2014 LiDAR index](https://www.nj.gov/njgin/edata/elevation/) both cover the recorded UAL441 position and the location of the earlier prediction. The imagery grid is NAD83 New Jersey US survey feet. The LiDAR grid is NAD83(2011) UTM zone 18N with NAVD88 heights. A future scenery build needs a vertical datum conversion.
