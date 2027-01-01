@@ -9,6 +9,9 @@
 - D1 binding `REQUESTS` stores aggregate model and paint requests and technical equipment fields. A request records kind, type, brand, displayed alternative, count and dates. It accepts no individual flight or user identifiers. FAA lookups require matching registration and transponder address. Brazilian records also require a matching national address block and reported type. A failed registry lookup leaves the flight intact.
 - The browser streams open imagery, elevations and building footprints.
   The Worker reads bounded canopy blocks and road ranges for requested areas.
+  With the April 2026 [compatibility date](https://developers.cloudflare.com/workers/configuration/compatibility-flags/), the site needs `enable_request_signal` for client disconnects and `fetch_redirect_error` for canopy range reads that reject redirects.
+  A canceled Worker request stops its own directory and block reads.
+  The local server can finish a directory read shared by other clients.
   The optional Google layer connects directly from the browser.
   Keep [credits](SOURCES.md#open-scenery-sources) visible. Exclude third-party Earth tiles, Hugging Face credentials, original art, registry downloads, Blender files, private archives and local environment files from the site and bucket. Browser models are public and can be copied. See the [source guide](AIRCRAFT-RIGHTS.md).
 

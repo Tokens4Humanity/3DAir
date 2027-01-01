@@ -44,6 +44,44 @@ test('a visible canopy cell reads only its TIFF directory and exact row-major bl
  assert.equal(output.byteLength,59)
  assert.deepEqual(ranges,['bytes=0-98303','bytes=131500-131558'])
 })
+test('disconnecting the Worker request cancels its outstanding directory read',async t=>{
+ const caller=new AbortController()
+ const waiting=Promise.withResolvers()
+ let upstream
+ t.mock.method(globalThis,'fetch',(_,options)=>{
+  assert.equal(options.headers.range,'bytes=0-98303')
+  upstream=options.signal
+  return waiting.promise
+ })
+ const response=site.fetch(new Request('https://example.org/api/canopy?x=600&y=80',{signal:caller.signal}),{})
+ caller.abort()
+ waiting.reject(new Error('Closed connection'))
+ await response
+ assert.equal(upstream.aborted,true)
+})
+
+test('one local disconnect leaves a shared directory for the other cell',async t=>{
+ const caller=new AbortController(),ranges=[]
+ const waiting=Promise.withResolvers()
+ let upstream
+ t.mock.method(globalThis,'fetch',(_,options)=>{
+  ranges.push(options.headers.range)
+  if(options.headers.range.startsWith('bytes=0-')){
+   upstream=options.signal
+   return waiting.promise
+  }
+  return new Response(new Uint8Array(59),{status:206})
+ })
+ const first=canopyCell(640,80,{signal:caller.signal})
+ const second=canopyCell(641,80)
+ caller.abort()
+ assert.equal(upstream.aborted,false)
+ waiting.resolve(new Response(directory(),{status:206}))
+ await assert.rejects(first,{name:'AbortError'})
+ assert.equal((await second).length,59)
+ assert.deepEqual(ranges,['bytes=0-98303','bytes=120100-120158'])
+})
+
 test('an unknown layout, a malformed offset and an oversized block all fail closed',async()=>{
  const wrong=directory()
  wrong.writeUInt16LE(43,2)

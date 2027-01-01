@@ -50,8 +50,10 @@ export function canopyIndex(bytes){
  }
  throw Error('Missing canopy overview')
 }
-async function range(read,url,start,size,signal){
+async function range(read,url,start,size,caller){
  const end=start+size-1
+ const timeout=AbortSignal.timeout(6000)
+ const signal=caller?AbortSignal.any([timeout,caller]):timeout
  const response=await read(url,{headers:{range:'bytes='+start+'-'+end},redirect:'error',signal})
  if(response.status!==206){
   await response.body?.cancel()
@@ -68,14 +70,15 @@ async function range(read,url,start,size,signal){
  if(data.byteLength!==size)throw Error('Incomplete canopy range')
  return data
 }
-async function index(url,read,isolated){
+async function index(url,read,isolated,signal){
  const shared=read===fetch
  if(shared&&indexes.has(url))return indexes.get(url)
- if(shared&&!isolated&&pending.has(url))return pending.get(url)
  // Workers must never borrow a pending request from a different context.
- const request=range(read,url,0,directoryBytes,AbortSignal.timeout(6000))
+ const shareRequest=shared&&!isolated
+ if(shareRequest&&pending.has(url))return pending.get(url)
+ const request=range(read,url,0,directoryBytes,shareRequest?undefined:signal)
   .then(bytes=>bytes?canopyIndex(bytes):null)
- if(shared&&!isolated)pending.set(url,request)
+ if(shareRequest)pending.set(url,request)
  try{
   const result=await request
   if(shared&&result){
@@ -83,14 +86,16 @@ async function index(url,read,isolated){
    indexes.set(url,result)
   }
   return result
- }finally{if(shared&&!isolated)pending.delete(url)}
+ }finally{if(shareRequest)pending.delete(url)}
 }
 export async function canopyCell(x,y,{read=fetch,isolated=false,signal}={}){
  if(![x,y].every(v=>Number.isSafeInteger(v)&&v>=0&&v<16384))throw Error('Invalid canopy cell')
  const url=root+quadkey(x,y)+'.tif'
- const blocks=await index(url,read,isolated)
+ signal?.throwIfAborted()
+ const blocks=await index(url,read,isolated,signal)
+ // A shared local directory may finish after this particular client left.
+ signal?.throwIfAborted()
  const i=2*(y%16*16+x%16)
  if(!blocks?.[i+1])return null
- const timeout=AbortSignal.timeout(6000)
- return range(read,url,blocks[i],blocks[i+1],signal?AbortSignal.any([timeout,signal]):timeout)
+ return range(read,url,blocks[i],blocks[i+1],signal)
 }
