@@ -74,6 +74,15 @@ try{
   assert.equal(await page.locator('#centerPlane').getAttribute('aria-pressed'),'true')
   await checkAircraft()
   await shot('replay')
+  await page.locator('#scrub').fill('1')
+  assert.equal(await page.locator('#elapsed').textContent(),'6:11')
+  await tap('#pause')
+  assert.equal(await page.locator('#elapsed').textContent(),'0:00')
+  for(const time of ['0:01','0:02']){
+   await page.waitForFunction(t=>document.querySelector('#elapsed').textContent===t,time,{timeout:1800})
+  }
+  await tap('#pause')
+  await page.locator('#scrub').fill('.4')
   await page.setViewportSize({width:568,height:320})
   await page.locator('#card.compact').waitFor()
   await tap('#fold')
