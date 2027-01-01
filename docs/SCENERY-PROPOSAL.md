@@ -39,11 +39,115 @@ No person has reviewed these results yet.
 
 ## What changed on the same seven flights
 
-**Measured here.** Pending all 42 flights.
+**Measured here.** Each row compares the original → open medians for one camera on a busy Apple M5 Max with Brave and Metal.
+I made three cold runs per version and camera, 42 in total.
+The Mac had 18 logical processors, 128 GiB of memory and macOS 27.3.1.
+Brave used Chromium 159.0.8154.113 with Metal.
+I ran [the original](https://github.com/Tokens4Humanity/3DAir/tree/64ccfd6) and [the open viewer](https://github.com/tupizz/3DAir/tree/304522f) in separate browser processes.
+Each recording started paused with weather off, the 1× inset on, 1,280 × 720 CSS pixels and a 3,200 × 1,800 drawing buffer.
+I held the view for four seconds, clicked Play and observed five more seconds.
+All 21 pairs matched in azimuth, elevation, zoom, offset, eye height, aircraft scale and ellipsoid height.
+Both versions returned a ground clearance in 12 of 21 pairs.
+Among these the largest difference was 1.548 m.
+I had no independent height survey for comparison.
+Camera links use the local server.
+Across the seven camera medians, the middle values were 94.7 → 18.1 MB at entry, 11.95 → 7.13 s to 95% and 33.4 → 16.8 ms for playback frame p95.
 
-Pending all 42 flights.
+| Flight | Entry MB | 95% (s) | Frame p95 (ms) | Script (ms/draw) | Ground draws/s | Visible limit |
+| --- | --- | --- | --- | --- | --- | --- |
+| [Newark](http://127.0.0.1:5183/?replay=UAL441&t=348&elevation=8&bearing=0&sun=day&weather=off&pause=1) | 162.5 → 11.3 | 17.83 → 7.49 | 50.1 → 16.8 | 33.47 → 8.30 | 21.9 → 46.1 | Flat road decks and ambiguous trailers. |
+| [Manhattan](http://127.0.0.1:5183/?replay=RPA5753&t=132&elevation=8&bearing=-52&sun=day&weather=off&pause=1) | 220.0 → 19.8 | 10.08 → 8.90 | 33.4 → 16.8 | 15.06 → 4.93 | 48.3 → 54.5 | Simpler towers and inferred facades. |
+| [Colorado](http://127.0.0.1:5183/?replay=DAL1420&t=86&elevation=19&bearing=-48&sun=day&weather=off&pause=1) | 89.6 → 18.8 | 12.35 → 5.58 | 33.3 → 16.8 | 16.77 → 3.14 | 38.1 → 54.8 | Survey detail varies with distance. |
+| [Bay](http://127.0.0.1:5183/?replay=UAL1558&t=70&elevation=22&bearing=-56&sun=day&weather=off&pause=1) | 94.7 → 11.2 | 11.95 → 10.37 | 33.4 → 16.7 | 16.57 → 4.43 | 45.0 → 55.7 | A schematic shoreline and fitted buildings. |
+| [Cruise](http://127.0.0.1:5183/?replay=DAL988&t=180&elevation=15&bearing=-52&sun=day&weather=off&pause=1) | 87.8 → 22.7 | 10.51 → 5.15 | 16.8 → 16.7 | 13.08 → 3.37 | 52.2 → 55.1 | Distant imagery can soften. |
+| [Wing](http://127.0.0.1:5183/?replay=DAL1420&t=86&bearing=81&elevation=24&zoom=.42&sun=day&weather=off&pause=1) | 76.3 → 12.8 | 9.64 → 5.05 | 16.8 → 16.8 | 10.82 → 3.53 | 54.7 → 53.8 | Sharpness depends on the survey. |
+| [Night](http://127.0.0.1:5183/?replay=DAL2702&t=247&elevation=8&bearing=-52&sun=night&weather=off&pause=1) | 233.2 → 18.1 | 14.59 → 7.13 | 66.7 → 16.8 | 27.54 → 5.71 | 31.2 → 51.0 | Road and window lights are estimates. |
 
-Pending all 42 flights.
+**Measured here.** Memory estimates and requests are from entry.
+Draw counts are from playback.
+
+| Camera | Both views settled (s) | Scene MiB | Page heap MiB | GL calls/draw | Ground draws/s | Entry requests |
+| --- | --- | --- | --- | --- | --- | --- |
+| [Newark](http://127.0.0.1:5183/?replay=UAL441&t=348&elevation=8&bearing=0&sun=day&weather=off&pause=1) | 43.11 → 9.39 | 1536 → 279 | 284 → 32 | 1706 → 341 | 21.9 → 46.1 | 5540 → 373 |
+| [Manhattan](http://127.0.0.1:5183/?replay=RPA5753&t=132&elevation=8&bearing=-52&sun=day&weather=off&pause=1) | 23.18 → 15.55 | 1483 → 567 | 682 → 23 | 977 → 392 | 48.3 → 54.5 | 2839 → 538 |
+| [Colorado](http://127.0.0.1:5183/?replay=DAL1420&t=86&elevation=19&bearing=-48&sun=day&weather=off&pause=1) | 21.68 → 7.06 | 681 → 151 | 348 → 19 | 781 → 197 | 38.1 → 54.8 | 3066 → 388 |
+| [Bay](http://127.0.0.1:5183/?replay=UAL1558&t=70&elevation=22&bearing=-56&sun=day&weather=off&pause=1) | 22.25 → 13.18 | 705 → 333 | 570 → 37 | 813 → 296 | 45.0 → 55.7 | 2580 → 293 |
+| [Cruise](http://127.0.0.1:5183/?replay=DAL988&t=180&elevation=15&bearing=-52&sun=day&weather=off&pause=1) | 19.07 → 5.19 | 647 → 142 | 379 → 22 | 800 → 311 | 52.2 → 55.1 | 2825 → 348 |
+| [Wing](http://127.0.0.1:5183/?replay=DAL1420&t=86&bearing=81&elevation=24&zoom=.42&sun=day&weather=off&pause=1) | 18.83 → 5.24 | 601 → 125 | 305 → 22 | 544 → 171 | 54.7 → 53.8 | 2655 → 328 |
+| [Night](http://127.0.0.1:5183/?replay=DAL2702&t=247&elevation=8&bearing=-52&sun=night&weather=off&pause=1) | 34.63 → 10.26 | 1791 → 345 | 368 → 25 | 1459 → 284 | 31.2 → 51.0 | 3922 → 395 |
+
+**Measured here.** A user gesture can also wake the sound engine.
+The next table separates the first click from later script work.
+The callback marks the first observed unpaused frame, before presentation.
+Script after the click subtracts the click interval and keeps the same draw count.
+
+| Camera | Click (ms) | First playing callback (ms) | Script after click (ms/draw) | Frame p99 (ms) | Idle GL calls |
+| --- | --- | --- | --- | --- | --- |
+| [Newark](http://127.0.0.1:5183/?replay=UAL441&t=348&elevation=8&bearing=0&sun=day&weather=off&pause=1) | 2329 → 1586 | 2082 → 1539 | 24.33 → 3.54 | 83.3 → 16.8 | 0 → 0 |
+| [Manhattan](http://127.0.0.1:5183/?replay=RPA5753&t=132&elevation=8&bearing=-52&sun=day&weather=off&pause=1) | 419 → 544 | 342 → 527 | 13.90 → 3.45 | 50.0 → 16.8 | 0 → 0 |
+| [Colorado](http://127.0.0.1:5183/?replay=DAL1420&t=86&elevation=19&bearing=-48&sun=day&weather=off&pause=1) | 905 → 530 | 834 → 507 | 13.31 → 1.88 | 50.0 → 16.8 | 0 → 0 |
+| [Bay](http://127.0.0.1:5183/?replay=UAL1558&t=70&elevation=22&bearing=-56&sun=day&weather=off&pause=1) | 433 → 440 | 363 → 414 | 14.20 → 2.96 | 50.0 → 16.8 | 0 → 0 |
+| [Cruise](http://127.0.0.1:5183/?replay=DAL988&t=180&elevation=15&bearing=-52&sun=day&weather=off&pause=1) | 621 → 497 | 550 → 479 | 11.30 → 2.03 | 33.4 → 16.8 | 0 → 0 |
+| [Wing](http://127.0.0.1:5183/?replay=DAL1420&t=86&bearing=81&elevation=24&zoom=.42&sun=day&weather=off&pause=1) | 428 → 606 | 402 → 592 | 9.70 → 1.84 | 33.3 → 16.8 | 0 → 0 |
+| [Night](http://127.0.0.1:5183/?replay=DAL2702&t=247&elevation=8&bearing=-52&sun=night&weather=off&pause=1) | 595 → 889 | 489 → 875 | 24.94 → 3.12 | 83.4 → 16.8 | 0 → 0 |
+
+**Measured here.** The 95% column measures when 95% of the final tile selection had appeared.
+Tile sizes differ across sources.
+The 1× inset covers less ground where only the open viewer could measure high terrain.
+Starting playback took more than a second on 10 runs.
+Three samples cannot separate small effects from machine load.
+The minimum, median and maximum starting loads were 35.1 / 54.7 / 142.8 for the original and 36.3 / 56.9 / 133.8 for open scenery.
+In 21 of 21 original pauses and 21 of 21 open pauses, the graphics counters recorded no draw calls.
+
+**Measured here.** Both versions used the same 1× setting.
+The geographic footprint can change with measured ground height.
+The original viewer supplied no clearance in 9 captures.
+The open viewer lacked it in 0.
+Above the height threshold in the [original probe](https://github.com/Tokens4Humanity/3DAir/blob/64ccfd6/src/clearance.js), the photographic path can use ellipsoid altitude as a fallback for the globe.
+The open path can sample the surface already on screen.
+Over high ground that can reduce the area to load.
+These medians use the [radius formula](../src/overhead.js) with recorded heights, before smoothing.
+They describe the inset.
+The main lens is separate.
+
+| Camera | Pairs with missing clearance | Original radius (km) | Open radius (km) |
+| --- | --- | --- | --- |
+| Colorado | 3 | 41.86 | 31.63 |
+| Cruise | 3 | 43.00 | 41.24 |
+| Near the wing | 3 | 41.86 | 31.63 |
+
+<details>
+<summary>All 42 runs, including Mac load and first gesture</summary>
+
+**Measured here.** Each cell shows original / open, even when the open version ran first.
+Load is the one-minute operating system average at entry and exit.
+Click duration includes dispatch, event handlers and the return to the observer.
+
+| Pair | Run order | Start UTC | One-minute load from start to end | 95% (s) | Frame p95 (ms) | Play click (ms) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Newark 1 | original first | 2026-12-31 20:13:50 / 2026-12-31 20:14:55 | 142.8 to 132.8 / 133.8 to 124.9 | 17.83 / 7.10 | 50.1 / 16.8 | 1717 / 456 |
+| Newark 2 | open first | 2026-12-31 22:45:28 / 2026-12-31 22:44:51 | 130.8 to 225.3 / 104.3 to 110.0 | 25.28 / 7.49 | 66.7 / 16.8 | 2436 / 1586 |
+| Newark 3 | original first | 2026-12-31 23:57:02 / 2026-12-31 23:58:03 | 37.3 to 55.2 / 64.3 to 101.2 | 17.15 / 9.38 | 50.1 / 16.8 | 2329 / 4548 |
+| Manhattan 1 | original first | 2026-12-31 20:15:19 / 2026-12-31 20:15:57 | 121.3 to 115.0 / 115.0 to 110.9 | 10.08 / 14.31 | 33.4 / 16.8 | 572 / 497 |
+| Manhattan 2 | open first | 2026-12-31 23:19:41 / 2026-12-31 23:19:12 | 43.4 to 37.8 / 47.4 to 41.9 | 10.05 / 8.46 | 33.4 / 16.8 | 394 / 756 |
+| Manhattan 3 | original first | 2027-01-01 00:07:56 / 2027-01-01 00:08:33 | 129.9 to 94.9 / 94.9 to 69.5 | 10.43 / 8.90 | 33.3 / 16.7 | 419 / 544 |
+| Colorado 1 | original first | 2026-12-31 21:58:34 / 2026-12-31 21:59:22 | 56.2 to 56.9 / 56.9 to 58.2 | 17.98 / 19.27 | 33.4 / 16.8 | 1941 / 3075 |
+| Colorado 2 | open first | 2026-12-31 23:42:41 / 2026-12-31 23:42:21 | 50.9 to 41.8 / 51.4 to 52.8 | 12.35 / 5.36 | 16.8 / 16.7 | 436 / 451 |
+| Colorado 3 | original first | 2027-01-01 00:35:11 / 2027-01-01 00:35:46 | 67.7 to 58.9 / 57.3 to 54.9 | 10.53 / 5.58 | 33.3 / 16.8 | 905 / 530 |
+| Bay 1 | original first | 2026-12-31 21:05:30 / 2026-12-31 21:06:06 | 45.4 to 36.3 / 36.3 to 30.0 | 11.95 / 10.37 | 33.4 / 16.7 | 366 / 440 |
+| Bay 2 | open first | 2026-12-31 23:41:46 / 2026-12-31 23:41:22 | 48.7 to 51.1 / 51.1 to 48.7 | 10.61 / 9.82 | 33.4 / 16.7 | 433 / 354 |
+| Bay 3 | original first | 2027-01-01 00:34:05 / 2027-01-01 00:34:43 | 54.7 to 62.8 / 62.8 to 68.5 | 13.01 / 10.50 | 33.4 / 16.7 | 852 / 648 |
+| Cruise 1 | original first | 2026-12-31 22:00:02 / 2026-12-31 22:00:50 | 62.7 to 65.6 / 68.6 to 70.9 | 17.39 / 8.59 | 16.8 / 16.7 | 982 / 681 |
+| Cruise 2 | open first | 2026-12-31 23:43:33 / 2026-12-31 23:43:15 | 35.1 to 29.6 / 41.8 to 35.1 | 9.59 / 4.98 | 16.8 / 16.7 | 262 / 301 |
+| Cruise 3 | original first | 2027-01-01 00:36:06 / 2027-01-01 00:36:39 | 53.9 to 55.5 / 55.5 to 58.8 | 10.51 / 5.15 | 16.8 / 16.8 | 621 / 497 |
+| Wing 1 | original first | 2026-12-31 22:43:51 / 2026-12-31 22:44:27 | 121.2 to 109.9 / 110.1 to 104.5 | 10.13 / 7.91 | 16.8 / 16.8 | 428 / 1973 |
+| Wing 2 | open first | 2026-12-31 23:56:32 / 2026-12-31 23:56:14 | 42.8 to 37.3 / 49.8 to 42.8 | 8.19 / 4.92 | 16.8 / 16.8 | 347 / 364 |
+| Wing 3 | original first | 2027-01-01 01:16:36 / 2027-01-01 01:17:09 | 47.0 to 42.8 / 42.8 to 44.3 | 9.64 / 5.05 | 16.8 / 16.7 | 482 / 606 |
+| Night 1 | original first | 2026-12-31 21:04:12 / 2026-12-31 21:05:06 | 64.2 to 52.4 / 52.4 to 46.3 | 17.37 / 7.13 | 50.1 / 16.8 | 566 / 473 |
+| Night 2 | open first | 2026-12-31 23:20:44 / 2026-12-31 23:20:17 | 36.9 to 62.6 / 37.8 to 36.9 | 14.59 / 7.10 | 66.7 / 16.8 | 1313 / 2046 |
+| Night 3 | original first | 2027-01-01 00:09:02 / 2027-01-01 00:09:51 | 69.5 to 59.5 / 59.1 to 58.9 | 11.54 / 7.40 | 66.7 / 16.7 | 595 / 889 |
+
+</details>
 
 **Measured here.** The two columns change both the renderer and the source.
 The first time 95% of the final flight selections were seen is a proxy for refinement.
@@ -58,6 +162,13 @@ Script time is main-page script duration per actual ground draw during playback.
 The frame p95 is the 95th percentile browser animation interval.
 The play interval starts before the click, so a slow first gesture matters.
 
+**Measured here.** I timed the first Play event in four separate Colorado sessions with native Web Audio in Brave.
+With sound enabled, `new AudioContext()` took 489.0 and 2,257.2 ms inside the pointer handler.
+The same event took 0.6 and 0.3 ms with sound muted in the viewer.
+A second press took at most 0.4 ms in all four sessions.
+The [audio module](../src/engine-audio.js) is unchanged from the original.
+This isolates one source of delay, without attributing every slow click in the 42 runs to audio.
+
 **Measured here.** A separate [Colorado trial](PERFORMANCE.md#why-the-open-renderer-uses-one-context) held terrain, imagery and the aircraft constant.
 The grid and the general 3D Tiles renderer made 172 and 332 requests and transferred 15.92 and 33.83 MB respectively.
 They chose different levels of detail.
@@ -66,12 +177,49 @@ Both had a 16.7 ms frame p95.
 One exploratory run per design, with different machine loads, supports the experiment but cannot predict a twofold frame-rate gain.
 This branch uses a camera-specific grid for open sources and a general renderer for the optional 3D Tiles hierarchy.
 
+### What a settled screenshot misses
+
+**Measured here.** The open renderer can expose a blue wedge in place of distant ground as the camera tilts.
+I sampled the ground depth in five separate entries, DAL988 twice and UAL441, DAL1420 and RPA5753 once each.
+At 1,630 × 950 I checked an 80 × 48 grid roughly every 40 ms.
+I counted only rays reaching an ellipsoid 650 m below the reference surface before 98.5% of the far distance.
+With the canvas at least 98% opaque, 24,938 of 811,256 samples lacked ground.
+All five settled views had zero missing samples in this test.
+
+**Measured here.** I tried one extra level 4 parent for each currently visible branch, independent of clearance.
+No exposed sample lacked ground in 811,553 tests, but a boundary between surveys was visible.
+Median entry data rose from 22.76 to 23.93 MB (+5.12%).
+The median time to 95% rose from 7.83 to 8.87 s (+13.23%).
+Colorado alone went from 7.83 to 12.83 s.
+The median starting load rose from 51.5 to 65.0.
+The trial exceeded its 5% transfer and 10% time limits, so the branch excludes it.
+This was a separate development check with GPU readback.
+
+**Measured here.** The marker can also appear before ground in the inset when reduced motion skips the descent.
+One compiled DAL988 replay needed 6.76 s after entry for ground to appear on both sides and below the marker.
+Prioritizing the inset above fine detail at cruise reduced that wait from 2.20 to 0.31 s in a separate two-pair check.
+The main view reached 95% in 4.93 s instead of 4.25 s, beyond the 10% time limit.
+
+**Measured here.** In four further DAL988 pairs, I requested just a level 7 preview for the inset after the main base.
+The wait for visible ground in the inset fell from 2.01 to 0.44 s.
+Requests rose from 319 to 321 and no final tiles failed.
+Main refinement took 4.66 s against 4.01 s (+16.05%).
+One pair spanned a restart and the starting load medians were 80.9 for the preview and 62.8 for the control.
+Refinement took 4.4% to 20.1% longer with the preview across the four pairs.
+I kept the main camera first.
+
+**Idea to test.** Keep one more distant survey available without delaying the local view.
+Test the same five entries in alternating order.
+Reject a change that reduces missing samples by less than 95%, increases median entry bytes by more than 5% or adds more than 10% to the time to 95%.
+Keep rough geometry out of height estimates and the decision to reveal the flight.
+The current request order is the fallback.
+
 ## What the reverse engineering covered
 
 **Measured here.** I read the Apache 2.0 source of [CesiumJS 1.148.1](https://github.com/CesiumGS/cesium/tree/1.148.1/packages) and compared the behaviour of 3DAir at [64ccfd6](https://github.com/Tokens4Humanity/3DAir/tree/64ccfd6) with this branch.
 I studied the published 3D Tiles and glTF formats.
 I did not investigate the hosted Cesium ion service or copy CesiumJS code.
-I checked the diff against my implementation notes and compared 4,352 added text fragments with 1,827 installed JavaScript and shader files from the library.
+I checked the diff against my implementation notes and compared 4,377 added text fragments with 1,827 installed JavaScript and shader files from the library.
 No five-line match of at least 110 non-space characters was found in that sample.
 The check skipped short lines, third-party code and named provider files.
 That text comparison can flag repeated passages, but cannot establish provenance by itself.
@@ -218,7 +366,7 @@ Reject any stage that loses attribution, enables unauthorized reads, breaks the 
 | 6. Compression | The 4K Newark check estimated 339 MiB for resident scenery after about 13 MB of entry traffic. Those measurements include different data. | With an independently redistributable block, compare quantized positions plus meshopt and KTX2 colour with uncompressed geometry and the same source image. Time fetch, decode, upload and draw separately. | Save 25% of that block's resident bytes with under 0.5 pixel projected position error, under 5% longer refinement and no change to decoded elevation samples. | Transcoding can stall weak devices. Keep ordinary images and the current worker representation. Never transcode a restricted provider's tiles. |
 | 7. Local reconstruction | The Newark camera still shows flat ramps. In the 4K approach 6,771 roofs used inferred forms. | Fit one ramp to permitted survey heights and mapped road links using SceneAnything-style component checks. Compare against a held side view. Try a local splat or hash-field reference only with licensed multi-view inputs. | Hold median edge error below two pixels in each independent reference, add at most 5 MB near the airport and zero requests at cruise outside the region. Preserve ground contact within 0.1 m of the control. | A plausible surface can be false. Keep inferred objects out of clearance and disable the region if evidence is missing. |
 | 8. Sky and lighting | The synthetic horizon check found maximum channel steps of 34, 47 and 10 at day, sunset and night. The current path reduced each to one. | Compare Hillaire's sky-view lookup with the current composite over the bay. Keep the cloud deck and the solar clock fixed, then change the sun. | Keep the channel step at or below one in the control, halve steady sky GPU time and show new lighting within two frames. | Weather can expose stale tables. Fall back to the present shader and invalidate both cameras on a solar change. |
-| 9. Backend | Pending all 42 flights. | Encode the same resident scene through the W3C WebGPU API. Try render bundles for static blocks. Measure compilation, preparation, first input, steady draws and device restoration at 1080p and 4K on two GPU families. | Lower full-scene frame p95 by at least 15% on both families, without an entry regression over 5% or a second descent after adapter loss. | A second implementation can drift. Keep WebGL 2 as the reference, select it before entry when support fails and run the same camera suite on both. |
+| 9. Backend | The highest open playback frame p95 among the camera medians was 16.8 ms (Newark), with 8.30 ms of page script and 341 GL calls per ground draw. | Encode the same resident scene through the W3C WebGPU API. Try render bundles for static blocks. Measure compilation, preparation, first input, steady draws and device restoration at 1080p and 4K on two GPU families. | Lower full-scene frame p95 by at least 15% on both families, without an entry regression over 5% or a second descent after adapter loss. | A second implementation can drift. Keep WebGL 2 as the reference, select it before entry when support fails and run the same camera suite on both. |
 
 **Measured here.** The crown trial held the survey cells and camera fixed.
 It alternated simple, radial and cutout shapes, then reversed that order.

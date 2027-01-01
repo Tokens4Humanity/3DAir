@@ -26,6 +26,17 @@ Direct Google key authentication and billing remain untested.
 No browser key is required to repeat the open scenery checks.
 See the [seven paired cameras](SCENERY-PROPOSAL.md#what-changed-on-the-same-seven-flights) for the repeated comparison with the original viewer.
 
+### Check the inset after a direct start
+
+Open [DAL988 at 180 seconds](http://127.0.0.1:5183/?replay=DAL988&sun=day&t=180&pause=1) with reduced motion.
+The aircraft marker can appear before the ground.
+One compiled run took 6.76 s after entry to show terrain on both sides of the marker and below it.
+The [preview test](../tools/preview-test.mjs) saves the initial view, then allows 35 s for contrast in all three sectors.
+It checks again after closing, restoring and magnifying the view.
+The detector agreed with visual inspection on ten samples, including four with insufficient ground.
+This only checks for detail at a known land camera.
+For the separate descent and load-order trials see [what a settled screenshot misses](SCENERY-PROPOSAL.md#what-a-settled-screenshot-misses).
+
 ### Other browser engines
 
 I also opened the [Newark approach](http://127.0.0.1:5183/?replay=UAL441&t=348&pause=1&weather=off&bearing=0&elevation=8&sun=day) with Playwright Firefox 162.0.1 and Playwright WebKit 27.2 at 1,152 × 720 on the same Mac.
