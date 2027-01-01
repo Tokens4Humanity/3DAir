@@ -3,6 +3,34 @@ import {trafficFixture} from './flight-fixtures.mjs'
 import {flightBrowser,qaFolder,sceneryRequest} from './flight-browser.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
+import sharp from 'sharp'
+
+// The DAL988 replay is over land. Sample a band away from the aircraft,
+// compass, rim and viewing cone. A visible dial can still be all sky.
+async function showsCruiseGround(png){
+ const {data,info:{width,height}}=await sharp(png).removeAlpha().greyscale().raw().toBuffer({resolveWithObject:true})
+ const count=[0,0,0],edges=[0,0,0]
+ for(let j=1;j<height-1;j++)for(let i=1;i<width-1;i++){
+  const x=(i+.5)*2/width-1,y=(j+.5)*2/height-1
+  const r2=x*x+y*y
+  if(y<-.14||r2<.44**2||r2>.77**2)continue
+  const sector=x<-.38?0:x>.38?1:2
+  const p=j*width+i
+  count[sector]++
+  if(Math.max(Math.abs(data[p]-data[p-1]),Math.abs(data[p]-data[p-width]))>=4)edges[sector]++
+ }
+ return edges.every((n,i)=>n/count[i]>=.10)
+}
+async function waitForCruiseGround(page){
+ const globe=page.locator('#lookAround')
+ const end=Date.now()+35000
+ do{
+  if(await showsCruiseGround(await globe.screenshot({timeout:5000})))return
+  await page.waitForTimeout(350)
+ }while(Date.now()<end)
+ assert.fail('The DAL988 inset never showed ground on both sides and below the marker')
+}
+
 const port=Number(process.env.PREVIEW_PORT||5185)
 const app=await preview({preview:{host:'::1',port,strictPort:true}})
 let browser
@@ -64,6 +92,8 @@ try {
  await page.goto(base+'?replay=DAL988&sun=day&t=180&pause=1')
  await page.locator('#viewer.follow').waitFor({timeout:30000})
  await page.waitForTimeout(4400)
+ await snap('flight-start')
+ await waitForCruiseGround(page)
  await snap('flight')
  const text=await page.locator('#call').innerText()
  assert.ok(text.includes('DAL988'))
@@ -88,6 +118,7 @@ try {
  await page.mouse.move(767,586)
  for(let i=0;i<8;i++){await page.mouse.wheel(0,-510);await page.waitForTimeout(40)}
  await page.waitForTimeout(1100)
+ await waitForCruiseGround(page)
  await snap('magnified')
  await page.mouse.dblclick(729,598)
  await page.waitForTimeout(1000)
