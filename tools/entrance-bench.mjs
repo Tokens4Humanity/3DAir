@@ -41,7 +41,7 @@ try{
    return request.fulfill({response,body})
   })
  }
- await page.goto('http://127.0.0.1:5183/?replay='+target,{waitUntil:'domcontentloaded'})
+ await page.goto('http://127.0.0.1:5183/?resolution='+(height>=1700?'4k':'1080p')+'&replay='+target,{waitUntil:'domcontentloaded'})
  await page.waitForFunction(()=>window.airQA?.world.photo,null,{timeout:17000})
  await page.evaluate(approach=>{
   let w=window.airQA.world

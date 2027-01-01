@@ -1,3 +1,4 @@
+import {choose} from './choose.mjs'
 /** Real WebGL and DOM, with the recorded traffic fixture used only for
  * deterministic UI testing. This route interception is never shipped. */
 import {chromium} from 'playwright'
@@ -26,7 +27,7 @@ const click=selector=>narrowTouch?loc(selector).tap():loc(selector).click()
 const shot=async label=>{await page.screenshot({path:path.join(directory,label+'.png')});console.log('PASS',label)}
 const wait=ms=>page.waitForTimeout(ms)
 const state=fn=>page.evaluate(fn)
-const ready=()=>page.waitForFunction(()=>window.airQA.world.last?.progress>=1,null,{timeout:37000})
+const ready=()=>page.waitForFunction(()=>window.airQA?.world?.last?.progress>=1,null,{timeout:37000})
 const hidden=async s=>assert.equal(await loc(s).isVisible(),false,s)
 const visible=async s=>assert.equal(await loc(s).isVisible(),true,s)
 const fit=async s=>{
@@ -64,9 +65,9 @@ try{
  await page.goto('http://127.0.0.1:5183/',{waitUntil:'domcontentloaded'})
  await page.waitForFunction(()=>window.airQA?.atlas.visible().length>4)
  await wait(1500)
- await fit('#lookup');await fit('#mapButtons');await fit('#live')
+ await fit('#lookup');await fit('#mapButtons');await fit('#live');await fit('#displayControls')
  assert.equal(await loc('#brand').innerText(),'3DAir')
- assert.equal(await loc('footer #creator').innerText(),'Created by Tokens4Humanity')
+ assert.equal((await loc('footer #creator').innerText()).replace(/\s+/g,' '),'Created by Tokens4Humanity')
  await fit('#sources');await fit('#creator')
  await shot('start')
  if(!narrowTouch){
@@ -166,13 +167,13 @@ try{
   await click('#expand');await page.waitForFunction(()=>!document.fullscreenElement)
  }
  await click('#layers');await fit('#sceneSettings')
- await loc('#lighting').selectOption('day')
- await loc('#clouds').uncheck();await loc('#paint').uncheck();await loc('#quality').uncheck()
+ await choose(page,'lighting','day')
+ await loc('#clouds').uncheck();await loc('#paint').uncheck();await choose(page,'flightResolution','4k')
  await wait(950);await shot('bare')
- assert(await state(()=>!window.airQA.world.aircraft.painted&&!window.airQA.world.atmo.enabled&&window.airQA.world.aircraft.canvas.width===innerWidth))
- await loc('#paint').check();await loc('#quality').check()
+ assert(await state(()=>!window.airQA.world.aircraft.painted&&!window.airQA.world.atmo.enabled&&Math.max(window.airQA.world.aircraft.canvas.width,window.airQA.world.aircraft.canvas.height)<=3840&&window.airQA.world.resolution==='4k'))
+ await loc('#paint').check();await choose(page,'flightResolution','1080p')
  if(!narrowTouch){
-  await loc('#lighting').selectOption('night')
+  await choose(page,'lighting','night')
   await click('#layers')
   await page.waitForFunction(()=>{
    const {lights,roads}=window.airQA.world.atmo.night
@@ -184,7 +185,7 @@ try{
   await shot('night')
   await click('#layers')
  }
- await loc('#lighting').selectOption('golden')
+ await choose(page,'lighting','golden')
  await loc('#clouds').check()
  await click('#sceneSettings .about');await visible('#info');await fit('#info')
  await shot('attribution')
@@ -202,11 +203,11 @@ try{
  if(narrowTouch)await page.touchscreen.tap(188,309);else await press('h')
  await visible('#card')
  if(!narrowTouch){
-  await click('#layers');await loc('#scenery').selectOption('terrain')
+  await click('#layers');await choose(page,'scenery','terrain')
   await page.waitForFunction(()=>window.airQA.world.scene.globe.show&&window.airQA.world.buildings!=null,null,{timeout:18000})
   await click('#layers');await wait(3500);await shot('terrain')
   assert.ok(await state(()=>window.airQA.world.overview?.active&&window.airQA.world.overview?.groundCount>0),errors.join('\n')||'Missing terrain camera')
-  await click('#layers');await loc('#scenery').selectOption('photo')
+  await click('#layers');await choose(page,'scenery','photo')
   await click('#layers')
  }
  await click('#back');await checkReturned()

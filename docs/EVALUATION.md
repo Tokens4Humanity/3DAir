@@ -69,13 +69,22 @@ All eight tracks run from saved positions. Ground scenery still streams. Pause b
 | Republic 5753 · E170 | [City](http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day) · [README view](http://127.0.0.1:5183/?replay=RPA5753&t=179&pause=1&sun=day&bearing=-42&elevation=14&zoom=0.735&focus=0,-1.6,1.3&power=1) · [Gear](http://127.0.0.1:5183/?replay=RPA5753&t=350&sun=day&pause=1&bearing=-52&elevation=-9&zoom=.89&weather=off) | Manhattan. Press Play in the lower view to watch the gear extend. |
 | United 441 · 767-300 | [Approach](http://127.0.0.1:5183/?replay=UAL441&t=348&bearing=0&elevation=8&sun=day) · [Last report](http://127.0.0.1:5183/?replay=UAL441&t=394.7&pause=1&bearing=0&elevation=9) | Newark. The recording ends at the last airborne report. |
 
-### Scenery and cameras
+### Compare flight engines
 
-Change one variable at a time. Use the layer menu to compare the same view. Tile activity is available in Google 3D only.
+Same paused Manhattan flight at 2:12 with daylight, clear skies and the 1× globe. Start with 1080p. Open each link separately for a fresh load, or use Layers to change the current view.
 
 | Scene | Open locally | What to check |
 | --- | --- | --- |
-| Manhattan ground | [Google 3D](http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day&bearing=-52&elevation=8) · [Terrain](http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day&bearing=-52&elevation=8&terrain=terrain) | Compare photogrammetry with terrain, imagery and buildings. |
+| Cesium ion (Full) | [1080p](http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day&weather=off&bearing=-52&elevation=8&engine=cesium&terrain=photo&resolution=1080p) · [4K](http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day&weather=off&bearing=-52&elevation=8&engine=cesium&terrain=photo&resolution=4k) | Google 3D with CesiumJS. The default on tablets and computers. |
+| Open Scenery (Optimized) | [1080p](http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day&weather=off&bearing=-52&elevation=8&engine=open&terrain=terrain&resolution=1080p) · [4K](http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day&weather=off&bearing=-52&elevation=8&engine=open&terrain=terrain&resolution=4k) | Survey imagery and reconstructed buildings. No ion token required. |
+
+### Scenery and cameras
+
+Change one variable at a time. Use the layer menu to compare the same view. Tile activity works in Google 3D and Open Scenery.
+
+| Scene | Open locally | What to check |
+| --- | --- | --- |
+| Manhattan ground | [Google 3D](http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day&bearing=-52&elevation=8&engine=cesium&terrain=photo) · [Terrain](http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day&bearing=-52&elevation=8&engine=cesium&terrain=terrain) | Compare photogrammetry with terrain, imagery and buildings in Cesium. |
 | JFK water | [On](http://127.0.0.1:5183/?replay=DAL2702&t=170&pause=1&sun=day) · [Off](http://127.0.0.1:5183/?replay=DAL2702&t=170&pause=1&sun=day&water=off) | Compare water reflections with the captured imagery. |
 | Blue Ridge light | [Day](http://127.0.0.1:5183/?replay=DAL988&t=180&pause=1&sun=day) · [Golden](http://127.0.0.1:5183/?replay=DAL988&t=180&pause=1&sun=golden) · [Night](http://127.0.0.1:5183/?replay=DAL988&t=180&pause=1&sun=night) | Compare the same exterior in three lighting conditions. |
 | Newark camera | [Front](http://127.0.0.1:5183/?replay=UAL441&t=348&pause=1&sun=day&view=front) · [Side](http://127.0.0.1:5183/?replay=UAL441&t=348&pause=1&sun=day&view=side) · [Tail](http://127.0.0.1:5183/?replay=UAL441&t=348&pause=1&sun=day&view=tail) · [Above](http://127.0.0.1:5183/?replay=UAL441&t=348&pause=1&sun=day&view=above) | Check the saved framing from each direction. |
@@ -121,6 +130,8 @@ Example — `/?replay=RPA5753&t=132&pause=1&sun=day&tiles=globe&globeRadius=2`. 
 | `t` | Seconds since the first saved point. Fractions are allowed. Defaults to zero and clamps to the recorded duration. |
 | `pause=1` | Pause a replay at the selected instant. A live aircraft keeps moving. |
 | `flight` | Live search, 3–10 letters, digits, hyphens or tildes. Try `UAL441`, `UA441`, `N76065` or `A9178D`. Shared live views use the transponder address. The same address may operate another flight later. |
+| `engine` | `cesium` for Cesium ion (Full), the default, or `open` for Open Scenery (Optimized). Open Scenery uses survey imagery and reconstructed buildings without an ion token. |
+| `resolution` | `1080p` (default) or `4k`. Bounds the main 3D image to Full HD or UHD in the current orientation. It leaves the map, text, overhead buffer and Lab alone. |
 | `view` | `front` (default), `side`, `tail` or `above`. Individual camera values override the preset. |
 | `bearing`, `elevation` | Aircraft-relative angles in degrees, −180 to 180 and −32 to 88. Front starts at −52 and 8. |
 | `zoom` | Distance factor from 0.03125 to 7, default 1 for front. Smaller moves closer. Optical magnification takes over at the exterior safety radius. |
@@ -130,9 +141,9 @@ Example — `/?replay=RPA5753&t=132&pause=1&sun=day&tiles=globe&globeRadius=2`. 
 | `names=1` | Show geographic names and distances. |
 | `traffic=off` | Hide nearby live traffic. Replays use a single aircraft. |
 | `weather=off`, `water=off`, `paint=off` | Disable the weather layer, water reflections or the airline finish individually where available. |
-| `terrain=terrain` | Request terrain, imagery and buildings in place of the default photorealistic scene. |
-| `tiles=1` | Open Tile activity with the normal flight camera in Google 3D. |
-| `tiles=globe` | Start with only the overhead view in Google 3D. In a paused replay, reveal the flight view before allowing more detail to load. |
+| `terrain` | In Cesium ion, `photo` selects Google 3D and `terrain` selects terrain, imagery and buildings. Open Scenery always uses open terrain, including on older links that specify `photo`. A legacy `terrain=terrain` link without an engine keeps the Cesium terrain view. |
+| `tiles=1` | Open Tile activity with the normal flight camera in Google 3D or Open Scenery. |
+| `tiles=globe` | Start with only the overhead view in Google 3D or Open Scenery. In a paused replay, reveal the flight view before allowing more detail to load. |
 | `globeRadius=2` | Use twice the normal overhead radius on this view. Omit or set to 1 for the default. It leaves the aircraft camera and traffic radius unchanged. |
 
 | Recording | Last second | Track data |
@@ -182,6 +193,7 @@ These are same-origin requests made by the viewer, not a hosted third-party API.
 | `GET /api/details?q=A9178D&call=UAL441` | Aircraft details and an optional callsign-based route estimate. No live position guarantee. |
 | `GET /api/airframe?q=A9178D&reg=N685UA&call=UAL441` | US registry cross-check when the technical index is installed. Supply the actual matching A-prefixed hex and N-number. A mismatch can return no plane. Callsign is optional. |
 | `GET /api/stations?lat=40.71&lon=-74.01` | Nearby weather observations. |
+| `GET /api/canopy?x=4825&y=6157` | One tree-height cell, integer x and y in 0…16383. Only the Open Scenery reconstruction uses it. No provider URLs or arbitrary ranges accepted. |
 | `GET /api/roads?x=603&y=770` | Compressed road cell, integer x and y in 0…2047. |
 | `GET /api/model-requests` | Aggregate counts without individual flight identifiers, local SQLite or production D1. |
 | `POST /api/model-requests` | Same-origin JSON, up to 256 bytes. Fields are `kind` (model, unknown, load or paint), `type`, `shown` and `brand`. Brand is a three-letter code only for paint and empty otherwise. This writes to the current host’s history. Use the local tests for synthetic entries. |

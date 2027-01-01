@@ -4,6 +4,19 @@ Open [3DAir](https://3dair.org/) or follow the [local setup guide](../README.md#
 
 For the complete set of test URLs, shareable parameters and same-origin API endpoints, see [Flight tests](EVALUATION.md). Open the [interactive directory](http://127.0.0.1:5183/evaluation.html) from Map options.
 
+## Choose a flight view
+
+On a tablet or computer, use the two pickers on the map or open **Layers** during a flight. You can search each list, use the arrow keys and press Enter. Escape closes a picker.
+
+| Choice | What you see |
+| --- | --- |
+| **Cesium ion (Full)** | The default. CesiumJS streams Google Photorealistic 3D Tiles through Cesium ion. To compare conventional terrain, select **Terrain + buildings** in Layers. |
+| **Open Scenery (Optimized)** | A single Three.js renderer draws the ground and aircraft. It uses [open elevation, imagery and building data](EARTH.md). Building heights and roofs can be approximate. No ion token is required. |
+
+**1080p** is the default for both engines. **4K** draws up to four times as many pixels. At 16:9 these are 1920 × 1080 and 3840 × 2160. Other windows preserve their shape inside those bounds. The choice leaves the satellite map, text and Aircraft Lab unchanged. The source limits how sharp an airport or city can look.
+
+The browser remembers your selections on this device. A shared Air link specifies its own settings. Changing engines briefly reloads the scene and keeps the selected aircraft and camera. A replay holds its clock during the switch. Live positions continue updating. For a direct comparison, use [the four Manhattan views](EVALUATION.md#compare-flight-engines).
+
 ## On a phone
 
 Tap an aircraft or search for a flight to follow it on the satellite map. Drag the map to look around. Tap the arrow under the zoom buttons to center the aircraft again. **Map** returns to the previous region and zoom.

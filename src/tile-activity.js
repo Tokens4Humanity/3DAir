@@ -28,7 +28,7 @@ export function drawFromMemory(scheduler,widget){
 
 // One anonymous token per loaded generation, with a stable numeric identity
 // across reloads. No tile contents, coordinates, URLs or references to
-// Cesium objects are kept alive by the counters.
+// renderer objects are kept alive by the counters.
 export class TileActivity{
  constructor(globeOnly=false){
   this.tokens=new WeakMap()
@@ -91,7 +91,7 @@ export class TileActivity{
  }
  reveal(camera,radius,hold=false){
   if(camera){
-   const {x,y,z}=camera.positionWC,d=camera.directionWC
+   const {x,y,z}=camera.eye??camera.positionWC,d=camera.directionWC??camera.direction
    this.footprint={x,y,z,u:d.x,v:d.y,w:d.z,radius2:radius*radius}
   }
   this.phase='reveal'
@@ -150,8 +150,10 @@ export class TileActivity{
 // what some browsers report when cross-origin sizes are hidden. Never
 // present a withheld size as proof that no network traffic occurred.
 export class TileTraffic{
- constructor(){
+ constructor(workerBytes){
+  this.workerBytes=workerBytes
   this.reset()
+  if(workerBytes)return
   try{
    this.observer=new PerformanceObserver(list=>this.count(list.getEntries()))
    this.observer.observe({type:'resource'})
@@ -170,10 +172,12 @@ export class TileTraffic{
  }
  reset(){
   this.since=performance.now()
+  this.baseline=this.workerBytes?.()??0
   this.bytes=0;this.hidden=false
  }
  get label(){
-  if(!this.observer||!this.supported||this.hidden&&!this.bytes)return '—'
+  if(this.workerBytes)this.bytes=Math.max(0,this.workerBytes()-this.baseline)
+  else if(!this.observer||!this.supported||this.hidden&&!this.bytes)return '—'
   // Aborted requests sometimes omit timing fields. Keep the sum of
   // disclosed transfers visible but mark a partial reading explicitly.
   if(this.hidden)return this.bytes<1e6?Math.floor(this.bytes/1000)+' kB+':(Math.floor(this.bytes/1e5)/10).toFixed(1)+' MB+'

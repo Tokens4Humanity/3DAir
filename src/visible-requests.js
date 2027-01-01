@@ -30,6 +30,7 @@ export function burstCapable(memory,cores,fine,connection){
 export function wantsBurst(layer,overview,steady,dt){
  if(!steady||!layer||dt>.052)return false
  const stats=layer.statistics
+ if(!stats)return layer.processing<96&&(layer.queued>=24||!!(overview?.active&&overview.needed&&layer.pending>=12))
  if(stats.numberOfTilesProcessing>=96)return false
  return layer._requestedTiles?.length>=24||!!(overview?.active&&overview.needed&&stats.numberOfPendingRequests>=12)
 }

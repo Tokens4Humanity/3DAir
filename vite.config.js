@@ -35,6 +35,9 @@ function installedModels(){
 }
 export default defineConfig(({mode})=>({
  define:{'import.meta.env.AIRCRAFT_FILES':JSON.stringify(installedModels())},
+ // The Earth worker starts on demand. Discover its imports at dev-server
+ // startup so Vite does not restart the first Open Scenery flight.
+ optimizeDeps:{include:['@mapbox/vector-tile','egm96-universal','pbf','pmtiles']},
  plugins:[flightRefresh(),licensePage(),trafficPlugin(loadEnv(mode,process.cwd(),['CESIUM_ION_TOKEN','CESIUM_PREVIEW','ADSB_LOL_KEY','ADSB_LOL_PLAN','MODEL_REQUESTS_DB'])),viteStaticCopy({targets:['Cesium.js','Assets','Widgets','Workers','ThirdParty'].map(name=>({src:'node_modules/cesium/Build/Cesium/'+name,dest:'cesium',rename:{stripBase:4}}))})],
  server:{fs:{deny:['.env','.env.*','**/.git/**','**/.local/**','**/assets/**','**/*.blend*','**/*.fbx','**/*.obj','**/.dev.vars*','**/*.gguf','**/*.pem','**/*.key']},watch:{ignored:['**/.local/**','**/assets/**']}},
  build:{chunkSizeWarningLimit:3200,rolldownOptions:{input:{index:'index.html',fleet:'fleet.html',requests:'requests.html',evaluation:'evaluation.html',license:creditsPage}}}

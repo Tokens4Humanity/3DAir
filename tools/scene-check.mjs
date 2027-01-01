@@ -18,7 +18,7 @@ try{
  page.on('console',e=>{if(e.text().startsWith('Sample '))log(e.text())})
  page.on('pageerror',err=>issues.push(err.message.split('?')[0].slice(0,128)))
  page.on('console',e=>{if(/rendering interrupted|Flight scene failed|Shader Error|GL_INVALID/i.test(e.text()))issues.push(e.text().split('?')[0].slice(0,130))})
- await page.goto('http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day',{waitUntil:'domcontentloaded'})
+ await page.goto('http://127.0.0.1:5183/?resolution=4k&replay=RPA5753&t=132&pause=1&sun=day',{waitUntil:'domcontentloaded'})
  await page.waitForFunction(()=>window.airQA?.active?.paused&&airQA.world?.last?.progress>=1&&airQA.world.overview.selected>0,null,{timeout:35000})
  // A single tilesLoaded frame can occur between successive refinements
  // of the overhead camera. Require a stable selection across five redraws.

@@ -336,7 +336,7 @@ export class Aircraft {
   if(this.house)this.painted=!!airline
  }
  resize(w,h,dpr){
-  this.renderer.setPixelRatio(dpr);this.renderer.setSize(w,h,false)
+  this.renderer.setDrawingBufferSize(w,h,dpr)
   this.camera.aspect=w/h;this.camera.updateProjectionMatrix()
  }
  illuminate(sun,clock=performance.now()){

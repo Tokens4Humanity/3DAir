@@ -1,4 +1,5 @@
 import {lookupRegistration,reconcileFlight} from './registry.mjs'
+import {canopyCacheControl,canopyCell,canopyQuery} from './canopy.mjs'
 import {roadCell} from './roads.mjs'
 import {localStations} from './observations.mjs'
 import {modelRequests} from './model-requests.mjs'
@@ -21,6 +22,17 @@ export function trafficPlugin(env){
    if(pathname==='/model-requests')return requests.handle(req,send)
    if(req.method!=='GET')return send({error:'Local browser only'},403)
    try{
+    if(pathname==='/canopy'){
+     const xy=canopyQuery(q)
+     if(!xy)return send({error:'Invalid cell'},400)
+     const controller=new AbortController()
+     res.once('close',()=>controller.abort())
+     const bytes=await canopyCell(...xy,{signal:controller.signal})
+     res.setHeader('content-type','application/octet-stream')
+     res.setHeader('cache-control',canopyCacheControl(bytes))
+     res.statusCode=bytes?200:204
+     return res.end(bytes)
+    }
     if(pathname==='/config'){
      const ion=q.get('map')==='1'?'':await browserToken(req.headers.host)
      return handle(pathname,q,data=>send({...data,ion}))

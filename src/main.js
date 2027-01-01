@@ -1,3 +1,6 @@
+import {closeSelect} from './select.js'
+import {readDisplay,saveDisplay,sceneryMode} from './flight-display.js'
+import {displayControls} from './display-controls.js'
 import {isPhone} from './device.js'
 import {studioURL,mapStudioURL} from './library-link.js'
 import {countFrame,openInfo} from './flight-stats.js'
@@ -15,6 +18,7 @@ const renderIcons=()=>createIcons({icons})
 renderIcons()
 const root=$('viewer'),query=$('query'),results=$('matches'),params=new URLSearchParams(location.search)
 const phone=isPhone(navigator)
+const display=readDisplay(params)
 if(phone)root.classList.add('phone')
 let initialView=(params.has('replay')||params.has('flight'))?readView(params):null
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
@@ -44,7 +48,7 @@ async function json(url){
  return v
 }
 const [config,library,example,codes,detailLibrary,tails,air]=await Promise.all([
- ...[phone?'/api/config?map=1':'/api/config','/data/catalog.json','/data/dal988.json','/data/airlines.json','/data/detail.json','/data/tails.json'].map(json),
+ ...['/api/config?map=1','/data/catalog.json','/data/dal988.json','/data/airlines.json','/data/detail.json','/data/tails.json'].map(json),
  phone?null:import('./air-mode.js')
 ])
 library.detail=detailLibrary;library.tails=tails
@@ -59,7 +63,7 @@ const recordings={
  UAL441:{name:'United 441',place:'Newark · Runway approach',type:'B763'}
 }
 const sound=air?new air.EngineAudio():null
-const world=air?new air.FlightWorld(config,toast,library):null
+let world=null,tiles=null
 if(import.meta.hot){
  import.meta.hot.on('3dair:source-updated',()=>console.info('3DAir kept this flight running. Refresh to load the latest local edits.'))
 }
@@ -68,6 +72,7 @@ const regions=[['New York',40.67,-73.82],['San Francisco',37.64,-122.22],['Atlan
 json('/data/places.json').then(d=>{places=d;atlas.setTowns(d.towns)}).catch(()=>{})
 const rows=()=>[...document.querySelectorAll('.drop')]
 const closeMenus=()=>{
+ closeSelect()
  rows().forEach(x=>x.hidden=true)
  query.setAttribute('aria-expanded','false');query.removeAttribute('aria-activedescendant');option=-1
 }
@@ -76,7 +81,167 @@ new ResizeObserver(([entry])=>root.style.setProperty('--card-height',entry.targe
 function toggleMenu(name){
  const open=$(name).hidden;closeMenus();$(name).hidden=!open
 }
-const tiles=air?new air.TilePanel(world,()=>active,viewURL,closeMenus):null
+const controls=air?displayControls(display,{
+ engine:changeEngine,
+ resolution(value){
+  display.resolution=value
+  saveDisplay('resolution',value)
+  if(world){
+   world.resolution=value
+   if(world.scene)world.size()
+  }
+  controls.sync(world)
+  if(active?.flying)viewURL()
+ },
+ scenery:changeScenery,
+ lighting(value){world.atmo.lighting=value;viewURL()},
+ edge(value){world.fullEdges=value==='4';saveDisplay('edges',value);world.replayFrames.reset()}
+}):null
+const tileActivity=()=>world.engine==='open'||world.mode==='photo'
+async function ionToken(){
+ if(!config.ion)config.ion=(await json('/api/config')).ion
+ return config.ion
+}
+function releaseWorld(){
+ if(!world)return
+ tiles?.destroy()
+ world.destroy()
+ world=tiles=null
+}
+async function prepareWorld(a){
+ const {engine}=display
+ const [Renderer,ion]=await Promise.all([air.renderer(engine),engine==='cesium'?ionToken().catch(()=>''):''])
+ if(active!==a)return
+ if(!ion&&engine==='cesium'){
+  display.engine='open';display.mode='terrain'
+  a.fallback='Cesium ion unavailable. Showing Open Scenery.'
+  return prepareWorld(a)
+ }
+ if(world?.engine!==engine||world?.lost){
+  releaseWorld()
+  const next=world=new Renderer({...config,ion,resolution:display.resolution},toast,library,{
+   current:()=>active,interrupted:()=>{if(world===next)interrupted()}
+  })
+  next.onScenery=(value,reason)=>{
+   if(world!==next||!active)return
+   display.mode=value
+   controls.sync(next)
+   $('activityChoice').hidden=!tileActivity()
+   // A rejected ion endpoint can resolve before the map has finished
+   // zooming. Keep the reason until the flight is actually on screen.
+   if(reason){
+    if(active.flying&&!active.switching)toast(reason)
+    else active.fallback=reason
+   }
+   if(active.flying&&!active.switching)viewURL()
+  }
+  tiles=new air.TilePanel(next,()=>active,viewURL,closeMenus)
+ }else world.config.ion=ion
+ world.replay=!!a.replay
+ world.mode=display.mode
+ root.classList.toggle('open-engine',engine==='open')
+ controls.sync(world)
+}
+function attachFlight(a){
+ $('paint').previousElementSibling.textContent=world.aircraft.house?'3DAir livery':'Aircraft paint'
+ $('paint').checked=world.aircraft.painted;$('paint').disabled=!world.aircraft.hasPaint
+ $('activityChoice').hidden=!tileActivity()
+ if(world.activity&&!tileActivity())tiles.setOpen(false)
+ controls.sync(world)
+ sound.attach(world.aircraft,a.id)
+}
+async function changeEngine(engine){
+ const a=active
+ if(a?.switching||a&&!a.flying||world?.lost&&a){controls.sync(world);return}
+ const previous={...display}
+ display.engine=engine;display.mode=sceneryMode(engine)
+ controls.sync(world)
+ if(!a){
+  releaseWorld()
+  saveDisplay('engine',engine)
+  return
+ }
+ // Keep the live track (including its interpolation history) and replay
+ // clock. The previous renderer and its tile queues must stop before the
+ // next one starts. Do not select or record another flight.
+ const view=readView(encodeView(a,world))
+ view.cam={...world.target}
+ const transfer=world.transfer,activity=!!world.activity
+ a.switching=previous
+ closeMenus()
+ setSwitching(true)
+ sound.detach()
+ toast('Switching scenery…',0)
+ const valid=()=>active===a
+ try{
+  await holdFlight(a)
+  if(!valid())return
+  await prepareWorld(a)
+  if(!valid())return
+  view.scenery=display.mode
+  const loaded=await world.load(a.sample(),a.id,transfer,view,{sample:a.sample,valid,minimal:true})
+  if(!valid())return
+  if(!loaded)throw Error('Aircraft unavailable')
+  world.draw(a.sample(),1)
+  attachFlight(a)
+  a.switching=false
+  setSwitching(false)
+  a.progress=1;a.cameraTime=performance.now();a.framesAt=null
+  if(a.replay)a.start=a.cameraTime-a.ms
+  if(!a.replay)world.nearby.reports(atlas.records(),a.sample())
+  if(activity&&tileActivity())tiles.setOpen(true)
+  if(world.engine===engine)saveDisplay('engine',engine)
+  viewURL()
+  updateCard(a.sample())
+  $('orbit').focus({preventScroll:true})
+  toast(a.fallback||'')
+  a.fallback=null
+ }catch{
+  if(valid()){back();toast('Could not switch the 3D view. Try another engine.')}
+ }
+}
+// Keep the last composited flight (including the visible credits) on screen
+// while the browser releases the old WebGL contexts. Never read pixels back
+// into JS or keep a second copy of the ground renderer running.
+async function holdFlight(a){
+ const cover=()=>{if(active===a)root.classList.add('switching')}
+ if(!document.startViewTransition||document.hidden)return cover()
+ try{
+  root.classList.add('handoff')
+  const frame=a.handoff=document.startViewTransition(cover)
+  frame.ready.catch(()=>{}) // A resize or the Map button can skip the transition.
+  await frame.updateCallbackDone
+ }catch{cover()}
+}
+function setSwitching(value){
+ if(!value){
+  active.handoff?.skipTransition()
+  active.handoff=null
+  root.classList.remove('switching','handoff')
+ }
+ for(const id of ['flightTools','card','orbit','overview','restoreOverview','tileActivity'])$(id).inert=value
+}
+async function changeScenery(mode){
+ const w=world,a=active
+ if(!a?.flying||a.switching||w?.engine!=='cesium')return
+ const panel=!!w.activity
+ const button=$('scenery')
+ button.disabled=true
+ toast('Loading scenery…',0)
+ try{
+  if(panel)tiles.setOpen(false)
+  await w.scenery(mode)
+  if(active!==a||w!==world||a.switching)return
+  toast('')
+ }catch{
+  if(active!==a||w!==world||a.switching)return
+  controls.sync(w)
+  toast('Could not load that layer. Keeping the current scenery.')
+ }finally{
+  button.disabled=false
+  if(active===a&&w===world&&!a.switching&&panel&&tileActivity())tiles.setOpen(true)
+ }
+}
 function schedule(delay=config.refresh){
  clearTimeout(timer)
  if(!document.hidden&&!active?.replay)timer=setTimeout(refresh,Math.max(delay,resumeAt-Date.now()))
@@ -95,7 +260,7 @@ async function refresh(){
    const received=Date.now()
    prev.lastRequest=received-start
    if(acceptFollow(prev,data,received))prev.ageAtReceipt=received-prev.track.current.at
-   if(world&&url.startsWith('/api/traffic?')){
+   if(world?.nearby&&url.startsWith('/api/traffic?')){
     world.nearby.reports(flights,prev.track.sample())
     prev.receivedTraffic=true
    }
@@ -234,7 +399,7 @@ shortScreen.addEventListener('change',e=>{
 })
 $('inspect').onclick=()=>{closeMenus();world.inspect();$('orbit').focus()}
 function viewURL(){
- if(!active||(!phone&&!active.flying))return null
+ if(!active||active.switching||(!phone&&!active.flying))return null
  const url=new URL(location.pathname,location.origin)
  url.search=(phone?flightParams(active):encodeView(active,world)).toString()
  if(world?.activity)url.searchParams.set('tiles',world.globeOnly?'globe':'1')
@@ -263,18 +428,19 @@ document.querySelectorAll('[data-camera]').forEach(x=>x.onclick=()=>{world.pose(
 $('paint').onchange=async e=>{
  const flight=active
  if(!flight?.flying)return
+ if(world.lost){e.target.checked=world.aircraft.painted;return}
+ const target=world
  world.aircraft.toggle(e.target.checked)
  const label='Loading '+flight.id.name+'…'
  const notice=setTimeout(()=>{if(active===flight)toast(label,0)},220)
  try{
-  if(await world.prepareAircraft()&&active===flight)updateCard(flight.sample())
- }catch{if(active===flight)interrupted()}
+  if(await world.prepareAircraft()&&active===flight&&world===target&&!flight.switching)updateCard(flight.sample())
+ }catch{if(active===flight&&world===target&&!target.lost)interrupted()}
  finally{
   clearTimeout(notice)
   if(active===flight&&$('message').textContent===label)toast('')
  }
 }
-$('lighting').onchange=e=>world.atmo.lighting=e.target.value
 $('clouds').onchange=e=>world.atmo.enabled=e.target.checked
 $('water').onchange=e=>world.atmo.water.enabled=e.target.checked
 $('names3d').onchange=e=>world.names.enabled=e.target.checked
@@ -283,21 +449,17 @@ $('nearby').onchange=e=>{
  if(!e.target.checked)world.nearby.clear()
  else if(active&&!active.replay)world.nearby.reports(atlas.records(),active.sample())
 }
-$('quality').onchange=e=>{world.quality=e.target.checked;world.size()}
-$('scenery').onchange=async e=>{
- const newMode=e.target.value,old=world.mode
- toast('Loading scenery…',0)
- try{await world.scenery(newMode);toast('')}catch{world.mode=old;e.target.value=old;toast('Could not load that layer. Keeping the current scenery.')}
- $('activityChoice').hidden=world.mode!=='photo'
-}
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('.drop,#searchBox,#flightTools,#regions'))closeMenus()})
+document.addEventListener('pointerdown',e=>{
+ if(!e.target.closest('.select-panel,.drop,#searchBox,#flightTools,#regions'))closeMenus()
+})
 $('orbit').addEventListener('click',()=>{if(root.classList.contains('hiddenUI')){root.classList.remove('hiddenUI');toast('')}})
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){clearTimeout(timer);if(active)active.framesAt=null}
+ if(document.hidden){clearTimeout(timer);if(active){world?.suspend?.();active.framesAt=null}}
  else if(!active?.replay)schedule(180)
 })
 document.addEventListener('keydown',e=>{
  if($('info').open)return
+ if(active?.switching){if(e.key==='Escape')back();return}
  if(world?.globeOnly&&e.key!=='Escape')return
  if(e.key==='Escape'){
   if(rows().some(t=>!t.hidden)){closeMenus();query.blur()}
@@ -309,13 +471,13 @@ document.addEventListener('keydown',e=>{
  else if(active?.flying&&['t','o'].includes(e.key.toLowerCase())&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.target.closest('input:not([type=range],[type=checkbox]),select,textarea,[contenteditable]')){
   e.preventDefault();closeMenus();root.classList.remove('hiddenUI')
   if(e.key.toLowerCase()==='o')world.overview?.setOpen(!world.overview.active)
-  else if(world.mode==='photo')$('showActivity').click()
+  else if(tileActivity())$('showActivity').click()
   else toast('Tile activity is available with Google 3D scenery.')
  }
  else if(!active&&e.key==='/'&&document.activeElement!==query){e.preventDefault();query.focus()}
 })
 function currentReplay(a){
- if(!a.paused&&(a.flying||phone))a.ms=Math.min(a.duration,performance.now()-a.start)
+ if(!a.paused&&!a.switching&&!world?.lost&&(a.flying||phone))a.ms=Math.min(a.duration,performance.now()-a.start)
  if(a.ms>=a.duration&&!a.paused){a.paused=true;pauseIcon();if(phone)viewURL()}
  return replayAt(a.replay,a.ms)
 }
@@ -440,8 +602,8 @@ async function select(f,points=null,startMs=0){
  const same=points?null:atlas.track(f.id)
  if(same)same.update(f)
  const initial=initialView;initialView=null
- const trial=!phone&&initial?.scenery==='photo'&&params.get('tiles')==='globe'
- if(tiles&&initial?.scenery==='photo'&&(trial||params.get('tiles')==='1'))tiles.setOpen(true,trial)
+ const testTiles=!phone&&initial&&(display.engine==='open'||display.mode==='photo')
+ const trial=testTiles&&params.get('tiles')==='globe'
  // Restoring an existing Air tab, including a local development refresh,
  // should resume directly at aircraft level.
  const minimal=trial||reducedMotion.matches||!!initial&&performance.getEntriesByType('navigation')[0]?.type==='reload'
@@ -451,7 +613,7 @@ async function select(f,points=null,startMs=0){
   if(phone)return a.track.sample()
   // Only constrain prediction with terrain sampled at the reported fix,
   // never at a different location reached by a previous projection.
-  a.track.ground=interpolateElevation(world.probe?.surface,a.track.current)??a.track.ground
+  a.track.ground=interpolateElevation(world?.probe?.surface,a.track.current)??a.track.ground
   return a.track.sample()
  }
  if(import.meta.hot)import.meta.hot.send('3dair:flight',true)
@@ -493,25 +655,26 @@ async function select(f,points=null,startMs=0){
   viewURL()
   return
  }
- const notice=setTimeout(()=>{if(valid())toast(world.aircraft?.body&&!world.aircraft.preparing?'Preparing 3D terrain…':'Loading '+id.name+'…',0)},2400)
+ const notice=setTimeout(()=>{if(valid())toast(world?.aircraft?.body&&!world.aircraft.preparing?'Preparing 3D terrain…':'Loading '+id.name+'…',0)},2400)
  try{
-  world.replay=!!points
   const transfer=atlas.transfer(f)
-  const load=world.load(f,id,transfer,initial,{sample:a.sample,valid,minimal,onModel:chosen=>{
-   a.id=chosen
-   recordSelection(a,true)
-  }})
+  const load=prepareWorld(a).then(()=>{
+   if(!valid())return
+   if(initial)initial.scenery=display.mode
+   if(testTiles&&(trial||params.get('tiles')==='1'))tiles.setOpen(true,trial)
+   return world.load(f,id,transfer,initial,{sample:a.sample,valid,minimal,onModel:chosen=>{
+    a.id=chosen
+    recordSelection(a,true)
+   }})
+  })
   const fly=atlas.approach(a.sample,valid,minimal?0:1750,transfer).then(()=>{a.centered=true})
-  await Promise.all([load,fly])
+  const [loaded]=await Promise.all([load,fly])
   if(!valid())return
-  clearTimeout(notice);toast('')
+  if(!loaded)throw Error('Aircraft exterior unavailable')
+  clearTimeout(notice);toast(a.fallback||'');a.fallback=null
   if(!points&&!a.receivedTraffic)world.nearby.reports(atlas.records(),a.sample())
-  $('paint').previousElementSibling.textContent=world.aircraft.house?'3DAir livery':'Aircraft paint'
-  $('paint').checked=world.aircraft.painted;$('paint').disabled=!world.aircraft.hasPaint
-  $('activityChoice').hidden=world.mode!=='photo'
-  if(world.globeOnly&&world.mode!=='photo')tiles.setOpen(false)
+  attachFlight(a)
   world.draw(a.sample(),minimal?1:0)
-  sound.attach(world.aircraft,a.id)
   atlas.marker(world.last)
   root.classList.add('follow');if(!world.globeOnly)$('orbit').focus()
   a.flying=performance.now();a.start=a.flying-a.ms
@@ -520,7 +683,7 @@ async function select(f,points=null,startMs=0){
   updateCard(a.sample())
   setTimeout(()=>{if(valid())atlas.pause()},650)
  }catch(e){if(valid()){
-  console.warn('Flight scene failed',id.key,e?.message?.split('?')[0])
+  console.warn('Flight scene failed',id.key)
   const detail=String(e?.message||'')
   if(detail==='Aircraft exterior unavailable')recordSelection(a,false,true)
   const reason=detail.startsWith('Set the local')?detail:
@@ -537,7 +700,8 @@ function back(){
  if(!active)return
  recordSelection(active)
  sound?.detach()
- const {origin,track,replay}=active
+ const {origin,track,replay,switching}=active
+ setSwitching(false)
  if(!replay)atlas.retain(track)
  active=null;requestId++;initialView=null
  if(world?.activity)tiles.setOpen(false)
@@ -548,14 +712,19 @@ function back(){
  $('back').hidden=true;$('flightInfo').textContent=''
  atlas.restore(origin.center,origin.zoom)
  schedule(300)
- world?.cancel()
+ if(switching){
+  // A cancelled or failed switch must not finish initializing WebGL on
+  // the map or leave a choice that was never saved in the picker.
+  releaseWorld()
+  Object.assign(display,switching)
+  controls.sync()
+ }else world?.cancel()
 }
 $('back').onclick=back
 function interrupted(){
  if(!active)return
  back();toast('3D rendering interrupted.')
 }
-$('airframe').addEventListener('webglcontextlost',interrupted)
 let lastUpdate=0,lastDraw=0
 function frame(now){
  requestAnimationFrame(frame)
@@ -578,6 +747,7 @@ function frame(now){
    atlas.redraw(Date.now())
   }
   if(active?.flying){
+   if(active.switching||world?.lost){sound.update({level:0});return}
    const a=active,f=a.sample()
    // A GPU stall should not skip a whole section of the descent. Only the
    // camera eases through the gap. Aircraft positions keep their own clock.
@@ -587,7 +757,14 @@ function frame(now){
    }
    const t=a.progress
    if(world.activity?.hold&&!a.paused)tiles.resume()
-   world.draw(f,t,!a.paused&&f.gs>0&&(a.replay||!a.track.held()),a.paused)
+   try{
+    world.draw(f,t,!a.paused&&f.gs>0&&(a.replay||!a.track.held()),a.paused)
+   }catch(error){
+    if(!a.firstRestoredFrame)throw error
+    interrupted()
+    return
+   }
+   a.firstRestoredFrame=false
    if(world.activity)tiles.refresh(now)
    if(world.scene.requestRenderMode){a.framesAt=undefined;a.fps=undefined}
    else countFrame(a,now)
@@ -607,8 +784,7 @@ function frame(now){
  }finally{working=false}
 }
 requestAnimationFrame(frame)
-if(import.meta.env.DEV)window.airQA={atlas,world,sound,select,replay,back,get active(){return active}}
+if(import.meta.env.DEV)window.airQA={atlas,get world(){return world},sound,select,replay,back,get active(){return active}}
 if(Object.hasOwn(recordings,params.get('replay')))replay(params.get('replay'),params.get('t'))
 else if(params.get('flight')?.match(/^[A-Za-z0-9~-]{3,10}$/))globalLookup(flightTerm(params.get('flight'),codes,{link:true})).finally(()=>{if(!active){initialView=null;refresh()}})
 else refresh()
-if(air)setTimeout(()=>air.prepareCesium().catch(()=>{}),500)

@@ -48,6 +48,10 @@
    <button class="about"><i data-lucide="info"></i>Data and attribution</button>
   </div>
  </section>
+ <div class="hud glass map-only" id="displayControls" role="group" aria-label="Flight view" hidden>
+  <button id="engine" type="button"><i data-lucide="layers"></i><span></span><i data-lucide="chevron-down"></i></button>
+  <button id="resolution" type="button"><span></span><i data-lucide="chevron-down"></i></button>
+ </div>
  <div class="hud glass stack map-only" id="mapButtons">
   <button class="icon" id="plus" aria-label="Zoom in" title="Zoom in"><i data-lucide="plus"></i></button>
   <button class="icon" id="minus" aria-label="Zoom out" title="Zoom out"><i data-lucide="minus"></i></button>
@@ -83,18 +87,19 @@
   <button id="clean"><i data-lucide="eye-off"></i>Hide controls <small>H</small></button>
  </div>
  <div id="sceneSettings" class="hud glass drop" hidden>
-  <label><span>Scenery</span><select id="scenery"><option value="photo">Google 3D</option><option value="terrain">Terrain + buildings</option></select></label>
-  <label><span>Sunlight</span><select id="lighting"><option value="local">Flight time</option><option value="day">Daylight</option><option value="golden">Golden hour</option><option value="night">Night</option></select></label>
+  <label><span>Engine</span><button id="flightEngine" type="button"><span></span><i data-lucide="chevron-down"></i></button></label>
+  <label><span>Resolution</span><button id="flightResolution" type="button"><span></span><i data-lucide="chevron-down"></i></button></label>
+  <label id="sceneryChoice"><span>Scenery</span><button id="scenery" type="button"><span></span><i data-lucide="chevron-down"></i></button></label>
+  <label><span>Sunlight</span><button id="lighting" type="button"><span></span><i data-lucide="chevron-down"></i></button></label>
   <label><span>Volume</span><input id="engineVolume" type="range" min="0" max="100" step="1" value="38"/></label>
   <label><span>Aircraft paint</span><input type="checkbox" id="paint" checked/></label>
   <label><span>Estimated clouds</span><input type="checkbox" id="clouds" checked/></label>
   <label><span>Water reflections</span><input type="checkbox" id="water" checked/></label>
   <label id="trafficChoice"><span>Nearby aircraft</span><input type="checkbox" id="nearby" checked/></label>
   <label title="Toggle the overhead view (O)"><span>360° overhead view</span><input type="checkbox" id="showOverview" aria-controls="overview" aria-keyshortcuts="O" checked/></label>
-  <label id="activityChoice" title="Inspect Google 3D tile reuse (T)"><span>Tile activity</span><input type="checkbox" id="showActivity" aria-controls="tileActivity" aria-keyshortcuts="T"/></label>
+  <label id="activityChoice" title="Inspect visible tile reuse (T)"><span>Tile activity</span><input type="checkbox" id="showActivity" aria-controls="tileActivity" aria-keyshortcuts="T"/></label>
   <label><span>Names and distances</span><input type="checkbox" id="names3d"/></label>
-  <label><span>4K rendering</span><input type="checkbox" id="quality" checked/></label>
-  <label title="Auto keeps 4× at native resolution and on paused flights. With a supersampled image in motion it uses FXAA alone on terrain."><span>Terrain edges</span><select id="edges"><option value="auto">Auto</option><option value="4">Always 4×</option></select></label>
+  <label title="Auto keeps 4× at native resolution and on paused flights. With a supersampled image in motion it uses FXAA alone on terrain."><span>Terrain edges</span><button id="edges" type="button"><span></span><i data-lucide="chevron-down"></i></button></label>
   <button class="about"><i data-lucide="info"></i>Flight data and credits</button>
  </div>
  <button class="hud glass" id="restoreOverview" aria-label="Show 360° overhead view" aria-controls="overview" aria-keyshortcuts="O" title="Show overhead view (O)" hidden><i data-lucide="globe"></i>360°</button>
@@ -147,7 +152,8 @@
   </details>
   <p id="flightInfo"></p>
   <p>Data from <a href="https://www.adsb.lol/docs/open-data/api" target="_blank">adsb.lol</a> under <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank">ODbL 1.0</a>. Each map request covers up to 250 nautical miles. Air mode follows the selected transponder and checks more often near the ground. Estimates stop after at most 35 seconds. On short final the view can trail by one report while it moves between observed positions. A ground report confirms the aircraft is on the surface. Speed and track can remain those of the last report.</p>
-  <p>Mean sea level (MSL) estimates use GPS height above the WGS84 ellipsoid and the EGM96 geoid. Pressure altitude is shown when GPS height is unavailable. Cesium World Terrain and <a href="https://ourairports.com/data/" target="_blank">OurAirports</a> runway data help estimate clearance. The displayed altitude is independent of the camera’s ground limit. Heading, bank, pitch, gear and flaps may be inferred. For visualization only.</p>
+  <p>Mean sea level (MSL) estimates use GPS height above the WGS84 ellipsoid and the EGM96 geoid. Pressure altitude is shown when GPS height is unavailable. Cesium World Terrain or Mapterhorn elevation data and <a href="https://ourairports.com/data/" target="_blank">OurAirports</a> runway data help estimate clearance. The displayed altitude is independent of the camera’s ground limit. Heading, bank, pitch, gear and flaps may be inferred. For visualization only.</p>
+  <p>Open Scenery uses <a href="https://mapterhorn.com/attribution/" target="_blank">Mapterhorn</a> elevation, regional aerial surveys and map features. Some building heights and roofs are estimates. Choose Cesium ion (Full) for Google Photorealistic 3D Tiles.</p>
   <p>Aircraft metadata, airline codes and possible routes from <a href="https://www.adsbdb.com/" target="_blank">adsbdb</a>. A route is a historical callsign match checked against the track. It can change between flights. Paint follows the inferred operating airline. Some schemes and painted registrations are historical. The model may differ in engines, wing tips or configuration. Family substitutes are labeled.</p>
   <p><a href="/license.html" target="_blank" rel="noopener">License by aircraft and paint</a> · <a href="https://github.com/Flightradar24/fr24-3d-models" target="_blank">FlightGear aircraft via Flightradar24</a> and <a href="https://github.com/FGMEMBERS" target="_blank">FGMEMBERS paints</a>, adapted for 3DAir. <a href="/models/GPL-2.0.txt" target="_blank">GPLv2</a> · <a href="/models/GPL-3.0.txt" target="_blank">GPLv3</a> · <a href="/data/catalog.json" target="_blank">Source index</a> · <a href="/marks/credits.json" target="_blank">Airline artwork</a></p>
   <p>Detailed exteriors and airline paint adapted from <a href="https://github.com/LiveSFO/fleet-source/releases/tag/index-2026-12-25" target="_blank">LiveSFO and FlightGear</a>. <a href="/fleet/credits.json" target="_blank">Model, artist and photo credits</a></p>
