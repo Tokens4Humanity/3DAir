@@ -40,7 +40,9 @@ export class ReplayFrames{
   // must not resubmit a full city at the display refresh rate.
   if(open)next.push(s.pending,s.failed,s.processing,s.held,s.settled,o?.active&&o.settled)
   const interval=s.processing?90:s.failed&&!s.pending?1000:190
-  const changed=exterior||!unchanged(this.ground,next)||!!busy&&now-this.lastDraw>=interval
+  // A parent can cover a failed tile. Sleep until the next retry even if coverage is complete.
+  const retry=open&&s.failed>0&&!s.held&&!w.activity?.hold&&now>=s.retryAt
+  const changed=exterior||retry||!unchanged(this.ground,next)||!!busy&&now-this.lastDraw>=interval
   if(changed)this.lastDraw=now
   this.ground=next
   return changed

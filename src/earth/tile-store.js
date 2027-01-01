@@ -15,6 +15,8 @@ export class TileStore{
  }
  get(tile){return this.resident.get(tile)}
  get pending(){return this.active.size+this.queue.length}
+ // All failures use the same cooldown on a monotonic clock. The oldest expires first.
+ get retryAt(){return this.failed.values().next().value??Infinity}
  request(candidates,hold,now=performance.now()){
   const wanted=new Set(candidates)
   for(const [tile,job] of this.active)if(!wanted.has(tile))job.abort()

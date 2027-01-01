@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {ReplayFrames} from '../src/render-demand.js'
+import {OpenSurface} from '../src/earth/open.js'
+import {localFrame,viewInSpace} from '../src/earth/geodesy.js'
+import {PerspectiveCamera} from 'three'
 import {TurnWindow,burstCapable,wantsBurst} from '../src/visible-requests.js'
 
 test('the frozen exterior wakes for pose, time, paint, focus, sunlight, rig and size changes',()=>{
@@ -159,4 +162,53 @@ test('a paused open scene sleeps between network events but still drains GPU wor
  assert.ok(draw(1950))
  assert.equal(draw(2150),false)
  assert.equal(draw(31000),false)
+})
+
+test('a paused memory-only preview waits for release even after a failed tile expires',()=>{
+ const frames=new ReplayFrames(),w=fixture()
+ w.mode='terrain'
+ Object.assign(w.surface,{kind:'terrain',failed:1,retryAt:15000,held:true})
+ w.activity={hold:true}
+ assert.ok(frames.drawGround(w,1,false,0))
+ assert.equal(frames.drawGround(w,1,false,15000),false)
+ assert.equal(frames.drawGround(w,1,false,30000),false)
+ w.activity.hold=false
+ assert.ok(frames.drawGround(w,1,false,30001))
+})
+
+test('a paused flight keeps its parent image and wakes once to retry finer tiles',async t=>{
+ const frames=new ReplayFrames(),w=fixture()
+ const frame=localFrame({lat:39.4,lon:-106.1},9700)
+ const camera=new PerspectiveCamera(33,16/9,.5,160000)
+ camera.lookAt(0,-1,.01)
+ const view=viewInSpace(camera,frame)
+ let outage=true,reads=0
+ w.mode='terrain'
+ w.overview.active=false
+ const surface=w.surface=new OpenSurface({request:async(kind,tile)=>{
+  reads++
+  if(outage&&tile.z>=11)throw Error('Missing image')
+  return {image:{width:512,height:512,close(){}},source:'mapterhorn',crop:[0,0,1],
+   positions:new Float32Array(9),indices:new Uint16Array(3),uv:new Float32Array(6),center:frame.center}
+ }})
+ t.after(()=>surface.dispose())
+ const draw=async now=>{
+  if(!frames.drawGround(w,1,false,now))return false
+  surface.update({frame,view,ground:3000,agl:6700,height:720,budget:1e9,progress:1,now})
+  await new Promise(resolve=>setImmediate(resolve))
+  return true
+ }
+ for(let i=0;i<6;i++)await draw(0)
+ assert.ok(surface.covered&&surface.settled&&surface.failed)
+ assert.ok(surface.selection.length&&surface.selection.every(tile=>tile.z===10))
+ outage=false
+ const count=reads
+ for(const now of [100,1000,14999])assert.equal(await draw(now),false)
+ assert.equal(reads,count)
+ assert.ok(await draw(15000),'the cooldown expired with the camera still paused')
+ assert.ok(surface.covered&&reads>count)
+ await draw(15016)
+ assert.ok(surface.settled&&surface.selection.every(tile=>tile.z>=13))
+ assert.equal(surface.failed,0)
+ assert.equal(await draw(31000),false)
 })

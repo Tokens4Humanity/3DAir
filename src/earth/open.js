@@ -128,6 +128,7 @@ export class OpenSurface{
  get queued(){return this.land.queue.length+this.city.queue.length+this.trees.queue.length}
  get pending(){return this.land.pending+this.city.pending+this.trees.pending+this.processing}
  get failed(){return this.land.failed.size+this.city.failed.size+this.trees.failed.size}
+ get retryAt(){return Math.min(this.land.retryAt,this.city.retryAt,this.trees.retryAt)}
  get memoryBytes(){return Math.round(this.partial.bytes+this.land.bytes+this.city.bytes+this.trees.bytes+this.roofs.bytes+this.bridges.bytes+this.shadows.bytes+this.skyline.bytes)}
  get received(){return this.service.received}
  get settled(){return !this.pending&&(this.covered||this.held)}
