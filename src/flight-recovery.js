@@ -33,6 +33,8 @@ export class FlightRecovery{
   this.cancel()
   const {flight}=job
   if(this.current()!==flight)return
+  // Shader preparation can succeed before the first render target is rebuilt.
+  flight.firstRestoredFrame=true
   flight.cameraTime=performance.now()
   if(flight.replay)flight.start=flight.cameraTime-flight.ms
   return true

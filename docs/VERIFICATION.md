@@ -541,8 +541,8 @@ A separate narrow touch viewport (`--narrow`) exercises tablet controls and requ
 A small viewport alone should never select phone mode.
 
 Run `node tools/flight-recovery-qa.mjs` to force WebGL loss on the Newark replay.
-Check the paused camera, two losses during playback, leaving while programs compile, a loss during entry, a failed preparation and a late restoration after the timeout.
-The test uses recorded traffic and controls selected preparation results to exercise the failure paths.
+Check the paused camera, two losses during playback, leaving while programs compile, a loss during entry, a failed preparation, a failed first frame and a late restoration after the timeout.
+The test uses recorded traffic and simulates failures in aircraft preparation and the first draw after restoration.
 
 The following additional checks cover tracking, aircraft and other rendering scenarios.
 Some need the optional source inputs or a local archive of regional observations.

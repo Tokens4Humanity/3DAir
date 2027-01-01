@@ -584,7 +584,14 @@ function frame(now){
    }
    const t=a.progress
    if(world.activity?.hold&&!a.paused)tiles.resume()
-   world.draw(f,t,!a.paused&&f.gs>0&&(a.replay||!a.track.held()),a.paused)
+   try{
+    world.draw(f,t,!a.paused&&f.gs>0&&(a.replay||!a.track.held()),a.paused)
+   }catch(error){
+    if(!a.firstRestoredFrame)throw error
+    interrupted()
+    return
+   }
+   a.firstRestoredFrame=false
    if(world.activity)tiles.refresh(now)
    if(world.scene.requestRenderMode){a.framesAt=undefined;a.fps=undefined}
    else countFrame(a,now)

@@ -1,5 +1,5 @@
 // Exercise the shared WebGL context on a local dev server. The map uses
-// recorded traffic. Only the failure and race cases replace a readiness result.
+// recorded traffic. Failure and race cases interrupt preparation or the first draw.
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import {flightBrowser,local,qaFolder} from './flight-browser.mjs'
@@ -109,6 +109,22 @@ try{
  await restore()
  await onMap(true)
  console.log('Failed preparation returned to the map')
+
+ await load()
+ await lost()
+ await page.evaluate(()=>{
+  const s=airQA.world.scene,draw=s.draw
+  s.draw=function(){
+   s.draw=draw
+   window.triedFrame=true
+   throw Error('Simulated render target failure')
+  }
+ })
+ await restore()
+ await page.waitForFunction(()=>window.triedFrame)
+ assert.ok(await page.evaluate(()=>!airQA.active),'failed first frame left the flight open')
+ await onMap(true)
+ console.log('Failed first restored frame returned to the map')
 
  await load()
  await lost()

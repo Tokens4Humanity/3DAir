@@ -464,11 +464,9 @@ Each step leaves the previous viewer available until the replacement is usable.
 4. Offer buildings, municipal photographs, canopy, shadows and fitted objects as independently reviewable layers with their attribution and fallback checks.
 5. Test direct Google 3D with an authorized configuration. Decide on the default and any accepted visual losses before removing the old runtime, preview route and hosting setup together.
 
-**Measured here.** The separate `shaders-without-freeze` work also touches flight startup, shadows, the inset and nearby aircraft.
-This proposal leaves `aircraft.js`, `finish.js`, `hangar.js` and `studio-shadow.js` untouched.
-
-**Idea to test.** Prepare the selected paint and mechanisms on the shared renderer before the first draw.
-Keep the selection ticket and reject late completions.
-Preserve the flight through context loss, rebuild the render targets, warm their shaders again and invalidate the paused frame.
-Repeat the selection, close zoom, loss and return checks after joining the branches.
-This proposal makes no decision about landing either branch.
+**Measured here.** The [aircraft startup changes from #17](https://github.com/Tokens4Humanity/3DAir/pull/17) reached `main` through [#22](https://github.com/Tokens4Humanity/3DAir/pull/22).
+The shared renderer uses the same program preparation for the exterior, shadows, overhead marker and nearby aircraft.
+The measurements above predate that integration.
+The [recovery check](../tools/flight-recovery-qa.mjs) covers an open replay and an interrupted entry.
+An open flight keeps its camera and replay position while the renderer recovers.
+An interruption during entry, a failed recovery or a 15-second timeout returns the viewer to the map.
