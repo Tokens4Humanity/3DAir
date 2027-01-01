@@ -1,7 +1,7 @@
 // Production entry point. Workers Static Assets serves matching files before
 // this handler except for /api/*. No wildcard browser fallback for missing data.
 import traffic from './traffic.mjs'
-import {canopyCell,canopyQuery} from '../server/canopy.mjs'
+import {canopyCacheControl,canopyCell,canopyQuery} from '../server/canopy.mjs'
 import {roadCell} from '../server/roads.mjs'
 import {localStations} from '../server/observations.mjs'
 import {validEntry,updateEntry,listEntries} from '../server/request-entry.mjs'
@@ -79,7 +79,7 @@ async function api(request,env,url){
   if(!xy)return error('Invalid cell',400)
   const bytes=await canopyCell(...xy,{isolated:true,signal:request.signal})
   return new Response(bytes,{status:bytes?200:204,headers:{
-   'content-type':'application/octet-stream','cache-control':'private, no-store','x-content-type-options':'nosniff'
+   'content-type':'application/octet-stream','cache-control':canopyCacheControl(bytes),'x-content-type-options':'nosniff'
   }})
  }
  if(pathname==='/api/roads'){

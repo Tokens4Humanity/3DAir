@@ -84,7 +84,10 @@ It does not ship a scenery archive.
   Accessed 31 December 2026 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
   The server reads an overview of the published height estimates in the global CHMv2 collection on AWS Open Data.
   It reads a bounded directory and one compressed height block per requested level 14 cell.
-  It keeps directory entries in memory and never saves the height rasters.
+  The server keeps successful directory reads in memory and never saves the height rasters.
+  [CC BY 4.0, sections 2 and 3](https://creativecommons.org/licenses/by/4.0/legalcode.en) allow copying with attribution.
+  As with roads, the viewer allows a browser to reuse a successful height block in its private HTTP cache for one day.
+  Empty responses and errors carry `no-store`.
   The [model paper](https://arxiv.org/abs/2603.06382) describes how these estimates were made.
   Individual crowns, colours and trunks in the viewer are illustrative.
   This layer can miss isolated trees or disagree with the age of the aerial photograph.

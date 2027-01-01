@@ -182,7 +182,7 @@ These are same-origin requests made by the viewer, not a hosted third-party API.
 | `GET /api/details?q=A9178D&call=UAL441` | Aircraft details and an optional callsign-based route estimate. No live position guarantee. |
 | `GET /api/airframe?q=A9178D&reg=N685UA&call=UAL441` | US registry cross-check when the technical index is installed. Supply the actual matching A-prefixed hex and N-number. A mismatch can return no plane. Callsign is optional. |
 | `GET /api/stations?lat=40.71&lon=-74.01` | Nearby weather observations. |
-| `GET /api/canopy?x=4821&y=6146` | Optional level 14 canopy heights for a visible cell. Integer x and y in 0…16383. Deflate-compressed 512 by 512 byte samples in metres, or HTTP 204 outside coverage. |
+| `GET /api/canopy?x=4821&y=6146` | Optional level 14 canopy heights for a visible cell. Integer x and y in 0…16383. Deflate-compressed 512 by 512 byte samples in metres. The private browser cache may reuse a 200 for one day. A 204 outside coverage or an error must not be stored. |
 | `GET /api/roads?x=603&y=770` | Compressed road cell, integer x and y in 0…2047. |
 | `GET /api/model-requests` | Aggregate counts without individual flight identifiers, local SQLite or production D1. |
 | `POST /api/model-requests` | Same-origin JSON, up to 256 bytes. Fields are `kind` (model, unknown, load or paint), `type`, `shown` and `brand`. Brand is a three-letter code only for paint and empty otherwise. This writes to the current host’s history. Use the local tests for synthetic entries. |

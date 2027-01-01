@@ -1,6 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import site from '../cloudflare/site.mjs'
+import {trafficPlugin} from '../server/traffic.mjs'
 import {canopyCell,canopyIndex} from '../server/canopy.mjs'
 
 // A public CHMv2 block is one z14 XYZ cell. The fixture uses made-up
@@ -85,3 +86,36 @@ test('Worker validates the cell and origin before access, without forwarding tra
  assert.match(r.headers.get('cache-control'),/no-store/)
  assert.equal(calls,1)
 })
+
+// Give each adapter a different TIFF so a previous directory cannot mask a miss.
+for(const [mode,x] of [['Worker',100],['configureServer',116],['configurePreviewServer',132]]){
+ test(mode+' permits private reuse of canopy heights and retries an empty cell',async t=>{
+  let get,handler
+  if(mode==='Worker')get=url=>site.fetch(new Request('https://example.org/api'+url),{})
+  else{
+   trafficPlugin({MODEL_REQUESTS_DB:':memory:'})[mode]({middlewares:{use:(_,h)=>handler=h},httpServer:{once:(_,fn)=>t.after(fn)}})
+   get=async url=>{
+    const headers=new Headers()
+    const res={setHeader:(k,v)=>headers.set(k,v),once(){},end(bytes){this.data=bytes}}
+    await handler({method:'GET',url,headers:{}},res)
+    return new Response(res.data,{status:res.statusCode,headers})
+   }
+  }
+  let missing=true
+  t.mock.method(globalThis,'fetch',async(_,options)=>{
+   if(missing)return new Response(null,{status:404})
+   const index=options.headers.range.startsWith('bytes=0-')
+   return new Response(index?directory():new Uint8Array(59),{status:206})
+  })
+  const load=()=>get('/canopy?x='+x+'&y=300')
+  const empty=await load()
+  assert.equal(empty.status,204)
+  assert.match(empty.headers.get('cache-control'),/no-store/)
+  missing=false
+  const full=await get('/canopy?x='+x+'&y=400')
+  assert.equal(full.status,200)
+  assert.equal((await full.arrayBuffer()).byteLength,59)
+  assert.equal(full.headers.get('cache-control'),'private, max-age=86400')
+  assert.equal((await load()).status,200)
+ })
+}

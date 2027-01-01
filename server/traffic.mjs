@@ -1,5 +1,5 @@
 import {lookupRegistration,reconcileFlight} from './registry.mjs'
-import {canopyCell,canopyQuery} from './canopy.mjs'
+import {canopyCacheControl,canopyCell,canopyQuery} from './canopy.mjs'
 import {roadCell} from './roads.mjs'
 import {localStations} from './observations.mjs'
 import {modelRequests} from './model-requests.mjs'
@@ -27,6 +27,7 @@ export function trafficPlugin(env){
      res.once('close',()=>controller.abort())
      const bytes=await canopyCell(...xy,{signal:controller.signal})
      res.setHeader('content-type','application/octet-stream')
+     res.setHeader('cache-control',canopyCacheControl(bytes))
      res.statusCode=bytes?200:204
      return res.end(bytes)
     }

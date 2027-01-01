@@ -5,6 +5,9 @@ const root='https://dataforgood-fb-data.s3.us-east-1.amazonaws.com/forests/v2/gl
 const directoryBytes=98304
 const indexes=new Map(),pending=new Map()
 
+// Only the browser may reuse a successful block. A miss can be temporary.
+export const canopyCacheControl=bytes=>bytes?'private, max-age=86400':'private, no-store'
+
 export function canopyQuery(q){
  const xy=[q.get('x'),q.get('y')]
  return xy.every(v=>/^\d{1,5}$/.test(v)&&+v<16384)?xy.map(Number):null
@@ -75,7 +78,7 @@ async function index(url,read,isolated){
  if(shared&&!isolated)pending.set(url,request)
  try{
   const result=await request
-  if(shared){
+  if(shared&&result){
    if(indexes.size>=32)indexes.delete(indexes.keys().next().value)
    indexes.set(url,result)
   }
