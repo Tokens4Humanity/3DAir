@@ -31,6 +31,12 @@ The model and MCP rules govern which contributions this project accepts. They do
 - Keep the production ADS-B key in a Worker secret. A fresh clone uses anonymous traffic. Test both refresh rates, provider cooldown, cross-origin rejection and failure of the optional preview. Keep all tokens, request headers and signed URLs out of reports.
 - Check browser file digests, the R2 release prefix and aircraft fallback, the five pages and the [API routes](docs/EVALUATION.md#api-routes). Only aggregates of type and paint gaps may be written from the viewer. Keep the optional registry lookup separate from live position data.
 
+### Link previews and the sitemap
+
+Keep the homepage preview in the static HTML so sharing services can read it before the map starts. Use absolute HTTPS links on 3dair.org. Keep the 3DAir wordmark, aircraft and map credits visible in both the wide X image and the Open Graph image. The approved files are `public/share/delta-manhattan.jpg`, `public/share/delta-manhattan-x.jpg`, `public/robots.txt` and `public/sitemap.xml`. Check the live image responses with crawler user agents after deployment.
+
+List each public page once at its canonical URL. Leave out aliases, query strings, individual flights, test parameters and API endpoints. Point robots.txt at the sitemap and keep the public inventory in sync.
+
 ### Scenery and performance
 
 - CesiumJS draws the Earth and Three.js draws the aircraft. Both use WebGL 2 with matched cameras. Keep the aircraft in local metric coordinates. Preserve the stable close-zoom terrain path and the depth handling that prevents grid seams at cruise altitude. Request high performance and verify the actual renderer. Browser and OS policy control GPU access.
@@ -87,5 +93,6 @@ Preserve the visible, north-up [896 × 896 overhead pass](src/overhead.js) in th
 | 2026-12-31 | Reserve the New York flight image, Experimental badge and `aircraft-credits.html` in the public file list. This lets a subsequent change use those paths without opening all images or HTML to the public export. | [File boundary checks](tests/handbook.test.mjs) and [PR review](tools/community/check-pr.mjs) |
 | 2026-12-31 | Put the New York Air mode replay first and move the Lab screenshot to the controls guide. Keep the web credits page and Blender terms separate from GitHub’s License tab while preserving the web routes and linking both documents. | [New York replay](docs/FLYING.md#replay-the-new-york-view), [license route checks](tests/aircraft-licenses.test.mjs) and [file boundaries](tests/handbook.test.mjs) |
 | 2026-12-31 | Deployed [3dair.org](https://3dair.org/) on Workers, R2 and D1. Personal local credentials take priority. A separate, rotatable Cesium preview lets contributors fly from a clean checkout without the production traffic key. | [Hosting and local access](#hosting-and-local-access), [site checks](tests/site.test.mjs), [release procedure](docs/CLOUDFLARE.md) |
+| 2027-01-01 | Reserve exact paths for the two Manhattan link previews, robots.txt and sitemap.xml. This lets the site publish a share card without allowing arbitrary image or data exports. | [Public file policy](tools/community/public-files.mjs) and [boundary tests](tests/handbook.test.mjs) |
 
 Keep the chronology at the level of decisions that affect later work. Use the linked guides for measurements, reproduction steps and known limitations.

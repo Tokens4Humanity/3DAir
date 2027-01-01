@@ -7,6 +7,7 @@ const exact = new Set([
  'docs/model-gaps.csv','docs/exterior.png','docs/delta-new-york.jpg','docs/experimental.svg',
  'tests/inspect.html','src/type-data.json','src/editable-types.json','server/runways.json','tools/landing-gear-spec.json',
  'cloudflare/wrangler.jsonc','public/mark.svg','public/brand/globe.webp','public/brand/tokens.webp',
+ 'public/robots.txt','public/sitemap.xml','public/share/delta-manhattan.jpg','public/share/delta-manhattan-x.jpg',
  'public/fleet/credits.json','public/marks/credits.json','public/sound/sources.json',
  'public/models/GPL-2.0.txt','public/models/GPL-3.0.txt','public/models/amvlab-LICENSE.txt',
  'public/vendor/LICENSE','public/vendor/NOTICE','public/vendor/inter.woff2',
