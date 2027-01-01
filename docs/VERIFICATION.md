@@ -450,6 +450,8 @@ The controls were exercised on Chrome for macOS. Physical phones, Safari, Firefo
 
 ## Repeat the checks
 
+Run `node tools/ui-test.mjs --phone` against the local dev server to test phone selection, playback, rotation, recentering and the link to the matching 3D aircraft. It uses recorded fixes, checks that the tracker skips 3D downloads and saves screenshots in `.local/qa/test-phone`. A separate narrow touch viewport (`--narrow`) exercises tablet controls and requires the regional fixture used by the desktop suite. A small viewport alone should never select phone mode.
+
 From the project directory with the local dev server running, run the following. Chrome map tests consume provider queries. The coverage command uses the recorded regional samples on this Mac.
 
 ```sh

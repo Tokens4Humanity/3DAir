@@ -262,3 +262,31 @@ dialog#info{background:white;border:0;max-width:min(465px,92vw);max-height:85dvh
  #globeStatus{margin:4px auto 10px}
  #revealFlight{height:36px}
 }
+
+/* A selected phone flight stays on the interactive satellite map. */
+.phone #world,.mapFlight :is(#searchBox,#regions,#live),.compact #mapNotice{display:none!important}
+.phone #query:focus{font-size:16px}
+.phone #back,.phone #searchBox{left:max(var(--gap),env(safe-area-inset-left,0px))}
+.phone #back,.phone #searchBox,.mapFlight #mapButtons{top:max(var(--gap),env(safe-area-inset-top,0px))}
+.phone #mapButtons{right:max(var(--gap),env(safe-area-inset-right,0px))}
+.mapFlight #card{left:max(var(--gap),env(safe-area-inset-left,0px))}
+.mapFlight #mapButtons{bottom:auto}
+.phone #mapButtons .icon,.mapFlight #fold,.mapFlight #pause{width:44px;height:44px}
+#centerPlane[aria-pressed=true]{color:var(--blue);background:#e8f0ff}
+.mapFlight #card{
+ display:flex!important;width:min(380px,100% - var(--gap)*2);min-width:0;
+ bottom:calc(46px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 130px);overflow:auto
+}
+#mapNotice{color:#536179;font-size:12px;line-height:1.45;margin:6px 0 0}
+.mapFlight #scrub{height:36px}
+.mapFlight #playback{margin-top:4px}
+.mapFlight #elapsed{min-width:4ch}
+@media(max-width:650px){
+ .mapFlight #card{bottom:calc(66px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 138px)}
+}
+@media(max-height:509px){
+ .phone{--gap:12px}
+ .mapFlight #card{width:min(352px,60vw)}
+ .mapFlight #card.compact{width:max-content}
+ .mapFlight #card.compact #playback{margin:0}
+}

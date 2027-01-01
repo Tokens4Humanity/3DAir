@@ -61,6 +61,13 @@ export const typeInfo=(type)=>{
  if(Object.hasOwn(related,type)){const [base,name]=related[type];return {key:fleet[base][0],name,approx:true,base:fleet[base][1],baseType:base}}
  return {name:type||'Unknown type',key:null,approx:false}
 }
+// The same operator selection is used by Aircraft Lab and satellite map links.
+export function deltaOperator(id){
+ if(id.approx||id.recovered||id.brand!=='DAL'||id.paint!=='DAL')return ''
+ const code=id.operating||((id.verified||id.viaPartner)?id.op:'')
+ const fits=code==='SKW'||(id.key==='crj900'?code==='EDV':code==='RPA')
+ return fits&&['e170','e175','e75l','crj900'].includes(id.key)?code:''
+}
 // Operator and paint are separate. A registration-specific match always wins.
 export function identity(f,library){
  const tail=library.tails?.[f.reg]

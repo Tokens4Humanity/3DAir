@@ -1,6 +1,13 @@
-import {houseId} from './house-layout.js'
+import {houseId,houseLayout} from './house-layout.js'
 import {requestType} from './model-options.js'
-import {deltaOperator} from './lettering.js'
+import {deltaOperator} from './catalog.js'
+
+// Link to the selected type and finish without instantiating an aircraft.
+export function mapStudioURL(id,reg,details){
+ if(!id.key)return '/fleet.html'
+ const house=!id.paint&&!!houseLayout(id)
+ return studioURL(id,reg,{house,painted:house||!!id.paint},details)||'/fleet.html'
+}
 
 // Reuse the selected assembly. An unpainted HD type still references its
 // geometry source, but the library must not switch on the donor's markings.
