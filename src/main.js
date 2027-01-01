@@ -18,7 +18,10 @@ if(phone)root.classList.add('phone')
 let initialView=(params.has('replay')||params.has('flight'))?readView(params):null
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 const narrowSearch=matchMedia('(max-width:374px)'),fullHint=query.placeholder
-const fitSearch=()=>{query.placeholder=narrowSearch.matches?'Find a flight':fullHint}
+const fitSearch=()=>{
+ if(phone)query.placeholder=narrowSearch.matches?'Search':'Flight or place'
+ else query.placeholder=narrowSearch.matches?'Find a flight':fullHint
+}
 narrowSearch.addEventListener('change',fitSearch)
 fitSearch()
 const home={lat:40.67,lon:-73.82,zoom:8.55}
@@ -325,6 +328,7 @@ $('pause').onclick=()=>{
  if(active.ms>=active.duration)active.ms=0
  active.paused=!active.paused
  active.start=performance.now()-active.ms;pauseIcon();viewURL()
+ if(phone)updateCard(active.sample())
 }
 $('scrub').oninput=e=>{
  if(!active?.replay)return
@@ -561,7 +565,10 @@ function frame(now){
      const f=active.sample()
      atlas.moveFlight(f)
      active.lastMapMs=active.ms
-     if(active.paused||now-lastUpdate>300)updateCard(f)
+     if(active.paused||active.cardAt==null||now-active.cardAt>=250){
+      active.cardAt=now
+      updateCard(f)
+     }
     }
    }else if(active?.centered)atlas.followWhileLoading(active.sample())
    atlas.redraw(Date.now())
