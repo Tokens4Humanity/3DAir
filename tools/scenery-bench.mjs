@@ -89,8 +89,11 @@ async function trace(page,entry,file){
  const sent=new Map(main.messages)
  for(const [id,,at] of work.jobs)if(sent.has(id))spans.push(['dispatch',sent.get(id),at+delta])
  const end=entry.settled
+ const samples=main.gpu.filter(([at])=>at<end).map(([,ms])=>ms).sort((a,b)=>a-b)
+ const gpuTime=p=>samples.length&&!main.disjoint?samples[Math.ceil(samples.length*p)-1]:null
  writeFileSync(file+'-trace.json',JSON.stringify({spans,stores:main.stores,gpu:main.gpu,jobs:work.jobs,vector:work.vector,delta}))
  return {total:splitTime(spans,0,end),tail:splitTime(spans,entry.arrival,end),
+  gpuFrame50:gpuTime(.5),gpuFrame95:gpuTime(.95),gpuFrames:samples.length,
   vectorInBuildings:work.vector.reduce((sum,[at,ms])=>sum+(at+delta<end?ms:0),0),
   gpuTimer:main.timer,disjoint:!!main.disjoint,workerJobs:work.jobs.length}
 }
@@ -119,7 +122,7 @@ async function run(origin,index){
    const phase=await page.evaluate(()=>bench.read())
    phase.net=await totals()
    result.phases[name]=phase
-   console.log(label,index,name,Math.round(phase.settled??0),'ms',(phase.net.bytes/1e6).toFixed(2),'MB',phase.selected,'tiles',phase.buildings,'parts',phase.failed,'failed')
+   console.log(label,index,name,settle?Math.round(phase.settled)+' ms':phase.draws+' draws',(phase.net.bytes/1e6).toFixed(2),'MB',phase.selected,'tiles',phase.buildings,'parts',phase.failed,'failed')
    if(phase.glError||phase.lost||result.errors||result.unexpected)throw Error('Scene or network error')
    if(settle)await page.screenshot({path:file+'-'+name+'.png'})
    return phase
@@ -132,9 +135,11 @@ async function run(origin,index){
   if(!args.includes('--entry')){
    await page.keyboard.press('t')
    await page.waitForFunction(()=>airQA.world.activity?.main.size)
+   // Playwright can receive the click acknowledgement well after the
+   // camera starts moving. Reset in the page, before the viewer handles it.
    for(const [name,phase] of [['turn','away'],['return','back']]){
+    await page.evaluate(()=>document.getElementById('tileTest').addEventListener('click',bench.reset,{once:true,capture:true}))
     await page.locator('#tileTest').click()
-    await page.evaluate(()=>bench.reset())
     const r=await record(name)
     if(r.reuse?.phase!==phase)throw Error('Turn failed')
    }
@@ -143,10 +148,10 @@ async function run(origin,index){
    await page.evaluate(()=>bench.reset())
    await page.waitForTimeout(4000)
    await record('idle',false)
+   await page.evaluate(()=>document.getElementById('pause').addEventListener('click',bench.reset,{once:true,capture:true}))
    await page.locator('#pause').click()
    await page.waitForFunction(()=>!airQA.active.paused)
-   await page.evaluate(()=>bench.reset())
-   await page.waitForTimeout(8000)
+   await page.waitForFunction(()=>performance.now()-bench.started>=8000)
    const play=await record('play',false)
    play.mbPerMinute=(play.net.bytes-result.phases.idle.net.bytes)*.06/(play.end-play.start)
   }

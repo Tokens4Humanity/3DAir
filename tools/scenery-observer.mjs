@@ -83,7 +83,7 @@ export function observe({profile,globe}){
  const pct=(values,f)=>values.length?values.toSorted((a,b)=>a-b)[Math.ceil(values.length*f)-1]:null
  let seen,frames,start,last,baseDraws,peak,heap
  q.reset=()=>{
-  start=now()
+  start=q.started=now()
   last=q.quiet=q.ready=null
   peak=heap=0
   seen=new WeakMap()
@@ -118,7 +118,7 @@ export function observe({profile,globe}){
    const aircraft=w.aircraft.render
    w.aircraft.render=function(...args){
     const value=aircraft.apply(this,args)
-    if(a?.flying)q.aircraft??=now()
+    if(window.airQA.active?.flying)q.aircraft??=now()
     return value
    }
   }
