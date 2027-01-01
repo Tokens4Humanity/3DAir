@@ -117,6 +117,28 @@ test('a partially transparent regional tile gets a real underlay with the right 
  assert.deepEqual(closed.sort(),['back','front'])
 })
 
+test('an unavailable global underlay leaves the cropped regional image usable',async()=>{
+ const t=tile(40.723,-74.14,18),sources=[]
+ let closed=0
+ const image={close(){closed++}}
+ const result=await readImage(t,new AbortController().signal,async(_url,_signal,source)=>{
+  sources.push(source)
+  if(source==='usgs')return {image,alpha:true}
+  throw Error('Service unavailable')
+ })
+ assert.deepEqual(sources,['nj','usgs','mapterhorn'])
+ assert.equal(result.source,'usgs')
+ assert.equal(result.image,image)
+ assert.deepEqual(result.crop,[t.x%4/4,t.y%4/4,.25])
+ assert.equal(result.underlay,true)
+ assert.equal(closed,0)
+ result.image.close()
+ assert.equal(closed,1)
+})
+test('a tile with no usable image reports failure for terrain fallback',async()=>{
+ await assert.rejects(readImage(tile(40.75,-73.98,16),new AbortController().signal,
+  async()=>{throw Error('Offline')}),/Imagery unavailable/)
+})
 test('canceling an underlay closes all decoded inputs and cannot publish a partial result',async()=>{
  const signal=new AbortController(),closed=[]
  const read=async url=>{

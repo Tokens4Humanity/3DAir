@@ -82,20 +82,24 @@ export async function readImage(tile,signal,read=bitmap,compose=composite,source
    const {image,alpha}=decoded,n=2**(tile.z-z)
    const crop=[tile.x%n/n,tile.y%n/n,1/n]
    if(signal.aborted){image.close();signal.throwIfAborted()}
-   if(!alpha||i+1===sources.length)return {image,source,crop,underlay:!!alpha}
+   const regional={image,source,crop,underlay:!!alpha}
+   if(!alpha||i+1===sources.length)return regional
    // The regional layer can itself be a parent. Composite at its level.
-   let back
+   let back,keep=false
    try{
     back=await layer(i+1)
     signal.throwIfAborted()
+    // Keep the valid pixels and let the map paint its shared parent below.
+    if(!back){keep=true;return regional}
     const [u,v,s]=back.crop
     back.crop=[u-crop[0]*s*n,v-crop[1]*s*n,s*n]
-    return {image:compose(image,back),source,crop}
-   }finally{back?.image.close();image.close()}
+    return {image:compose(image,back),source,crop,underlay:back.underlay}
+   }finally{back?.image.close();if(!keep)image.close()}
   }
-  throw Error('Imagery unavailable')
  }
- return layer(0)
+ const result=await layer(0)
+ if(!result)throw Error('Imagery unavailable')
+ return result
 }
 
 export function readMapImage(tile,signal,candidates){
