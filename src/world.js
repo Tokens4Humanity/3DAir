@@ -7,6 +7,7 @@ import {presets,lens,detailLimit,maxZoom} from './view.js'
 import {TerrainProbe,interpolateElevation,sceneHeight} from './clearance.js'
 import {Atmosphere} from './atmosphere.js'
 import {Aircraft} from './aircraft.js'
+import {compileTarget} from './aircraft-programs.js'
 import {loadExterior} from './model-options.js'
 import {clamp,diff,ease} from './motion.js'
 import {GroundView,Approach,updateDetail,terrainSamples} from './streaming.js'
@@ -253,6 +254,19 @@ export class FlightWorld{
   }
   if(this.entrance===entry)this.entrance=null
  }
+ prepareAircraft(){
+  const {aircraft:air,overview,atmo:{shadow}}=this
+  return air.prepare({compile(){
+   air.prepareSky()
+   shadow.prepare(air)
+   // The main scene also contains hidden traffic with its own render pass.
+   air.renderer.compile(air.pivot,air.camera,air.scene)
+   if(overview?.toggle.checked){
+    const {target,camera}=overview.marker
+    compileTarget(air.renderer,target,air.pivot,camera,air.scene)
+   }
+  }})
+ }
  async load(f,id,transfer,initial,{sample,valid,minimal,onModel}){
   this.transfer=transfer
   this.approach=new Approach()
@@ -276,8 +290,12 @@ export class FlightWorld{
   this.probe.clear();this.probe.request(f)
   this.atmo.load(f,true,this.replay)
   this.ready=false
-  const aircraft=loadExterior(this.aircraft,f,id,this.library,valid).then(chosen=>{
+  const aircraft=loadExterior(this.aircraft,f,id,this.library,valid).then(async chosen=>{
    if(!chosen||!valid())return false
+   if(initial&&!initial.paint)this.aircraft.toggle(false)
+   const ready=await this.prepareAircraft()
+   if(!valid()||ticket!==this.ticket)return false
+   if(!ready)throw Error('WebGL context lost')
    onModel?.(chosen)
    return true
   })
@@ -294,7 +312,6 @@ export class FlightWorld{
   const [ok]=await Promise.all([aircraft,ground])
   if(ok&&ticket===this.ticket&&initial){
    this.wheel.restore(initial.anchor,this.aircraft.span)
-   if(!initial.paint)this.aircraft.toggle(false)
    if(initial.focus&&Math.hypot(...initial.focus)<this.aircraft.span*.76){
     this.focusPoint=new Vector3(...initial.focus)
     this.power=initial.power
@@ -388,7 +405,7 @@ export class FlightWorld{
   el.addEventListener('dblclick',()=>{this.pose('front');this.notice('')})
  }
  draw(f,progress=1,moving=false,paused=false){
-  if(!this.ready||(!this.aircraft.body&&progress!==0))return
+  if(!this.ready||progress!==0&&(!this.aircraft.body||this.aircraft.preparing))return
   const {C,scene:s,aircraft:plane,cam:c}=this
   const now=performance.now(),dt=clamp((now-this.newFrame)/1000,.001,.2)
   this.newFrame=now
@@ -467,7 +484,7 @@ export class FlightWorld{
   const frozen=paused&&this.replay&&progress===1&&!this.entrance&&!this.globeOnly
   if(!frozen)this.replayFrames.reset()
   const exterior=!frozen||this.replayFrames.drawExterior(plane,clock,agl,offset,aim,fov,lighting)
-  if(plane.body){
+  if(plane.body&&!plane.preparing){
    if(exterior)plane.illuminate(lighting,clock)
    if(!this.globeOnly){
     if(exterior)plane.draw(f,offset,fov,agl,aim,clock)

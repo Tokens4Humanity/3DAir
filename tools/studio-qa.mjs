@@ -14,6 +14,7 @@ for(const phone of [false,true]){
  page.on('pageerror',e=>issues.push(e.message))
  page.on('console',m=>{if(m.type()==='error')issues.push(m.text().slice(0,120))})
  const shot=async label=>{
+  await page.locator('#aircraft[data-ready]').waitFor()
   await page.waitForTimeout(100)
   await page.screenshot({path:dir+'/'+(phone?'m-':'d-')+label+'.png'})
  }
