@@ -257,7 +257,20 @@ $('clean').onclick=()=>{closeMenus();root.classList.add('hiddenUI');toast('Press
 $('close').onclick=()=>$('info').close()
 document.querySelectorAll('.about').forEach(x=>x.onclick=()=>{closeMenus();openInfo(world,active,resumeAt)})
 document.querySelectorAll('[data-camera]').forEach(x=>x.onclick=()=>{world.pose(x.dataset.camera);closeMenus();$('orbit').focus()})
-$('paint').onchange=e=>{world.aircraft?.toggle(e.target.checked);if(active)updateCard(active.sample())}
+$('paint').onchange=async e=>{
+ const flight=active
+ if(!flight?.flying)return
+ world.aircraft.toggle(e.target.checked)
+ const label='Loading '+flight.id.name+'…'
+ const notice=setTimeout(()=>{if(active===flight)toast(label,0)},220)
+ try{
+  if(await world.prepareAircraft()&&active===flight)updateCard(flight.sample())
+ }catch{if(active===flight)interrupted()}
+ finally{
+  clearTimeout(notice)
+  if(active===flight&&$('message').textContent===label)toast('')
+ }
+}
 $('lighting').onchange=e=>world.atmo.lighting=e.target.value
 $('clouds').onchange=e=>world.atmo.enabled=e.target.checked
 $('water').onchange=e=>world.atmo.water.enabled=e.target.checked
@@ -476,7 +489,7 @@ async function select(f,points=null,startMs=0){
   viewURL()
   return
  }
- const notice=setTimeout(()=>{if(valid())toast(world.aircraft?.body?'Preparing 3D terrain…':'Loading '+id.name+'…',0)},2400)
+ const notice=setTimeout(()=>{if(valid())toast(world.aircraft?.body&&!world.aircraft.preparing?'Preparing 3D terrain…':'Loading '+id.name+'…',0)},2400)
  try{
   world.replay=!!points
   const transfer=atlas.transfer(f)
@@ -534,6 +547,11 @@ function back(){
  world?.cancel()
 }
 $('back').onclick=back
+function interrupted(){
+ if(!active)return
+ back();toast('3D rendering interrupted.')
+}
+$('airframe').addEventListener('webglcontextlost',interrupted)
 let lastUpdate=0,lastDraw=0
 function frame(now){
  requestAnimationFrame(frame)

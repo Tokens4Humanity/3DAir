@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {compileTarget,shadowPasses} from './aircraft-programs.js'
 
 // Orthographic masks taken from the posed exterior. Shearing the projection
 // casts the key light onto a horizontal surface without distorting the model.
@@ -36,6 +37,15 @@ export function studioShadow(air){
   return {sigma,opacity,shear,out,mesh}
  })
  let height
+ const {silhouette,depth}=shadowPasses(mask)
+ function prepareDepth(){
+  compileTarget(renderer,src,depth,ortho,scene)
+ }
+ function prepare(){
+  compileTarget(renderer,src,silhouette,ortho,scene,false)
+  prepareDepth()
+  compileTarget(renderer,src,blitScene,camera,blitScene,false)
+ }
  function capture(){
   const span=air.span
   if(!air.body)return
@@ -90,5 +100,5 @@ export function studioShadow(air){
   floor.visible=k>0
   for(const {mesh,opacity} of layers)mesh.material.opacity=opacity*k*(dark?2.45:1)
  }
- return {capture,update}
+ return {prepare,prepareDepth,capture,update}
 }

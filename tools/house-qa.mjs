@@ -20,6 +20,7 @@ try{
  page.on('console',m=>{if(/Shader Error|INVALID_OPERATION|WebGL.*lost/i.test(m.text()))errors.push(m.text().slice(-300))})
  page.on('request',req=>{if(new URL(req.url()).pathname.startsWith('/api/'))errors.push('unexpected API request')})
  const shot=async label=>{
+  await page.locator('#aircraft[data-ready]').waitFor()
   await page.waitForTimeout(210)
   await page.screenshot({path:out+'/'+label+'.png'})
  }

@@ -13,10 +13,15 @@ import * as T from 'three'
 // A scalar, periodic spray-paint grain. All colors and decals still come
 // from the actual paint kit. Positions in metres keep the grain fixed to
 // the moving aircraft, independent of UV resolution and camera distance.
-let grain
+let grain,grainReady
+export function finishReady(){return grainReady}
 function enamel(){
  if(grain)return grain
- grain=new T.TextureLoader().load('/materials/enamel.png')
+ // This texture is first requested by onBeforeCompile. A stationary view
+ // may get no second draw when it arrives. Keep the existing error fallback.
+ grainReady=new Promise(done=>{
+  grain=new T.TextureLoader().load('/materials/enamel.png',done,undefined,done)
+ })
  grain.wrapS=grain.wrapT=T.RepeatWrapping
  grain.colorSpace=T.NoColorSpace;grain.anisotropy=4
  return grain
