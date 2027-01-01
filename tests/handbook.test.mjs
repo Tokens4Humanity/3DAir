@@ -38,6 +38,14 @@ test('the public export accepts only the reviewed README images and website page
   assert.equal(publicFile(path),false,path)
  }
 })
+test('only the two share images and the public discovery files are allowed',()=>{
+ for(const name of ['share/delta-manhattan.jpg','share/delta-manhattan-x.jpg','sitemap.xml','robots.txt']){
+  assert.ok(publicFile('public/'+name),name)
+ }
+ for(const name of ['share/draft.jpg','share/delta-manhattan.png','share/../draft.jpg','sitemap-private.xml','report.txt']){
+  assert.equal(publicFile('public/'+name),false,name)
+ }
+})
 test('private library paths, archives, authoring formats and local files are excluded',()=>{
  for(const path of ['.env.local','file.blend','docs/surprise.blend1','assets/source/test.blend',
  'public/fleet/a/122.gltf','public/models/test.blend','public/models/scene.blend.glb',

@@ -65,6 +65,14 @@ wrangler deploy --env production --config cloudflare/wrangler.jsonc --keep-vars
 
 Check map traffic and the selected aircraft, [Newark](https://3dair.org/?replay=UAL441&t=348&elevation=8&bearing=0&sun=day&weather=off&pause=1&tiles=1), [Aircraft Lab](https://3dair.org/fleet), [licenses](https://3dair.org/license), [requests](https://3dair.org/requests) and [flight tests](https://3dair.org/evaluation). Verify one GLB against its digest, an absent GLB returns 404, a repeated request revalidates, and the subscriber replay can turn and return. Test both a fresh clone and one with local overrides. Use isolated tests for synthetic model requests.
 
+## Sharing the homepage
+
+The [homepage](https://3dair.org/) serves its title, description, canonical URL, Open Graph and X tags in the initial response. Link previews work without JavaScript, WebGL or any API calls. The [Open Graph card](https://3dair.org/share/delta-manhattan.jpg) and [X card](https://3dair.org/share/delta-manhattan-x.jpg) use the same New York screenshot as the README, the site logo and the bundled Inter font.
+
+To refresh the images, install Playwright Chromium with `npx playwright install chromium` if needed and run `node tools/community/share-card.mjs` from the repository root. Inspect both layouts at desktop and mobile widths. Keep the aircraft and all map credits visible. Review changes under `public/` before running `node tools/community/verify-web.mjs --record` and check that the inventory diff covers only the intended files.
+
+Keep [sitemap.xml](https://3dair.org/sitemap.xml) and each page’s canonical link aligned when routes change. The [robots file](https://3dair.org/robots.txt) advertises the sitemap. Run `node --test tests/sharing.test.mjs` before release. After deployment, request the homepage as Twitterbot and LinkedInBot, check each image returns a JPEG matching the committed file and confirm every sitemap URL returns HTML without a redirect.
+
 ## Initialize or refresh D1
 
 Production already has the schema. For a new database, check its binding first. The following commands create tables without resetting the request history.
