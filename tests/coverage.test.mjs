@@ -105,6 +105,32 @@ test('two cameras share one request and a hold can only draw resident tiles',asy
  assert.equal(disposed.length,3)
  assert.equal(store.bytes,0)
 })
+test('a turn keeps visible work, cancels stale work and starts nothing until release',async()=>{
+ const jobs=[],disposed=[]
+ const store=new TileStore({limit:2,load:(tile,signal)=>new Promise(resolve=>{
+  jobs.push({tile,signal,finish:()=>resolve({bytes:10,dispose:()=>disposed.push(tile)})})
+ })})
+ store.request(['still visible','behind','queued'],false)
+ store.request(['still visible','queued','new'],true)
+ assert.equal(jobs[0].signal.aborted,false)
+ assert.equal(jobs[1].signal.aborted,true)
+ jobs[1].finish()
+ jobs[0].finish()
+ await turn()
+ assert.deepEqual(disposed,['behind'])
+ assert.deepEqual(jobs.map(job=>job.tile),['still visible','behind'])
+ assert.equal(store.pending,0)
+ assert.equal(store.get('still visible').bytes,10)
+ store.request(['still visible','new'],false)
+ assert.deepEqual(jobs.map(job=>job.tile),['still visible','behind','new'])
+ // A hidden tab drops all candidates, unlike a transient turn.
+ store.request([],true)
+ assert.equal(jobs[2].signal.aborted,true)
+ jobs[2].finish()
+ await turn()
+ assert.equal(store.get('new'),undefined)
+ store.clear()
+})
 test('late responses are discarded after a camera change, even when a decoder cannot abort',async()=>{
  const pending=[],release=[]
  const store=new TileStore({limit:1,load:(tile,signal)=>new Promise(resolve=>pending.push({signal,finish:()=>resolve({bytes:50,dispose:()=>release.push(tile)})}))})

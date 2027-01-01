@@ -16,7 +16,7 @@ export class TileStore{
  get(tile){return this.resident.get(tile)}
  get pending(){return this.active.size+this.queue.length}
  request(candidates,hold,now=performance.now()){
-  const wanted=new Set(hold?[]:candidates)
+  const wanted=new Set(candidates)
   for(const [tile,job] of this.active)if(!wanted.has(tile))job.abort()
   for(const [tile,retry] of this.failed)if(now>=retry)this.failed.delete(tile)
   this.now=now
@@ -26,7 +26,7 @@ export class TileStore{
    if(item){
     this.resident.delete(tile)
     this.resident.set(tile,item)
-   }else if(!this.active.has(tile)&&!this.failed.has(tile))this.queue.push(tile)
+   }else if(!hold&&!this.active.has(tile)&&!this.failed.has(tile))this.queue.push(tile)
   }
   this.pump()
  }
