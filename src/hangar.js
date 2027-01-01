@@ -1,3 +1,4 @@
+import {pickerKey} from './select.js'
 import {hasLibrary,availableModel} from './aircraft-files.js'
 import editableTypes from './editable-types.json' with {type:'json'}
 import {houseId} from './house-layout.js'
@@ -505,13 +506,7 @@ function picker(which){
  box.value='';box.focus({preventScroll:true});updatePicker()
 }
 box.oninput=updatePicker
-box.onkeydown=e=>{
- if(!['ArrowDown','ArrowUp','Enter','Escape'].includes(e.key))return
- e.preventDefault();e.stopPropagation()
- if(e.key==='Escape')closePicker(true)
- else if(e.key==='Enter')rows[focus]?.click()
- else highlight(focus+(e.key==='ArrowDown'?1:-1))
-}
+box.onkeydown=e=>pickerKey(e,step=>highlight(focus+step),()=>rows[focus]?.click(),()=>closePicker(true))
 document.addEventListener('pointerdown',e=>{
  if(!e.target.closest('#choice,#picker'))closePicker()
  if(!e.target.closest('#dock,#aircraft,#theme,#sound,#copy'))panel(false)

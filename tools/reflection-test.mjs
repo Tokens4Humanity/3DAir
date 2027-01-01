@@ -1,3 +1,4 @@
+import {choose} from './choose.mjs'
 import {chromium} from 'playwright'
 import fs from 'node:fs/promises'
 import assert from 'node:assert/strict'
@@ -30,7 +31,7 @@ try{
    await page.waitForTimeout(970)
    await capture('close')
    for(const light of ['golden','night','day','golden','night','day','golden','night','day']){
-    await page.locator('#lighting').selectOption({value:light},{force:true})
+    await choose(page,'lighting',light)
     await page.waitForTimeout(260)
     if((await prop())[0]<5)await capture('close-'+light)
     console.log(light,await prop())

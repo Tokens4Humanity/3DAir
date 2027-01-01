@@ -1,4 +1,5 @@
 import {clamp} from './motion.js'
+import {sceneryMode} from './flight-display.js'
 const oneOf=(n,values,fallback)=>values.includes(n)?n:fallback
 // Continue with optical zoom once the camera reaches the exterior safety radius.
 export const safeRadius=.41, maxZoom=32, maxDetail=96
@@ -19,7 +20,8 @@ export function readView(q){
  const focus=target.length===3&&target.every(v=>Number.isFinite(v)&&Math.abs(v)<65)?target:null
  return {pose,cam:{a,e,z},anchor,focus,power:focus?number('power',1,detailLimit(z))??Math.min(6,detailLimit(z)):1,names:q.get('names')==='1',nearby:q.get('traffic')!=='off',clouds:q.get('weather')!=='off',water:q.get('water')!=='off',paint:q.get('paint')!=='off',
   globeScale:q.get('globeRadius')==='2'?2:defaultGlobeScale,
-  lighting:oneOf(q.get('sun'),['day','golden','night'],'local'),scenery:oneOf(q.get('terrain'),['terrain'],'photo'),paused:q.get('pause')==='1'}
+  lighting:oneOf(q.get('sun'),['day','golden','night'],'local'),
+  scenery:sceneryMode(q.get('engine'),q.get('terrain')),paused:q.get('pause')==='1'}
 }
 export function flightParams(a){
  const q=new URLSearchParams()
@@ -38,7 +40,11 @@ export function encodeView(a,w){
  if(!w.atmo.enabled)q.set('weather','off')
  if(w.atmo.water?.enabled===false)q.set('water','off')
  if(w.aircraft.hasPaint&&!w.aircraft.painted)q.set('paint','off')
- if(w.mode==='terrain')q.set('terrain','terrain')
+ if(w.engine){
+  q.set('engine',w.engine)
+  q.set('resolution',w.resolution)
+ }
+ if(sceneryMode(w.engine,w.mode)==='terrain')q.set('terrain','terrain')
  if(w.overview?.radiusScale===2)q.set('globeRadius','2')
  const {a:bearing,e,z}=w.target
  const angle=((bearing%360+540)%360)-180

@@ -1,3 +1,4 @@
+import {choose} from './choose.mjs'
 import {chromium} from 'playwright'
 import {mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
@@ -124,11 +125,11 @@ try{
  }
  await page.setViewportSize({width:1512,height:875})
  await click('layers')
- await $('scenery').selectOption('terrain')
+ await choose(page,'scenery','terrain')
  await expect(()=>airQA.world.terrain&&airQA.world.mode==='terrain'&&!airQA.world.activity)
  assert.ok(await $('tileActivity').isHidden())
  assert.ok(await $('activityChoice').isHidden())
- await $('scenery').selectOption('photo')
+ await choose(page,'scenery','photo')
  await expect(()=>airQA.world.mode==='photo'&&document.getElementById('activityChoice').hidden===false)
  await click('showActivity')
  await wait(400)

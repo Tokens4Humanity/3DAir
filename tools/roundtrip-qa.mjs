@@ -63,7 +63,7 @@ try{
   cached.delete(requestId)
  })
  await page.addInitScript(s=>localStorage.setItem('3dair.overview',s),globe)
- await page.goto('http://127.0.0.1:5183/?replay='+locations[city]+(motion==='paused'?'&pause=1':'')+(process.env.PANEL?'&tiles=1':''),{waitUntil:'domcontentloaded'})
+ await page.goto('http://127.0.0.1:5183/?resolution='+(height>=1700?'4k':'1080p')+'&replay='+locations[city]+(motion==='paused'?'&pause=1':'')+(process.env.PANEL?'&tiles=1':''),{waitUntil:'domcontentloaded'})
  await page.waitForFunction(()=>window.airQA?.world?.photo&&window.airQA.world.overview,null,{timeout:25000})
  await page.evaluate(budget=>{
   const w=airQA.world,p=w.photo,o=w.overview,s=w.scene

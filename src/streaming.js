@@ -33,13 +33,13 @@ export class Approach{
 // therefore request far more detail than a laptop with the same UHD buffer.
 // While descending, ask for a continuous first layer, then refine at full
 // screen height. The canvas, sky and aircraft resolution are unchanged.
-export function updateDetail(tiles,clearance,cssHeight,progress,moving=false,age=Infinity,pitch=8,turnAge=Infinity,familiar=0){
+export function detailTargets(previous,clearance,cssHeight,progress,moving=false,age=Infinity,pitch=8,turnAge=Infinity,familiar=0){
  const cruise=ease(clamp((clearance-820)/3000,0,1))
  const extra=clamp(cssHeight/930-1,0,2)
  const scale=1+extra*(1-ease(clamp((progress-.65)/.33,0,1)))
  const overview=1+2.6*(1-ease(clamp(progress*2,0,1)))
  // At runway height the nearest visible street is only a few hundred
- // metres away. Tighten its error budget during the tilt. Cesium's
+ // metres away. Tighten its error budget during the tilt. The
  // distance-dependent relaxation can then postpone the far tiles without
  // also making that street coarser. Ease out once, even on a moving flight.
  // A large camera change exposes an entire new skyline. Rebalance the
@@ -56,16 +56,25 @@ export function updateDetail(tiles,clearance,cssHeight,progress,moving=false,age
  // changing the tileset's replacement policy or its final detail target.
  const lateral=Math.max(moving&&progress>=.94?ease(clamp((cssHeight-1200)/840,0,1)):0,turning*.95)*
   (1-ease(clamp((clearance-820)/900,0,1)))
- tiles.progressiveResolutionHeightFraction=blend(.48-.17*lateral,.44-.12*turning)
- tiles.foveatedConeSize=blend(.58+.31*lateral,.94)
- // Even a redundant assignment resets Cesium's memory-adaptive error.
- // Ignore tiny changes in the height probe while tracking a moving plane.
- if(Math.abs(tiles.maximumScreenSpaceError-target)>.0125||
-  (target===5.75||target===7.5)&&tiles.maximumScreenSpaceError!==target){
-  tiles.maximumScreenSpaceError=target
+ // A sub-pixel height probe change should not reset the memory-adaptive error.
+ const update=!Number.isFinite(previous)||Math.abs(previous-target)>.0125||
+  (target===5.75||target===7.5)&&previous!==target
+ return {
+  error:update?target:previous,
+  coverage:blend(.48-.17*lateral,.44-.12*turning),
+  cone:blend(.58+.31*lateral,.94),
+  density:blend(.00034-.00014*cruise,Math.min(.0027,.6/(2.15*clearance+40))),
+  falloff:blend(74-57*cruise,100)
  }
- tiles.dynamicScreenSpaceErrorDensity=blend(.00034-.00014*cruise,Math.min(.0027,.6/(2.15*clearance+40)))
- tiles.dynamicScreenSpaceErrorFactor=blend(74-57*cruise,100)
+}
+export function updateDetail(tiles,...args){
+ const target=detailTargets(tiles.maximumScreenSpaceError,...args)
+ tiles.progressiveResolutionHeightFraction=target.coverage
+ tiles.foveatedConeSize=target.cone
+ // Even a redundant assignment resets Cesium's memory-adaptive error.
+ if(tiles.maximumScreenSpaceError!==target.error)tiles.maximumScreenSpaceError=target.error
+ tiles.dynamicScreenSpaceErrorDensity=target.density
+ tiles.dynamicScreenSpaceErrorFactor=target.falloff
 }
 
 // A point at altitude zero is a poor proxy for a visible street in a city

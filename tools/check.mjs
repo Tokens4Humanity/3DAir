@@ -1,3 +1,4 @@
+import {choose} from './choose.mjs'
 import {chromium} from 'playwright'
 import fs from 'node:fs/promises'
 const [name='main',target='live',mode='default']=process.argv.slice(2)
@@ -38,7 +39,7 @@ try{
  if(mode==='path'){
   for(const ms of [280,520,600,400,540,580,570,640,700]){await page.waitForTimeout(ms);await shot('fly'+ms+'-'+Object.values(count).reduce((a,b)=>a+b,0));console.log(await page.evaluate(()=>[performance.now(),window.airQA.world.last,window.airQA.world.photo?.tilesLoaded]))}
  }
- await page.waitForFunction(()=>window.airQA?.active?.flying&&window.airQA.world.last?.progress>=1,null,{timeout:36000})
+ await page.waitForFunction(()=>window.airQA?.active?.flying&&window.airQA?.world?.last?.progress>=1,null,{timeout:36000})
  await page.waitForTimeout(uhd?9000:4500)
  const stats=await page.evaluate(async()=>{
   const delta=[];let start=performance.now(),t0=start
@@ -56,7 +57,7 @@ try{
   await page.locator('#view').click();await page.locator('[data-camera=tail]').click()
   await page.waitForTimeout(2000);await shot('chase')
   await page.locator('#layers').click();await page.locator('#paint').uncheck({timeout:3000}).catch(()=>{})
-  await page.locator('#scenery').selectOption('terrain');await page.waitForTimeout(5800);await shot('terrain')
+  await choose(page,'scenery','terrain');await page.waitForTimeout(5800);await shot('terrain')
   await page.locator('#back').click();await page.waitForTimeout(1200);await shot('returned')
  }
  console.log(count,errors.length)

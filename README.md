@@ -6,6 +6,8 @@ Pick a flight on the live satellite map and fly alongside it in 3D, from cruise 
 
 **[Open 3DAir](https://3dair.org/)** · [Replay New York](docs/FLYING.md#replay-the-new-york-view) · [Run locally](#run-locally) · **[Read AGENTS.md](AGENTS.md)** · [Flight tests](https://3dair.org/evaluation) · [Licenses](docs/AIRCRAFT-RIGHTS.md) · [Blender access](#request-private-files) · [Issues](https://github.com/Tokens4Humanity/3DAir/issues)
 
+**Compare 3D views.** On the map or in **Layers**, choose **Cesium ion (Full)** for photorealistic Google 3D or **Open Scenery (Optimized)** for survey imagery and reconstructed buildings. Cesium ion and **1080p** are the defaults. Both engines offer **4K**. [Compare the same Manhattan replay](docs/EVALUATION.md#compare-flight-engines).
+
 On **phones**, follow live flights and play recordings on the satellite map. Open **Aircraft Lab** to explore the selected plane in 3D. Tablets and computers also have the full 3D flight view. [See the controls](docs/FLYING.md#on-a-phone).
 
 ## Contributing to 3DAir

@@ -1,7 +1,7 @@
 import {clamp,ease} from './motion.js'
 
 export const MiB=1024*1024
-// These are Cesium's live tile memory targets, never allocations. Keep the
+// These are live tile memory targets, never allocations. Keep the
 // existing total limit on touch, low-memory and unknown devices. deviceMemory is
 // an approximate system RAM hint. It doesn't tell us the amount of VRAM.
 export function sceneryBudget(memory,cores,fine){
@@ -24,7 +24,7 @@ export function globeSampling(budget,radiusScale,width,height,pressure){
 }
 
 const retention=45
-// Keep recent turns through a short stop, then let Cesium's normal LRU
+// Keep recent turns through a short stop, then let the LRU
 // release the extra room gradually. A new turn cancels the cooldown.
 function cooled(target,age){
  return target-Math.floor(Math.max(0,age-retention)*2)*32
@@ -87,7 +87,7 @@ export class GlobePressure{
    this.scale=Math.min(1,this.scale/.86)
    this.remember(now,position,diameter)
   }
-  if(!active||layer.totalMemoryUsageInBytes<layer.cacheBytes*.96){
+  if(!active||(layer.memoryBytes??layer.totalMemoryUsageInBytes)<(layer.budget??layer.cacheBytes)*.96){
    if(this.count)this.restart(now)
    return
   }
@@ -95,7 +95,7 @@ export class GlobePressure{
   // Use the device's existing reserve first. Only the small dial's error
   // target may then relax. Keep its radius, pixel size and the main camera.
   this.boost=now
-  if(layer.cacheBytes>=budget.turn*MiB){
+  if((layer.budget??layer.cacheBytes)>=budget.turn*MiB){
    this.scale=Math.max(.5,this.scale*.86)
    this.remember(now,position,diameter)
   }
@@ -106,12 +106,12 @@ export class GlobePressure{
 // Remember only a few *camera poses*. No tile locations, payloads, extra
 // traversal, or offscreen requests. A low approach usually gets a temporary
 // foreground bias during a turn. Fade that bias out as we look back into an
-// already visited frustum, so Cesium can select the detailed skyline at once.
+// already visited frustum, so the renderer can select the detailed skyline at once.
 export class RecentViews{
  constructor(){this.reset()}
  reset(){this.views=[];this.stamp=this.orbit=-Infinity}
  overlap(camera,agl,now,turnAge){
-  const pos=camera.positionWC,dir=camera.directionWC,fov=camera.frustum.fovy
+  const pos=camera.positionWC??camera.eye,dir=camera.directionWC??camera.direction,fov=camera.fovy??camera.frustum.fovy
   if(turnAge>=1.55&&now-this.stamp<250)return 0
   let best=0,match=-1,other
   const range=Math.max(360,agl*1.35)

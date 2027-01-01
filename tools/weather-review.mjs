@@ -5,7 +5,7 @@ const page=await browser.newPage({viewport:kind==='4k'?{width:3840,height:2160}:
 page.on('pageerror',e=>console.log(e.message.split('?')[0].slice(0,200)))
 page.on('console',m=>{if(['warning','error'].includes(m.type()))console.log(m.text().split('?')[0].slice(0,165))})
 try{
- await page.goto('http://127.0.0.1:5183/?replay='+replay,{waitUntil:'domcontentloaded'})
+ await page.goto('http://127.0.0.1:5183/?resolution='+(kind==='4k'?'4k':'1080p')+'&replay='+replay,{waitUntil:'domcontentloaded'})
  await page.waitForFunction(()=>window.airQA?.world.last?.progress>=1,null,{timeout:35000})
  await page.click('#pause')
  await page.waitForTimeout(4300)

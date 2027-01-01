@@ -51,6 +51,12 @@ export class TilePanel{
    this.refresh(performance.now())
   }
  }
+ destroy(){
+  if(this.w.activity)this.setOpen(false)
+  this.checkbox.onchange=null
+  for(const id of ['closeActivity','activityInfo','revealFlight','globeTest','tileTest'])$(id).onclick=null
+  $('globeTest').onpointerdown=null
+ }
  resume(){
   const a=this.w.activity
   if(!a?.hold)return
@@ -70,15 +76,15 @@ export class TilePanel{
   const w=this.w
   if(!open&&w.globeOnly)w.revealGround()
   this.traffic?.dispose()
-  this.traffic=open?new TileTraffic():null
+  this.traffic=open?new TileTraffic(w.mode==='photo'?null:()=>w.service?.received??0):null
   w.activity=open?new TileActivity(globe):null
   const o=w.overview
-  if(open&&!globe&&o?.active&&w.mode==='photo'){
-   // A stationary globe may already be settled when the user presses T.
-   // Its visible list puts selections first and pending requests last.
+  if(open&&!globe&&o?.active&&!w.surface&&w.mode==='photo'){
    for(const tile of o.visible.slice(0,o.selected)){
     if(!tile.isDestroyed()&&tile.contentAvailable)w.activity.visible(tile,true,o.stats.draws)
    }
+  }else if(open&&!globe&&o?.active&&w.surface){
+   for(const tile of o.visible)w.activity.visible(tile,true,o.stats.draws)
   }
   this.checkbox.checked=open
   this.settledAt=null
@@ -94,13 +100,13 @@ export class TilePanel{
  reveal(){
   const w=this.w
   if(!w.globeOnly)return
-  if(!w.gate||w.activity.mainBefore||!w.overview||w.overview.failed){
+  if(!w.surface&&!w.gate||w.activity.mainBefore||!w.overview||w.overview.failed){
    this.setOpen(false)
    w.notice('Globe test unavailable. Showing the regular flight view.')
    return
   }
   this.radius=w.overview.radius
-  w.activity.reveal(w.overview.camera,this.radius,!!this.getFlight()?.paused)
+  w.activity.reveal(w.surface?w.overview.view:w.overview.camera,this.radius,!!this.getFlight()?.paused)
   this.globeBytes=this.traffic.label
   this.traffic.reset()
   w.revealGround()
@@ -117,15 +123,15 @@ export class TilePanel{
   const w=this.w,a=w.activity
   if(!a||now<this.next)return
   this.next=now+180
-  if(!w.photo||w.mode!=='photo'){
+  if(!w.surface&&(!w.photo||w.mode!=='photo')){
    this.setOpen(false)
    return
   }
-  const metrics=w.photo.statistics
-  const loading=metrics.numberOfPendingRequests+metrics.numberOfTilesProcessing
+  const metrics=w.photo?.statistics
+  const loading=w.surface?.pending??(metrics.numberOfPendingRequests+metrics.numberOfTilesProcessing)
   const r=a.read(),phase=r.phase
   if(phase==='globe'){
-   if(!w.overview||w.overview.failed||!w.gate||a.mainBefore){this.reveal();return}
+   if(!w.overview||w.overview.failed||!w.surface&&!w.gate||a.mainBefore){this.reveal();return}
    set($('globeCount'),r.globe?number(r.globe)+' globe tile'+(r.globe===1?'':'s'):'Preparing the globe…')
    if(loading||!r.globe||w.overview.needed||a.loadedCount!==this.lastCount)this.settledAt=null
    else this.settledAt??=now
@@ -138,7 +144,7 @@ export class TilePanel{
   }
   const rows=[]
   const row=(name,value)=>rows.push([name,String(value)])
-  const memory=number(Math.round(w.photo.totalMemoryUsageInBytes/MiB))+' MiB'
+  const memory=number(Math.round((w.surface?.memoryBytes??w.photo.totalMemoryUsageInBytes)/MiB))+' MiB'
   const bytes=this.traffic.label
   const only=w.overview?.active?number(r.only):'Off'
   let title='Tile activity',help
@@ -162,7 +168,7 @@ export class TilePanel{
    row('From globe',fraction(r.fromGlobe,r.main))
    row('Still in memory',fraction(r.kept,r.original))
    row('Turn data',bytes)
-   help='From globe counts tiles in the flight view that appeared only in the globe just before the turn. Still in memory counts original flight tiles that Cesium kept.'
+   help='From globe counts tiles in the flight view that appeared only in the globe just before the turn. Still in memory counts original flight tiles kept in memory.'
   }else if(phase==='back'){
    title='Return view'
    row('Reused',fraction(r.reused,r.original))
@@ -174,10 +180,10 @@ export class TilePanel{
    row('Globe only',only)
    if(w.overview?.active)row('Globe radius',range(w.overview.radius))
    row('Tile memory',memory)
-   help='Globe only counts tiles selected by the globe outside the current flight selection. Memory is Cesium’s estimate for both views. Turn 180° and return, or open Globe test in a new tab to start with just the globe.'
+   help='Globe only counts tiles selected by the globe outside the current flight selection. Memory is an estimate for both views. Turn 180° and return, or open Globe test in a new tab to start with just the globe.'
   }
   if(!a.hold)row('Loading',number(loading))
-  if(phase!=='watch')help+=' Data estimates completed Google tile transfers. A plus means some sizes are missing. A dash means the total is unknown.'
+  if(phase!=='watch')help+=w.mode==='terrain'?' Data counts completed imagery, terrain and building payloads.':' Data estimates completed Google tile transfers. A plus means some sizes are missing. A dash means the total is unknown.'
   if(!this.getFlight()?.paused)help+=' The aircraft may move during the test.'
   set($('tileHeading'),title)
   set(this.help,help)

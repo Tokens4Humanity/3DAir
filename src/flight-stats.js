@@ -1,3 +1,5 @@
+import {engines} from './flight-display.js'
+
 // The last second of actual flight frames, sampled before the user opens
 // the information dialog. Never include a long interval from a hidden tab.
 export function countFrame(a,now){
@@ -25,12 +27,18 @@ export function rendererName(gl){
 }
 
 export function flightStats(world,a,now=Date.now(),retryAt=0){
- const {scene,photo}=world
+ const {scene,photo,surface}=world
  const rows=[]
  const add=(name,value)=>rows.push([name,value])
  const frame=a.fps?' · '+a.fps+' fps':''
  add('Image',scene.drawingBufferWidth+' × '+scene.drawingBufferHeight+frame)
- if(world.mode==='photo'&&photo?.statistics){
+ if(world.engine)add('Engine',engines.find(([id])=>id===world.engine)?.[1]??world.engine)
+ if(world.mode==='photo'&&world.engine==='cesium')add('Ground','Google 3D via Cesium ion')
+ if(surface){
+  add('Ground','Open terrain and buildings')
+  if(surface.buildings)add('Structures',surface.buildings.toLocaleString('en-US')+' parts · '+surface.estimated.toLocaleString('en-US')+' estimated heights')
+  add('3D tiles',(surface.pending-surface.processing)+' loading · '+surface.processing+' processing')
+ }else if(world.mode==='photo'&&photo?.statistics){
   const s=photo.statistics
   add('3D tiles',s.numberOfPendingRequests+' loading · '+s.numberOfTilesProcessing+' processing')
  }else add('Ground','Terrain and buildings')
@@ -68,7 +76,7 @@ export function openInfo(world,a,retryAt){
   const scene=world.scene
   stats.ontoggle=()=>{
    if(!stats.open||list.childElementCount)return
-   const gl2=scene.context.webgl2
+   const gl2=scene.context?.webgl2??true
    const name=rendererName(scene.canvas.getContext(gl2?'webgl2':'webgl'))
    const gpu=[gl2?'WebGL 2':'WebGL',name].filter(Boolean).join(' · ')
    for(const [label,value] of [['Renderer',gpu],...rows]){

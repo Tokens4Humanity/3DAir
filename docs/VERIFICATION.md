@@ -2,6 +2,36 @@
 
 The December 26–27, 2026 run used Apple M4 Pro graphics, 48 GB unified memory, Google Chrome through Playwright with Metal acceleration, Node 25.9.0 and Blender 5.2.6 LTS. The screenshots are captures of the actual local viewer. They were reviewed directly. Mobile results used a Chrome touch viewport.
 
+## Flight engine comparison
+
+On January 1, 2027 I tested [the same Manhattan replay at 2:12](http://127.0.0.1:5183/evaluation.html#display) in Chrome 159 on the M4 Pro with Metal and 48 GB unified memory. Each result below is the median of three fresh browser sessions. The viewport was 1536 × 864 CSS pixels. Both the Earth and the aircraft drew at **1920 × 1080** with the 1× globe visible, daylight, weather off and the same front camera.
+
+| Engine and ground | Initial scenery | At the aircraft | Both views settled | More scenery over 8 s of playback |
+| --- | ---: | ---: | ---: | ---: |
+| Cesium ion (Full) with Google 3D | 215.6 MB | 4.87 s | 10.93 s | 25.0 MB |
+| Open Scenery (Optimized) | 21.7 MB | 4.83 s | 13.53 s | 1.1 MB |
+
+Time starts at navigation and includes the camera descent. Settlement starts when the camera and both scenery queues stay quiet for 550 ms. MB counts completed scenery response headers and bodies, including local ground data. It excludes the 2D map, application, aircraft and unfinished or cancelled responses. These figures cannot predict a provider bill. Two initial Open Scenery visits skipped the descent during development. I discarded those visits and repeated them with the complete camera path.
+
+Open Scenery used about 90% fewer bytes for the initial Manhattan scene. Its worker took longer to finish and the building shapes and materials are simpler. One additional run per engine verified 3840 × 2160 buffers. Four times as many pixels did not translate into a fourfold increase in scenery traffic.
+
+### Turning at Newark
+
+One [low approach at 348 seconds](http://127.0.0.1:5183/?replay=UAL441&t=348&elevation=8&bearing=0&weather=off&sun=day&pause=1&resolution=1080p&engine=cesium&tiles=1) per setting used the same 1080p setup. After the scene settled, both engines stopped drawing ground and requested zero scenery during four seconds of idle time. The 1× globe also stopped drawing when hidden and reopened successfully.
+
+| Engine and ground | Turn 180° | Return to the original view |
+| --- | ---: | ---: |
+| Cesium with Google 3D | 51.14 MB in 4.08 s | 0.15 MB in 0.76 s |
+| Open Scenery (Optimized) | 9.46 MB in 4.26 s | 0 MB in 0.76 s |
+
+This single approach shows why Manhattan alone cannot identify a universal winner. Keep the engine choice available when testing a different route, viewing angle or device.
+
+### Globe and switching checks
+
+On a fresh Manhattan replay for each configuration, the **globe only** test recorded zero flight tiles before revealing the main view. While held in memory-only mode, a 360° mouse orbit and all four mouse and keyboard directions issued zero additional scenery requests. The captured area can still be coarse or incomplete. Resuming full detail requested more data in both engines.
+
+Run `node tools/display-qa.mjs` with the local dev server, Chrome and an ion browser token that can access Google 3D. Switch between engines at the same replay instant, verify both resolutions and all four orbit directions, then cancel a switch with a delayed Cesium script. A saved Google preference and a legacy `engine=open&terrain=photo` link must both load open terrain without contacting ion or Google. Cesium ion retains Google 3D and Terrain + buildings. Recheck the [phone controls](FLYING.md#on-a-phone) with `node tools/ui-test.mjs --phone`.
+
 ## Flight rendering on main
 
 On December 30, 2026 I compared pre-experiment main (`8627712`) with the optimized main renderer. Each number is the median of three fresh Chrome sessions per build and location, 12 sessions in all. I reversed the build order for the middle pair at each location. Both used the same recordings, daylight, weather off, automatic edges, photorealistic mode and the visible 1× globe. Both the Earth and aircraft buffers measured **3,840 × 2,160** in a 1,536 × 864 CSS viewport on this M4 Pro with Metal.

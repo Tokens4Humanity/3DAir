@@ -1,3 +1,4 @@
+import {choose} from './choose.mjs'
 import {chromium} from 'playwright'
 import fs from 'node:fs/promises'
 import assert from 'node:assert/strict'
@@ -42,7 +43,7 @@ try{
   assert.ok(x?.equipment)
   await click('query');await page.locator('#query').fill(reg);await page.keyboard.press('Enter')
   await page.waitForFunction(reg=>window.airQA.active?.flying&&window.airQA.active.track.current.reg===reg,reg)
-  if(!j){await click('layers');await page.locator('#lighting').selectOption('day');await click('layers')}
+  if(!j){await click('layers');await choose(page,'lighting','day');await click('layers')}
   await page.waitForTimeout(2600)
   const model=await page.evaluate(()=>window.airQA.active.id.id)
   console.log(reg,model,await page.locator('#detail').innerText())

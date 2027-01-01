@@ -4,7 +4,7 @@ const page=await browser.newPage({viewport:{width:3840,height:2160}})
 page.on('pageerror',e=>console.log(e.message.split('?')[0]))
 page.on('console',e=>{if(e.type()==='error')console.log(e.text().split('?')[0].slice(0,200))})
 try{
- await page.goto('http://127.0.0.1:5183/?replay='+(process.argv[2]||'DAL1226&t=453'),{waitUntil:'domcontentloaded'})
+ await page.goto('http://127.0.0.1:5183/?resolution=4k&replay='+(process.argv[2]||'DAL1226&t=453'),{waitUntil:'domcontentloaded'})
  await page.waitForFunction(()=>window.airQA?.active?.flying&&window.airQA?.world.last?.progress>=1,null,{timeout:35000})
  await page.locator('#pause').click()
  const bench=async mode=>console.log(await page.evaluate(async(mode)=>{

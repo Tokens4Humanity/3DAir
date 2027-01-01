@@ -43,10 +43,18 @@ export const groups=[
     ['Republic 5753 · E170','Manhattan. Press Play in the lower view to watch the gear extend.',['City',replay('RPA5753',132,photo)],['README view',replay('RPA5753',179,photo+'&bearing=-42&elevation=14&zoom=0.735&focus=0,-1.6,1.3&power=1')],['Gear',replay('RPA5753',350,'sun=day&pause=1&bearing=-52&elevation=-9&zoom=.89&weather=off')]],
     ['United 441 · 767-300','Newark. The recording ends at the last airborne report.',['Approach',replay('UAL441',348,'bearing=0&elevation=8&sun=day')],['Last report',replay('UAL441',394.7,'pause=1&bearing=0&elevation=9')]],
    ]},
-  {id:'layers',title:'Scenery and cameras',
-   note:'Change one variable at a time. Use the layer menu to compare the same view. Tile activity is available in Google 3D only.',
+  {id:'display',title:'Compare flight engines',
+   note:'Same paused Manhattan flight at 2:12 with daylight, clear skies and the 1× globe. Start with 1080p. Open each link separately for a fresh load, or use Layers to change the current view.',
    rows:[
-    ['Manhattan ground','Compare photogrammetry with terrain, imagery and buildings.',['Google 3D',replay('RPA5753',132,photo+'&bearing=-52&elevation=8')],['Terrain',replay('RPA5753',132,photo+'&bearing=-52&elevation=8&terrain=terrain')]],
+    ['Cesium ion (Full)','Google 3D with CesiumJS. The default on tablets and computers.','engine=cesium&terrain=photo'],
+    ['Open Scenery (Optimized)','Survey imagery and reconstructed buildings. No ion token required.','engine=open&terrain=terrain']
+   ].map(([label,description,mode])=>[label,description,...['1080p','4k'].map(resolution=>[
+    resolution==='4k'?'4K':'1080p',replay('RPA5753',132,photo+'&weather=off&bearing=-52&elevation=8&'+mode+'&resolution='+resolution)
+   ])])},
+  {id:'layers',title:'Scenery and cameras',
+   note:'Change one variable at a time. Use the layer menu to compare the same view. Tile activity works in Google 3D and Open Scenery.',
+   rows:[
+    ['Manhattan ground','Compare photogrammetry with terrain, imagery and buildings in Cesium.',['Google 3D',replay('RPA5753',132,photo+'&bearing=-52&elevation=8&engine=cesium&terrain=photo')],['Terrain',replay('RPA5753',132,photo+'&bearing=-52&elevation=8&engine=cesium&terrain=terrain')]],
     ['JFK water','Compare water reflections with the captured imagery.',['On',replay('DAL2702',170,photo)],['Off',replay('DAL2702',170,photo+'&water=off')]],
     ['Blue Ridge light','Compare the same exterior in three lighting conditions.',['Day',replay('DAL988',180,photo)],['Golden',replay('DAL988',180,'pause=1&sun=golden')],['Night',replay('DAL988',180,'pause=1&sun=night')]],
     ['Newark camera','Check the saved framing from each direction.',['Front',replay('UAL441',348,photo+'&view=front')],['Side',replay('UAL441',348,photo+'&view=side')],['Tail',replay('UAL441',348,photo+'&view=tail')],['Above',replay('UAL441',348,photo+'&view=above')]],

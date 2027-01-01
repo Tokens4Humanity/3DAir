@@ -16,6 +16,7 @@ This local build uses regional observations and open aircraft assets. The viewer
 
 * The 2D layer is a local adaptation of the Geowatch satellite renderer. [Notice](../public/vendor/NOTICE), [Apache license](../public/vendor/LICENSE) and [Leaflet and Inter licenses](../public/vendor/licenses.txt) are included. Imagery is [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9), Esri, Maxar, Earthstar Geographics and the GIS User Community.
 * The default scenery streams Google Maps [Photorealistic 3D Tiles](https://developers.google.com/maps/documentation/tile/3d-tiles) through Cesium ion. Coverage and resolution vary. In the alternate view, Cesium World Terrain, Esri imagery and Cesium OSM Buildings supply the ground and structures. Dynamic provider credits stay visible, including in the screenshots. The project includes no locally distributed Google or Cesium scenery dataset.
+* The [Open Scenery renderer](EARTH.md) uses [open scenery sources](#open-scenery-sources) with an independent Three.js camera and the same aircraft as the full renderer. See the [browser library notices](../public/vendor/licenses.txt).
 * [GeoNames](https://www.geonames.org/) under CC BY 4.0 and [OurAirports](https://ourairports.com/data/) in the public domain provide the [filtered place index](../public/data/landmarks/index.json). It covers 477,044 mountains, peaks and volcanoes, 17,097 cities and 4,010 airports. A label indicates a geographic bearing. The terrain, cloud cover or aircraft can obscure the actual landmark.
 * The historical radiance field is derived from [NASA Earth Observatory’s Black Marble 2016](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/), VIIRS aboard Suomi NPP, NASA and NOAA. [Night grid and sources](../public/data/night/index.json). Lights along streets are illustrative. Nearby geometry comes from [Overture transportation tiles](https://docs.overturemaps.org/examples/overture-tiles/), [© OpenStreetMap contributors and Overture Maps Foundation](https://docs.overturemaps.org/attribution/), ODbL 1.0. The [land mask](../public/data/coasts/index.json) uses [OpenStreetMap land polygons](https://osmdata.openstreetmap.de/data/land-polygons.html) under [ODbL](https://www.openstreetmap.org/copyright) and [Natural Earth lakes](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-lakes/) in the public domain.
 
@@ -24,6 +25,85 @@ The [daylight water mask](../public/data/shore/index.json) also uses [OpenStreet
 The overhead view draws the same Google tileset as the main camera. In **Terrain + buildings** it shares Cesium World Terrain, Esri imagery and the active OSM buildings instead. Both views contribute to the on-screen credits. Closing the circle stops its render pass. Google tiles stay under Cesium and browser lifetime controls. There is no offline Google tile store or hidden camera for speculative requests. See the [Map Tiles policies](https://developers.google.com/maps/documentation/tile/policies) and [Cesium tileset memory settings](https://cesium.com/learn/cesiumjs/ref-doc/Cesium3DTileset.html#cacheBytes).
 
 The circle omits cloud cover so the ground stays visible. Its marker is a top view of the selected 3D exterior with an enlarged scale and a brightness adjustment at night. A heading symbol covers the first frame and devices without aircraft readback. The blue shape intersects the camera frustum with a local plane at the estimated ground elevation. Hills, tall buildings and Earth curvature can change which surfaces are really visible.
+
+### Open scenery sources
+
+The web client requests only the raster and vector tiles needed for the current views, height strips and selected labels.
+It does not ship a scenery archive.
+
+* [Mapterhorn](https://mapterhorn.com/data-access/) serves tiled elevations and imagery.
+  Its [usage guidance](https://mapterhorn.com/faq/) permits interactive commercial and non-commercial access under the original licenses.
+  The linked [source credits](https://mapterhorn.com/attribution/) identify each provider and license in the [terrain](https://download.mapterhorn.com/attribution.json) and [imagery](https://download.mapterhorn.com/imagery/attribution.json) catalogs.
+  Global coverage includes Copernicus GLO-30, Copernicus Sentinel data, NASA Earth Observatory Blue Marble and, in Switzerland, swisstopo.
+  3DAir decodes Terrarium samples, estimates ellipsoid heights with EGM96 and shades the textured surface.
+  Vertical datums can differ by source.
+  The map uses global imagery through level 13, with local detail through level 18 in Switzerland.
+  Higher zoom magnifies a parent where the catalog has no finer data.
+  The source mosaic can contain gaps or stripes, including around Fiji at 180°.
+* [USGS Imagery Only](https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer) supplies closer views of the contiguous United States, including USDA NAIP photography.
+  Map services and data available from U.S. Geological Survey, National Geospatial Program.
+  [The National Map terms](https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map) identify public-domain data.
+  This layer excludes the restricted Alaska imagery.
+  It reaches level 16.
+  The renderer fills transparent pixels at the coast with the corresponding part of the global layer.
+* [New Jersey Office of Information Technology, Office of GIS](https://nj.gov/njgin/edata/imagery/) provides [2020 natural color photography](https://maps.nj.gov/arcgis/rest/services/Basemap/Orthos_Natural_2020_NJ_WM/MapServer) around Newark.
+  NJOGIS permits public and commercial reuse and requests credit.
+  3DAir adapts the data by projecting it onto terrain, relighting the surface and fitting illustrative freight boxes to parallel roof rectangles at the highest local resolution.
+  Positions and colours come from the 2020 photograph.
+  The identification and heights are estimates.
+  The derived scene is a 3DAir illustration, with errors possible, including missed containers and misidentified trailers.
+* Prefeitura do Município de São Paulo (PMSP) supplies the [GeoSampa 2020 orthophoto](https://docs.urbis.prefeitura.sp.gov.br/docs/general/mapa/base-maps/), layer `geoportal:ORTO_RGB_2020`.
+  The [municipal license notice](https://prefeitura.sp.gov.br/web/licenciamento/w/licen%C3%A7a-para-uso-de-dados-do-geosampa) specifies [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+  The [published WMS](https://raster.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wms?service=WMS&version=1.1.1&request=GetCapabilities) listed no fee or access constraint on 31 December 2026.
+  3DAir requests 512 px JPEG windows in Web Mercator, applies the image to the terrain and roofs and changes its lighting.
+  This adapted imagery remains under CC BY-SA 4.0.
+  Keep this notice and the license with any shared adaptation.
+  Level 14 through 16 windows cover part of central São Paulo and Congonhas.
+  The viewer avoids the white border of the municipal mosaic and limits each active renderer to three concurrent image requests to this service.
+* Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro (IPP, PCRJ), publishes the [2024 true orthophoto mosaic](https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Imagens/Mosaico_2024/ImageServer) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  The [city's license and attribution](https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Imagens/Mosaico_2024/ImageServer/info/iteminfo) cover the 15 cm survey from the first half of 2024.
+  3DAir requests [512 px Web Mercator JPEG windows](https://developers.arcgis.com/rest/services-reference/enterprise/export-image/) at levels 14 to 16 for central and southern districts, Barra, Santos Dumont and Galeão.
+  It removes white margins along survey edges, drapes the images over terrain and roofs and changes their lighting.
+  White areas touching the boundary may be mistaken for an empty margin.
+  Each renderer limits the public service to three concurrent requests, respects cooldowns and uses a global parent where necessary.
+* [High Resolution Canopy Height Maps, version 2](https://registry.opendata.aws/dataforgood-fb-forestsv2/) by Meta and World Resources Institute (WRI), 2026.
+  Source imagery for CHM © 2016 Vantor.
+  Accessed 31 December 2026 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  The server reads an overview of the published height estimates in the global CHMv2 collection on AWS Open Data.
+  It reads a bounded directory and one compressed height block per requested level 14 cell.
+  The server keeps successful directory reads in memory and never saves the height rasters.
+  [CC BY 4.0, sections 2 and 3](https://creativecommons.org/licenses/by/4.0/legalcode.en) allow copying with attribution.
+  As with roads, the viewer allows a browser to reuse a successful height block in its private HTTP cache for one day.
+  Empty responses and errors carry `no-store`.
+  The [model paper](https://arxiv.org/abs/2603.06382) describes how these estimates were made.
+  Individual crowns, colours and trunks in the viewer are illustrative.
+  This layer can miss isolated trees or disagree with the age of the aerial photograph.
+* [Overture Maps building tiles](https://docs.overturemaps.org/examples/overture-tiles/) supply visible footprints and parts at level 14.
+  [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [Overture Maps Foundation and sources](https://docs.overturemaps.org/attribution/), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+  3DAir reads ranges from one published release per session, with 2026-12-16.0 as the catalog fallback.
+  Overture publishes these tiles for inspection and does not promise a production basemap.
+  Reported heights can be estimates.
+  Missing heights use 3.2 m per floor or two floors where the floor count is unknown.
+  When present, measured parts, facade paint, material, floor count and roof shape guide the model.
+  Roof pitches, glazing, door patterns, lights and finishes can be inferred.
+  For OpenStreetMap parts with a single sloping plane the [OSM bearing](https://wiki.openstreetmap.org/wiki/Key:roof:direction) points downhill.
+  The generic [Overture part schema](https://docs.overturemaps.org/schema/reference/buildings/building_part/) describes the direction of a ridge.
+  The viewer limits its slope interpretation to the identified OSM source.
+  Convex pyramidal roofs with a supplied rise taper to a point.
+  A flight near One World Trade Center exercises both cases.
+  Its sloping glass comes from four mapped triangular parts around a square core.
+  [SOM's account of the design](https://www.som.com/projects/one-world-trade-center/) describes the rotated square top and octagonal middle.
+  Overture reports 417 m at the parapet and 541 m at the tip.
+  The model inherits the survey's rounding, simplified spire and estimated floors.
+* The [East River spans](../src/earth/crossings.js) use six tower centres and heights from the Overture Maps buildings release 2026-12-16.0.
+  The centres are bounding-box midpoints of the tall bridge footprints in level 14 vector tiles, rounded to six decimal places.
+  The tower data in that file remains available under ODbL 1.0, © OpenStreetMap contributors and Overture Maps Foundation and sources.
+  NYC DOT publishes the lengths of the [Brooklyn](https://www.nyc.gov/html/dot/html/infrastructure/brooklyn-bridge.shtml), [Manhattan](https://www.nyc.gov/html/dot/html/infrastructure/manhattan-bridge.shtml) and [Williamsburg](https://www.nyc.gov/html/dot/html/infrastructure/williamsburg-bridge.shtml) spans.
+  The first and last bridges use the published 135 ft centre clearance.
+  The renderer estimates the other clearance, approach lengths, deck profiles, widths, materials, portals, cables, hangers and lights.
+  It places the local sea surface at the EGM96 separation at each midpoint.
+  These are simplified illustrations.
+  They do not establish a safe clearance.
 
 ### Newark data for a future airport model
 

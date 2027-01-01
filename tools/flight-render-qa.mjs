@@ -17,7 +17,7 @@ const dir='.local/qa/render'
 await mkdir(dir,{recursive:true})
 const file=dir+'/'+place+'-'+run
 const host=process.env.QA_HOST==='localhost'?'localhost':'127.0.0.1'
-const url='http://'+host+':5183/?replay='+cameras[place]+'&sun=day&weather=off&pause=1&tiles=1'
+const url='http://'+host+':5183/?resolution=4k&replay='+cameras[place]+'&sun=day&weather=off&pause=1&tiles=1'
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-gpu','--use-angle=metal','--mute-audio']})
 try{
  const page=await browser.newPage({viewport:{width:1536,height:864},deviceScaleFactor:1,reducedMotion:'no-preference'})

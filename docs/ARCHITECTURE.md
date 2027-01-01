@@ -2,7 +2,7 @@
 
 Select a flight on the satellite map and the camera descends to an exterior view of the aircraft. 3DAir updates **flight position**, **aircraft appearance** and **scenery** independently. If a paint kit is missing, tracking continues. If reports go stale, the aircraft holds its position while you orbit and inspect the scene.
 
-This guide describes the local build on 28 December 2026. Paths are relative to `~/Projects/3Dair`. Flight links open on this Mac while the local server is running. See [local setup and verification](#running-and-verifying-3dair).
+This guide describes the local build on 1 January 2027. Paths are relative to `~/Projects/3Dair`. Flight links open on this Mac while the local server is running. See [local setup and verification](#running-and-verifying-3dair).
 
 ## From a click to a flight
 
@@ -23,6 +23,8 @@ The browser runs JavaScript modules and renders each frame locally. A Node.js se
 | --- | --- |
 | `index.html` and `src/main.js` | Own the map, selection, playback clock, Air mode and return to the map. One active selection prevents two camera transitions from competing. |
 | `src/map.js` and `public/vendor/geowatch-satellite.js` | Combine Leaflet 1.9.4 navigation with the Geowatch satellite renderer and Esri World Imagery. The bundled renderer lets 3DAir run independently of the neighboring Geowatch project. |
+| `src/flight-view.js` and `src/flight-display.js` | Keep approach, orbit, focus, exterior setup, viewport size and shareable display choices consistent across ground renderers. |
+| `src/open/world.js` and `src/earth/` | Draw the survey imagery, terrain, reconstructed buildings and aircraft in a single Three.js context. |
 | `src/world.js` and `src/aircraft.js` | CesiumJS 1.148.1 places scenery on Earth. Three.js 0.188.0 draws the selected exterior at close range. The split preserves geographic scale and fine mechanical detail. |
 | `fleet.html` and `src/hangar.js` | The aircraft library uses the same exterior loader, materials and moving parts as Air mode. A finish can be examined under controlled light without using live traffic requests. |
 | `requests.html` and `src/requests.js` | Show missing types, missing paint and loading failures, with counts and a CSV export. The catalog gives the next aircraft build a measurable priority. |
@@ -106,6 +108,16 @@ On the runway, a ground report or a slow, level roll can use the photorealistic 
 
 ## The camera and both renderers
 
+### Choosing the ground renderer
+
+The 2D Geowatch map asks for the traffic interval without an ion token. On tablets and computers, the [Air entry point](../src/air-mode.js) imports the requested renderer when a flight starts. **Cesium ion (Full)** uses the existing CesiumJS and Three.js path. **Open Scenery (Optimized)** adapts [Tupizz’s contribution in #18](https://github.com/Tokens4Humanity/3DAir/pull/18) for the same flight lifecycle. It uses the aircraft’s WebGL 2 context for both views, with separate depth passes for the Earth and exterior.
+
+The open renderer uses [survey imagery and reconstructed geometry](EARTH.md). A short Mapterhorn elevation strip supplies clearance where needed. Its credits reflect the sources visible in each view. Google 3D is exclusive to CesiumJS. The [display settings](../src/flight-display.js) normalize older Open Scenery links to open terrain before the viewer requests configuration. A saved Google preference from an earlier preview has no effect.
+
+Switching engines holds the replay clock, keeps the live track, and transfers the target camera, focus, lighting, paint and globe radius. Browsers with [View Transitions](https://developer.mozilla.org/en-US/docs/Web/API/Document/startViewTransition) can hold the last frame and its attribution during the switch. The viewer disposes the old widget, worker, GPU contexts, observers and camera listeners before starting the new scene. **Map** or **Escape** cancels the switch and restores the previous choice. Switching resolution resizes the active renderer in place. The normal globe stays at 1×. A missing ion credential selects open terrain and shows a notice. Phones stay on the satellite map.
+
+Both renderers share the [orbit controls and approach](../src/flight-view.js), [overhead controls and radius](../src/overhead-controls.js), [weather and lighting calculations](../src/flight-weather.js), [landmark placement](../src/landmarks.js) and [detail targets](../src/streaming.js). The renderer adapters translate these decisions into their own cameras and tile selection. The [measured results](VERIFICATION.md#flight-engine-comparison) show how that affects transfer and settling time.
+
 ### A single transition into Air mode
 
 `src/main.js` starts following the aircraft during selection. The satellite view centers over about 1.75 seconds while `FlightWorld` prepares the scene. The map passes its visible ground footprint in metres to Cesium. The initial overhead camera fits that footprint, and `GroundView` in `src/streaming.js` checks coverage across the view. The readiness check allows at least three frames and has a roughly 7.3-second wait limit for that stage. Asset loading and finer detail can extend beyond that interval.
@@ -122,7 +134,7 @@ Both cameras share the target, offset, aspect ratio and field of view. The airfr
 
 ### Image quality and the GPU
 
-WebGL 2 supports both engines, the custom atmosphere shaders and the shared Cesium overhead pass in the same browser. Both graphics contexts request high-performance graphics. The browser and operating system choose the device. The quality setting targets about **8.29 million pixels per main drawing surface**, with a maximum scale of 2.5 times the CSS dimensions. The scale is `min(2.5, √(8,294,400 / (width × height)))`. With quality off it is 1. A 4K target describes the drawing buffer. It cannot provide detail absent from a source mesh or photograph.
+The renderer requests high-performance WebGL 2. Browser and OS policy determine which GPU serves it. Both engines use the same [pixel budget](../src/flight-display.js). Fit the viewport to 1920 × 1080 by default or 3840 × 2160 on request, reversing dimensions for portrait. Multiply both CSS dimensions by the smaller of the two ratios between target side and viewport side. The exterior and scenery stay aligned at every scale. The overlay text, 2D map and overhead target keep their own resolutions. A larger buffer cannot recover absent source detail. Reducing the buffer saves draw work without promising an equivalent reduction in network traffic.
 
 Cesium applies FXAA edge filtering. Automatic multisampling uses a single sample for moving scenery at a render scale of at least 1.6 and four samples otherwise. The full-edge option keeps four. The exterior has its own antialiasing, filmic tone mapping, reflections and self-shadowing. This allocates work differently to a fast-moving ground view and the aircraft that stays in focus.
 

@@ -1,11 +1,13 @@
 # How to report 3DAir performance
 
-We want to know when the ground becomes useful, how much arrives over the network, and whether the same view stays smooth after several minutes. The [test directory](http://127.0.0.1:5183/evaluation.html#render) starts the same recorded flight and camera on every machine. See [the complete links and parameters](EVALUATION.md) and [the measured results](VERIFICATION.md#flight-rendering-on-main).
+We want to know when the ground becomes useful, how much arrives over the network, and whether the same view stays smooth after several minutes. The [test directory](http://127.0.0.1:5183/evaluation.html#render) starts the same recorded flight and camera on every machine. See [the complete links and parameters](EVALUATION.md) and [the comparison of the two engines](VERIFICATION.md#flight-engine-comparison).
+
+Start with the [matched Manhattan replays](EVALUATION.md#compare-flight-engines). Record engine, ground surface, resolution, viewport, globe state and **Rendering and signal** dimensions. The 1080p default draws one quarter of the pixels of a 16:9 4K view. Tile selection, elevation queries and network costs can scale differently. For a cold load, open one link per fresh browser context. Switching mid-flight measures a different case.
 
 ## Start with one turn
 
 1. Use the [online flight tests](https://3dair.org/evaluation#render) or follow the [GitHub setup](../README.md#run-locally) for the local links below. Both include Cesium access for testing. Use a current hardware-accelerated WebGL 2 browser. Start at 1920 × 1080 or the display's normal resolution. Increase to 4K only if comfortable. Keep the computer on its usual power setting.
-2. In a fresh browser session open [Newark at 348 seconds](http://127.0.0.1:5183/?replay=UAL441&t=348&elevation=8&bearing=0&sun=day&weather=off&pause=1&tiles=1). Use Google 3D, daylight, weather off, automatic edges and the **visible 1× globe**. If hidden, restore it with **360°**. Keep the page in the foreground.
+2. In a fresh browser session open [Newark at 348 seconds](http://127.0.0.1:5183/?replay=UAL441&t=348&elevation=8&bearing=0&sun=day&weather=off&pause=1&tiles=1). Use Cesium ion (Full) with Google 3D, daylight, weather off, automatic edges and the **visible 1× globe**. If hidden, restore it with **360°**. Keep the page in the foreground.
 3. Record when the aircraft appears, the nearest runway looks sharp and both views settle. Note data transferred in the browser's Network panel. If possible separate imagery, 3D tiles, aircraft, decoding, GPU upload and draw time. State which figures you cannot measure.
 4. Choose **Turn 180°**, wait for the other side, then **Return**. Record time to sharp ground, requests, bytes and tile reuse for each step. Leave the settled scene paused for four seconds. Play for eight seconds. [The 356-second view](http://127.0.0.1:5183/?replay=UAL441&t=356&elevation=8&bearing=0&sun=day&weather=off&pause=1&tiles=1) is a separate endpoint comparison.
 5. Repeat with [Manhattan at 132 seconds](http://127.0.0.1:5183/?replay=RPA5753&t=132&elevation=8&bearing=-52&sun=day&weather=off&pause=1&tiles=1) or [Colorado at 86 seconds](http://127.0.0.1:5183/?replay=DAL1420&t=86&elevation=19&bearing=-48&sun=day&weather=off&pause=1&tiles=1). Compare fresh sessions with a return inside a single session. Three runs per configuration and a median are ideal. A single clearly labeled report is useful too.
@@ -50,7 +52,7 @@ Measure the aircraft canvas separately from Cesium.
 
 ## Reference machine
 
-The December 30 test used a Mac with an M4 Pro, 48 GB memory and Chrome on Metal. A 1536 × 864 CSS viewport produced 3840 × 2160 buffers. These are medians from three runs of the current path per city. The figures describe that machine and network.
+The December 30 test used a Mac with an M4 Pro, 48 GB memory and Chrome on Metal. For a repeat, select 4K. A 1536 × 864 CSS viewport produced 3840 × 2160 buffers. These are medians from three runs of the current path per city. The figures describe that machine and network.
 
 | Stage | Newark | Manhattan |
 | --- | ---: | ---: |

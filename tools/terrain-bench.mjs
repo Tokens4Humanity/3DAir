@@ -7,7 +7,7 @@ page.on('console',e=>{if(e.type()==='error')console.log(e.text().split('?')[0].s
 let tiles=0,bytes=0
 page.on('response',r=>{if(/googleapis/.test(r.url())){tiles++;bytes+=Number(r.headers()['content-length'])||0}})
 try{
- await page.goto('http://127.0.0.1:5183/?replay='+target,{waitUntil:'domcontentloaded'})
+ await page.goto('http://127.0.0.1:5183/?resolution=4k&replay='+target,{waitUntil:'domcontentloaded'})
  await page.waitForFunction(()=>window.airQA?.world.photo,null,{timeout:35000})
  await page.evaluate(([start,density,factor,error,cone,fraction,cache])=>{
   const {world:w,active:a}=window.airQA

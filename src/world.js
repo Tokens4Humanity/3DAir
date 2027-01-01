@@ -1,26 +1,29 @@
-import {WheelAim,panAnchor} from './zoom.js'
-import {orbitDelta,arrowDelta} from './drag.js'
+import {FlightView} from './flight-view.js'
 import {NearbyTraffic} from './nearby.js'
 import {TerrainLabels} from './landmarks.js'
 import {Vector3} from 'three'
-import {presets,lens,detailLimit,maxZoom} from './view.js'
+import {lens} from './view.js'
 import {TerrainProbe,interpolateElevation,sceneHeight} from './clearance.js'
 import {Atmosphere} from './atmosphere.js'
 import {Aircraft} from './aircraft.js'
-import {compileTarget} from './aircraft-programs.js'
-import {loadExterior} from './model-options.js'
 import {clamp,diff,ease} from './motion.js'
-import {GroundView,Approach,updateDetail,terrainSamples} from './streaming.js'
-import {GlobePressure,MiB,RecentViews,sceneryBudget,tileTarget} from './scenery-memory.js'
+import {GroundView,updateDetail,terrainSamples} from './streaming.js'
+import {MiB,tileTarget} from './scenery-memory.js'
 import {GlobePass,drawFromMemory} from './tile-activity.js'
 import {OverheadView} from './overhead.js'
 import {ReplayFrames} from './render-demand.js'
-import {TurnWindow,photoHost,normalSlots,burstCapable,wantsBurst,drawWithBurst} from './visible-requests.js'
+import {photoHost,normalSlots,wantsBurst,drawWithBurst} from './visible-requests.js'
 const $=id=>document.getElementById(id)
 const deg=Math.PI/180
 let cesiumLoader
 export function prepareCesium(){
  if(!cesiumLoader)cesiumLoader=new Promise((resolve,reject)=>{
+  if(!document.querySelector('link[href="/cesium/Widgets/widgets.css"]')){
+   const style=document.createElement('link')
+   style.rel='stylesheet'
+   style.href='/cesium/Widgets/widgets.css'
+   document.head.prepend(style)
+  }
   window.CESIUM_BASE_URL='/cesium/'
   const script=document.createElement('script')
   script.src='/cesium/Cesium.js'
@@ -31,40 +34,12 @@ export function prepareCesium(){
  return cesiumLoader
 }
 
-export class FlightWorld{
- constructor(config,notice,library){
-  this.library=library
-  this.config=config
-  this.notice=notice
-  this.cam={a:-56,e:11,z:1}
-  this.target={...this.cam}
-  this.aim=new Vector3();this.wheel=new WheelAim()
-  this.power=1;this.magnification=1
-  this.seq=0;this.ticket=0
-  this.quality=true
-  this.fullEdges=false
-  try{this.fullEdges=localStorage.getItem('3dair.edges')==='4'}catch{}
-  $('edges').value=this.fullEdges?'4':'auto'
-  $('edges').onchange=e=>{
-   this.fullEdges=e.target.value==='4'
-   try{localStorage.setItem('3dair.edges',e.target.value)}catch{}
-  }
+export class FlightWorld extends FlightView{
+ constructor(config,notice,library,flight){
+  super(config,notice,library,'cesium',ReplayFrames)
   this.mode='photo'
-  const fine=matchMedia('(pointer: fine)').matches
-  this.tileBudget=sceneryBudget(navigator.deviceMemory,navigator.hardwareConcurrency,fine)
-  // A flight may switch networks. Consult the current data-saving hints
-  // only when the visible queue has enough work for an extra batch.
-  this.canBurst=()=>burstCapable(navigator.deviceMemory,navigator.hardwareConcurrency,fine,navigator.connection)
-  this.turnWindow=new TurnWindow()
-  this.replayFrames=new ReplayFrames()
-  this.recentViews=new RecentViews()
-  this.globePressure=new GlobePressure()
-  this.newFrame=0
-  this.resized=()=>{if(this.widget)this.size()}
-  window.addEventListener('resize',this.resized)
-  this.controls()
+  this.interrupted=flight.interrupted
  }
- get globeOnly(){return this.activity?.phase==='globe'}
  revealGround(){
   if(this.gate){
    this.scene.primitives.remove(this.gate)
@@ -78,7 +53,7 @@ export class FlightWorld{
  async init(){
   if(this.widget)return
   const C=this.C=await prepareCesium()
-  if(this.widget)return
+  if(this.widget||this.disposed)return
   if(!this.config.ion)throw Error('Set the local Cesium ion token to enable 3D')
   C.Ion.defaultAccessToken=this.config.ion
   // Compare the priorities of a full batch before sending tile requests.
@@ -118,6 +93,9 @@ export class FlightWorld{
   scene.highDynamicRange=false
   scene.postProcessStages.fxaa.enabled=true
   this.aircraft=new Aircraft($('airframe'))
+  for(const canvas of [scene.canvas,$('airframe')]){
+   canvas.addEventListener('webglcontextlost',this.interrupted,{signal:this.listeners.signal})
+  }
   this.nearby=new NearbyTraffic(this,this.library)
   this.atmo=new Atmosphere(C,scene,this.nearby.uniforms)
   this.names=new TerrainLabels(this)
@@ -133,16 +111,25 @@ export class FlightWorld{
   }
   this.size()
  }
+ labelPosition({lat,lon,z}){return this.C.Cartesian3.fromDegrees(lon,lat,z)}
+ async labelHeights(points,signal){
+  const C=this.C,provider=await this.groundProvider()
+  signal.throwIfAborted()
+  const locations=points.map(({lat,lon})=>C.Cartographic.fromDegrees(lon,lat))
+  return (await C.sampleTerrainMostDetailed(provider,locations)).map(p=>p.height)
+ }
+ labelProjection(){
+  const {C,scene:{camera}}=this
+  return C.Matrix4.multiply(camera.frustum.projectionMatrix,camera.viewMatrix,new C.Matrix4())
+ }
  groundProvider(){
   this.dem??=this.C.createWorldTerrainAsync({requestVertexNormals:true}).catch(e=>{this.dem=null;throw e})
   return this.dem
  }
- async scenery(mode){
+ async scenery(mode,reason){
   await this.init()
   const C=this.C,s=this.scene
-  this.mode=mode
   const seq=++this.seq
-  $('scenery').value=mode
   const opts={showCreditsOnScreen:true,maximumScreenSpaceError:7.5,dynamicScreenSpaceError:true,
    // At low altitude the tileset fills most of the view. Spend resolution on
    // nearby streets and terrain before refining the distant, hazy horizon.
@@ -158,6 +145,7 @@ export class FlightWorld{
   if(mode==='photo'){
    if(!this.photo){
     this.photoPromise??=C.createGooglePhotorealistic3DTileset({onlyUsingWithGoogleGeocoder:true},opts).then(t=>{
+     if(this.disposed){t.destroy();return}
      t.show=false;t.tileFailed.addEventListener(()=>this.failedTiles=(this.failedTiles??0)+1)
      t.tileLoad.addEventListener(tile=>{
       this.activity?.loaded(tile)
@@ -183,6 +171,7 @@ export class FlightWorld{
    }
   }else if(!this.terrain){
    this.terrainPromise??=Promise.all([this.groundProvider(),C.createOsmBuildingsAsync({maximumScreenSpaceError:6})]).then(([t,b])=>{
+    if(this.disposed){b.destroy();return}
     this.terrain=t
     b.show=false
     b.tileVisible.addEventListener(tile=>{
@@ -200,6 +189,8 @@ export class FlightWorld{
    await this.terrainPromise
   }
   if(seq!==this.seq)return
+  this.mode=mode
+  this.onScenery?.(mode,reason)
   this.recentViews.reset()
   s.globe.show=mode==='terrain'
   if(this.imagery)this.imagery.show=mode==='terrain'
@@ -207,26 +198,13 @@ export class FlightWorld{
   if(this.buildings)this.buildings.show=mode==='terrain'
   this.ready=true
  }
- size(){
-  const w=$('world').clientWidth,h=$('world').clientHeight
-  this.width=w;this.height=h
-  this.replayFrames.reset()
-  // Restrict total drawing area to UHD, including high-DPI screens.
-  const scale=this.quality?Math.min(2.5,Math.sqrt(8294400/(w*h))):1
-  this.widget.resolutionScale=scale
-  this.scale=scale
-  this.widget.resize()
-  this.aircraft.resize(w,h,scale)
-  this.overview?.resize()
- }
  cancel(){
   this.ticket++;this.seq++;this.ready=false
   this.last=null;this.entrance=null
   this.replayFrames.reset()
   this.wheel.reset();this.panning=false
   this.clearFocus(true)
-  this.atmo?.controller?.abort()
-  this.atmo?.water.stop()
+  this.atmo?.stop()
   this.names?.clear()
   this.nearby?.clear()
   this.overview?.hide()
@@ -253,156 +231,6 @@ export class FlightWorld{
    await new Promise(resolve=>requestAnimationFrame(resolve))
   }
   if(this.entrance===entry)this.entrance=null
- }
- prepareAircraft(){
-  const {aircraft:air,overview,atmo:{shadow}}=this
-  return air.prepare({compile(){
-   air.prepareSky()
-   shadow.prepare(air)
-   // The main scene also contains hidden traffic with its own render pass.
-   air.renderer.compile(air.pivot,air.camera,air.scene)
-   if(overview?.toggle.checked){
-    const {target,camera}=overview.marker
-    compileTarget(air.renderer,target,air.pivot,camera,air.scene)
-   }
-  }})
- }
- async load(f,id,transfer,initial,{sample,valid,minimal,onModel}){
-  this.transfer=transfer
-  this.approach=new Approach()
-  this.followStart=undefined
-  this.turnTime=-Infinity
-  this.turnWindow.reset()
-  const ticket=++this.ticket
-  await this.init()
-  if(ticket!==this.ticket)return false
-  this.pose('front',true)
-  this.overview?.setRadiusScale(initial?.globeScale)
-  this.nearby.enabled=$('nearby').checked=initial?.nearby??$('nearby').checked
-  this.names.enabled=$('names3d').checked=initial?.names??$('names3d').checked
-  if(initial){
-   this.cam={...initial.cam};this.target={...initial.cam}
-   this.atmo.enabled=$('clouds').checked=initial.clouds
-   this.atmo.water.enabled=$('water').checked=initial.water
-   this.atmo.lighting=$('lighting').value=initial.lighting
-   this.mode=initial.scenery
-  }
-  this.probe.clear();this.probe.request(f)
-  this.atmo.load(f,true,this.replay)
-  this.ready=false
-  const aircraft=loadExterior(this.aircraft,f,id,this.library,valid).then(async chosen=>{
-   if(!chosen||!valid())return false
-   if(initial&&!initial.paint)this.aircraft.toggle(false)
-   const ready=await this.prepareAircraft()
-   if(!valid()||ticket!==this.ticket)return false
-   if(!ready)throw Error('WebGL context lost')
-   onModel?.(chosen)
-   return true
-  })
-  const scenery=this.scenery(this.mode).catch(async e=>{
-   if(ticket!==this.ticket||this.mode!=='photo')throw e
-   this.notice('Photoreal tiles unavailable. Showing Cesium terrain.')
-   return this.scenery('terrain')
-  })
-  // The georeferenced overhead camera is independent of the model. Start
-  // rendering it as soon as the tileset opens, even on a slow mesh load.
-  const ground=scenery.then(()=>{
-   if(valid()&&!minimal)return this.prepare(sample,valid,false)
-  })
-  const [ok]=await Promise.all([aircraft,ground])
-  if(ok&&ticket===this.ticket&&initial){
-   this.wheel.restore(initial.anchor,this.aircraft.span)
-   if(initial.focus&&Math.hypot(...initial.focus)<this.aircraft.span*.76){
-    this.focusPoint=new Vector3(...initial.focus)
-    this.power=initial.power
-    $('inspectTitle').textContent='Show whole aircraft';$('inspect').setAttribute('aria-pressed','true')
-   }
-  }
-  if(ok&&valid()&&minimal)await this.prepare(sample,valid,true)
-  return ok&&ticket===this.ticket
- }
- clearFocus(snap=false){
-  this.focusPoint=null;this.power=1;this.picking=false
-  $('orbit').classList.remove('select-detail')
-  $('inspectTitle').textContent='Inspect exterior'
-  $('inspect').setAttribute('aria-pressed','false')
-  if(snap){this.aim.set(0,0,0);this.magnification=1}
- }
- inspect(){
-  if(this.focusPoint||this.picking){
-   if(this.focusPoint){this.target.z=Math.max(1,this.target.z);this.wheel.reset()}
-   this.clearFocus();this.notice('');return
-  }
-  this.picking=true
-  $('orbit').classList.add('select-detail')
-  $('inspectTitle').textContent='Cancel inspection'
-  $('inspect').setAttribute('aria-pressed','true')
-  this.notice('Pick a point on the aircraft',4500)
- }
- chooseDetail(x,y){
-  const spot=this.aircraft.pick(x/this.width*2-1,1-y/this.height*2)
-  if(!spot){this.notice('Pick a point on the aircraft');return}
-  this.picking=false;this.focusPoint=spot;this.power=Math.min(6,detailLimit(this.target.z))
-  $('orbit').classList.remove('select-detail')
-  $('inspectTitle').textContent='Show whole aircraft'
-  this.notice(matchMedia('(pointer:coarse)').matches?'Pinch to zoom · Tap the camera for other views':'Scroll to zoom · Shift-drag to pan · Double-click to reset',3300)
- }
- pose(name,snap=false){
-  this.wheel.reset()
-  this.clearFocus(snap)
-  const [a,e,z]=presets[name]
-  this.target={a,e,z}
-  if(snap)this.cam={...this.target}
- }
- controls(){
-  const el=$('orbit')
-  const fingers=new Map()
-  const gap=()=>{const [a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
-  const zoom=(factor,mouse)=>{
-   if(this.focusPoint){
-    this.power=clamp(this.power/factor,1,detailLimit(this.target.z))
-    if(this.power===1&&factor>1){
-     this.wheel.reset()
-     if(this.target.z<1)this.wheel.point=this.focusPoint
-     this.clearFocus()
-    }
-   }else{
-    const before=this.target.z
-    this.target.z=clamp(before*factor,1/maxZoom,7)
-    this.wheel.adjust(this.aircraft,1/before,1/this.target.z,mouse)
-   }
-  }
-  const rotate=(a,e)=>{this.target.a+=a*.32;this.target.e=clamp(this.target.e+e*.22,-32,88)}
-  let first
-  el.addEventListener('pointerdown',e=>{
-   el.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e)
-   this.panning=!!(e.pointerType==='mouse'&&e.shiftKey&&fingers.size===1&&!this.picking&&(this.focusPoint||this.target.z<1))
-   first=fingers.size===1&&!this.panning?[e.clientX,e.clientY]:null
-  })
-  el.addEventListener('pointerup',e=>{
-   if(!this.picking||!first||Math.hypot(e.clientX-first[0],e.clientY-first[1])>5)return
-   this.chooseDetail(e.clientX,e.clientY)
-  })
-  el.addEventListener('pointermove',e=>{
-   const last=fingers.get(e.pointerId);if(!last)return
-   if(fingers.size>1){let g=gap();fingers.set(e.pointerId,e);if(g>0&&gap()>0)zoom(g/gap())}
-   else if(this.panning){
-    const anchor=panAnchor(this.aircraft,this.focusPoint||this.wheel.point,e.x-last.x,e.y-last.y,this.height)
-    this.wheel.time=-Infinity
-    if(this.focusPoint)this.focusPoint=anchor
-    else this.wheel.point=anchor
-    this.aim.copy(anchor);fingers.set(e.pointerId,e)
-   }else{rotate(...orbitDelta(e.x-last.x,e.y-last.y,e.pointerType));fingers.set(e.pointerId,e)}
-  })
-  for(let event of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(event,e=>{if(fingers.delete(e.pointerId))this.panning=false})
-  el.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY*(e.deltaMode===1?12:e.deltaMode===2?this.height:1)*.0012,-.25,.25)),e)},{passive:false})
-  el.addEventListener('keydown',e=>{
-   const direction=arrowDelta(e.key)
-   if(direction){e.preventDefault();rotate(direction[0]*28,direction[1]*30);return}
-   const actions={'+':()=>zoom(.88),'=':()=>zoom(.88),'-':()=>zoom(1.13)}
-   if(actions[e.key]){e.preventDefault();actions[e.key]()}
-  })
-  el.addEventListener('dblclick',()=>{this.pose('front');this.notice('')})
  }
  draw(f,progress=1,moving=false,paused=false){
   if(!this.ready||progress!==0&&(!this.aircraft.body||this.aircraft.preparing))return

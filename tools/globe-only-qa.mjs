@@ -181,7 +181,7 @@ try{
    await req.fulfill({response,body})
   })
  }
- const url='http://127.0.0.1:5183/?replay='+scenes[city]+'&sun=day&pause=1&tiles=globe&bearing='+(bearing||(['ewr','jfk'].includes(city)?0:-52))+'&elevation='+elev
+ const url='http://127.0.0.1:5183/?resolution='+(height>=1700?'4k':'1080p')+'&replay='+scenes[city]+'&sun=day&pause=1&tiles=globe&bearing='+(bearing||(['ewr','jfk'].includes(city)?0:-52))+'&elevation='+elev
  await page.goto(url+(scale===2?'&globeRadius=2':''),{waitUntil:'domcontentloaded'})
  const shot=async n=>{if(!process.env.NO_SHOTS)await page.screenshot({path:dir+label+'-'+n+'.png'})}
  const expect=(fn,arg)=>page.waitForFunction(fn,arg,{timeout:65000})

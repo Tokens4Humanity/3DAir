@@ -26,7 +26,7 @@ try{
   if(inflight.delete(requestId))bytes+=encodedDataLength
  })
  net.on('Network.loadingFailed',({requestId})=>inflight.delete(requestId))
- await page.goto('http://127.0.0.1:5183/?replay='+target,{waitUntil:'domcontentloaded'})
+ await page.goto('http://127.0.0.1:5183/?resolution='+(height>=1700?'4k':'1080p')+'&replay='+target,{waitUntil:'domcontentloaded'})
  await page.waitForFunction(()=>window.airQA?.world.photo,null,{timeout:20000})
  const gpu=await page.evaluate(variant=>{
   const w=airQA.world,C=w.C,s=w.scene,c=s.camera,V=C.Cartesian3

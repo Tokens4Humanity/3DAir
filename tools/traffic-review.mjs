@@ -32,7 +32,7 @@ try{
  await page.route('**/api/traffic?*',r=>r.fulfill({json:fixture}))
  await page.route('**/api/details?*',r=>r.fulfill({json:{}}))
  await page.route('**/api/trace?*',r=>r.fulfill({json:{points:[]}}))
- await page.goto('http://127.0.0.1:5183/',{waitUntil:'domcontentloaded'})
+ await page.goto('http://127.0.0.1:5183/?resolution='+(screen==='4k'?'4k':'1080p'),{waitUntil:'domcontentloaded'})
  await page.waitForFunction(()=>window.airQA?.atlas.records().length>0)
  await page.evaluate(async({own,angle,elevation,now})=>{
   const {world:w,select}=window.airQA

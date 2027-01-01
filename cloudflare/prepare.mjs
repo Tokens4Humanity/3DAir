@@ -49,7 +49,9 @@ function verifyDist(meta){
     expected.delete(path)
    }else if(/^cesium\/(Cesium\.js|(Assets|ThirdParty|Workers|Widgets)\/.+)$/.test(path)){
     check(data.equals(readFileSync('node_modules/cesium/Build/Cesium/'+path.slice(7))),'Unexpected Cesium content '+path)
-   }else check(/^assets\/[\w-]+-[\w-]{8}\.(css|js)$/.test(path),'Unexpected build file '+path)
+   // The two lazy engines share Vite's three.core chunk. Keep other
+   // dotted basenames, source maps and unhashed files outside the bundle.
+   }else check(/^assets\/(?:[\w-]+-[\w-]{8}\.(css|js)|three\.core-[\w-]{8}\.js)$/.test(path),'Unexpected build file '+path)
   }
  }
  visit('')
