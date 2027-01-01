@@ -13,17 +13,20 @@ import {EarthService} from './earth/service.js'
 import {TerrainProbe,interpolateElevation,sceneHeight,groundLevel} from './clearance.js'
 import {Atmosphere} from './atmosphere.js'
 import {Aircraft} from './aircraft.js'
+import {compileTarget} from './aircraft-programs.js'
 import {loadExterior} from './model-options.js'
 import {clamp,diff,ease} from './motion.js'
 import {GroundView,Approach,updateDetail,terrainSamples} from './streaming.js'
 import {GlobePressure,MiB,RecentViews,sceneryBudget,tileTarget} from './scenery-memory.js'
 import {OverheadView} from './overhead.js'
 import {ReplayFrames} from './render-demand.js'
+import {FlightRecovery} from './flight-recovery.js'
 import {TurnWindow,burstCapable,wantsBurst} from './visible-requests.js'
 const $=id=>document.getElementById(id)
 const deg=Math.PI/180
 export class FlightWorld{
- constructor(config,notice,library){
+ constructor(config,notice,library,flight){
+  this.recovery=new FlightRecovery(flight)
   this.library=library
   this.config=config
   this.notice=notice
@@ -58,6 +61,7 @@ export class FlightWorld{
   this.controls()
  }
  get globeOnly(){return this.activity?.phase==='globe'}
+ get lost(){return !!this.contextLost||!!this.recovery.pending}
  revealGround(){
   this.replayFrames.reset()
   this.recentViews.reset()
@@ -77,17 +81,27 @@ export class FlightWorld{
   catch{$('showOverview').checked=false;$('showOverview').disabled=true}
   this.scene.canvas.addEventListener('webglcontextlost',event=>{
    event.preventDefault()
-   this.lost=true
-   this.suspend()
-   releaseGraphics(this)
-   if(this.ready)this.notice('Graphics paused. Waiting for the GPU.',0)
+   this.contextLost=true
+   try{
+    this.suspend()
+    releaseGraphics(this)
+   }catch{
+    this.recovery.cancel()
+    this.recovery.interrupted()
+    return
+   }
+   this.recovery.lose()
+   if(this.recovery.pending)this.notice('Graphics paused. Waiting for the GPU.',0)
   })
-  this.scene.canvas.addEventListener('webglcontextrestored',()=>{
-   if(this.overview)this.overview.captured=0
-   this.replayFrames.reset()
-   this.lost=false
-   this.size()
-   if(this.ready)this.notice('')
+  this.scene.canvas.addEventListener('webglcontextrestored',async()=>{
+   this.contextLost=false
+   const ready=await this.recovery.restore(()=>{
+    if(this.overview)this.overview.captured=0
+    this.replayFrames.reset()
+    this.size()
+    return this.prepareAircraft()
+   })
+   if(ready)this.notice('')
   })
   this.size()
  }
@@ -145,6 +159,7 @@ export class FlightWorld{
   this.overview?.resize()
  }
  cancel(){
+  this.recovery.cancel()
   this.ticket++;this.seq++;this.ready=false
   this.last=null;this.entrance=null
   this.replayFrames.reset()
@@ -181,6 +196,19 @@ export class FlightWorld{
   }
   if(this.entrance===entry)this.entrance=null
  }
+ prepareAircraft(){
+  const {aircraft:air,overview,atmo:{shadow}}=this
+  return air.prepare({compile(){
+   air.prepareSky()
+   shadow.prepare(air)
+   // The main scene also contains hidden traffic with its own render pass.
+   air.renderer.compile(air.pivot,air.camera,air.scene)
+   if(overview?.toggle.checked){
+    const {target,camera}=overview.marker
+    compileTarget(air.renderer,target,air.pivot,camera,air.scene)
+   }
+  }})
+ }
  async load(f,id,transfer,initial,{sample,valid,minimal,onModel}){
   this.transfer=transfer
   this.approach=new Approach()
@@ -190,6 +218,7 @@ export class FlightWorld{
   const ticket=++this.ticket
   await this.init()
   if(ticket!==this.ticket)return false
+  if(this.contextLost)throw Error('WebGL context lost')
   this.pose('front',true)
   this.overview?.setRadiusScale(initial?.globeScale)
   if(this.globeOnly&&this.overview){
@@ -208,8 +237,12 @@ export class FlightWorld{
   this.probe.clear();this.probe.request(f)
   this.atmo.load(f,true,this.replay)
   this.ready=false
-  const aircraft=loadExterior(this.aircraft,f,id,this.library,valid).then(chosen=>{
+  const aircraft=loadExterior(this.aircraft,f,id,this.library,valid).then(async chosen=>{
    if(!chosen||!valid())return false
+   if(initial&&!initial.paint)this.aircraft.toggle(false)
+   const ready=await this.prepareAircraft()
+   if(!valid()||ticket!==this.ticket)return false
+   if(!ready)throw Error('WebGL context lost')
    onModel?.(chosen)
    return true
   })
@@ -226,7 +259,6 @@ export class FlightWorld{
   const [ok]=await Promise.all([aircraft,ground])
   if(ok&&ticket===this.ticket&&initial){
    this.wheel.restore(initial.anchor,this.aircraft.span)
-   if(!initial.paint)this.aircraft.toggle(false)
    if(initial.focus&&Math.hypot(...initial.focus)<this.aircraft.span*.76){
     this.focusPoint=new Vector3(...initial.focus)
     this.power=initial.power
@@ -320,8 +352,9 @@ export class FlightWorld{
   el.addEventListener('dblclick',()=>{this.pose('front');this.notice('')})
  }
  draw(f,progress=1,moving=false,paused=false){
-  if(!this.ready||this.lost||document.hidden||(!this.aircraft.body&&progress!==0))return
   const {scene:s,aircraft:plane,cam:c,surface:layer,overview:o}=this
+  const showAircraft=plane.body&&!plane.preparing
+  if(!this.ready||this.lost||document.hidden||progress!==0&&!showAircraft)return
   const now=performance.now(),dt=clamp((now-this.newFrame)/1000,.001,.2)
   this.newFrame=now
   const alpha=1-Math.exp(-11*dt)
@@ -388,7 +421,7 @@ export class FlightWorld{
   const frozen=paused&&this.replay&&progress===1&&!this.entrance
   if(!frozen)this.replayFrames.reset()
   const exterior=!frozen||this.replayFrames.drawExterior(plane,clock,agl,offset,aim,fov,lighting)
-  if(plane.body){
+  if(showAircraft){
    if(exterior){
     plane.illuminate(lighting,clock)
     plane.animate(f,agl,clock,lighting.day)
@@ -413,7 +446,7 @@ export class FlightWorld{
     this.activity?.visible(tile,false,0)
    }
    o?.prepare(layer)
-   if(plane.body&&!this.globeOnly){
+   if(showAircraft&&!this.globeOnly){
     plane.camera.fov=fov
     plane.camera.position.copy(offset)
     plane.camera.lookAt(aim)
@@ -421,7 +454,7 @@ export class FlightWorld{
    }
    this.contacts=this.globeOnly?[]:this.nearby.update(f,frame,clock,progress)
    s.draw(layer,this.globeOnly?null:view,o,alt,()=>{
-    if(plane.body)plane.render(offset,fov,aim)
+    if(showAircraft)plane.render(offset,fov,aim)
    })
    if(o?.active&&o.redraw)for(const tile of o.visible){
     o.reuse.seen(tile,true)

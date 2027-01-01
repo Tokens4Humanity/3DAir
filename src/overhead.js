@@ -71,6 +71,10 @@ export class OverheadView{
    try{localStorage.setItem('3dair.overview',this.toggle.checked?'on':'off')}catch{}
    this.restore.hidden=this.toggle.checked
    if(!this.toggle.checked){this.hide();this.reuse.last=null}
+   else if(!this.w.lost&&$('viewer').classList.contains('follow')){
+    // The flight may have started or changed paint with the globe closed.
+    this.w.prepareAircraft().catch(e=>this.fail(e))
+   }
   }
   this.restore.hidden=this.toggle.checked
   this.restore.onclick=()=>this.setOpen(true)

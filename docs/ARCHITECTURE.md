@@ -9,6 +9,9 @@ Flight links use the [local development server](#running-and-verifying-3dair).
 
 Consider [Republic 5753 over Manhattan](http://127.0.0.1:5183/?replay=RPA5753&t=132&pause=1&sun=day). The recording makes the same instant repeatable. A live selection follows the same rendering path with new traffic reports arriving throughout the flight.
 
+[Phones](FLYING.md#on-a-phone) follow the selected track or recording on the satellite map and load 3D only in Aircraft Lab.
+Tablets and computers enter Air mode as follows.
+
 1. **Find the aircraft.** The map projects recent positions onto satellite imagery. A click selects the track under the pointer. The callsign is `RPA5753`, the transponder address is `AC159A` and the registration is `N878RW`. Each answers a different question.
 2. **Resolve the exterior.** The recorded type is `E170`. The registration record, checked on 27 December 2026, identifies Delta Connection paint on a Republic Airways aircraft. Other flights with the same callsign prefix can carry different branding.
 3. **Prepare the scene.** The map follows the moving target as the browser loads the exterior, local conditions and Earth imagery. The two cameras agree on the patch of ground around the aircraft before the view tilts.
@@ -171,6 +174,41 @@ Automatic ground multisampling uses one sample during motion at scales of 1.6 or
 The full setting requests four throughout.
 Browser and OS policies determine which GPU and sample counts are available.
 
+### The first aircraft frame
+
+The first draw used to wait for the driver after linking each new program.
+The [aircraft loader](../src/aircraft.js) now asks Three.js to compile the active passes before they draw.
+The Lab uses studio reflections, a floor mask and blur, sun depth and the main camera.
+Air mode uses sky reflections, sun depth, the ground mask, the main camera and the marker when the globe is open.
+Visible nearby aircraft prepare their own camera crop.
+Earth can keep loading while the aircraft prepares.
+
+In Three.js r188, `compileAsync` checks each material's current program.
+A material can also have another program for an offscreen target.
+The [preparation code](../src/aircraft-programs.js) visits the real reflection passes with a compile-only renderer, then polls the linked programs between frames.
+With `KHR_parallel_shader_compile` it waits for the batch before asking for uniform and attribute locations.
+Doing a lookup between draws can force the browser to wait for earlier draws.
+Without the extension, the same lookups yield after a small time budget, but a single driver call can still block.
+
+On Metal, even a linked program can hold up the next frame while the driver builds its graphics pipeline.
+The Lab checks the first room draw with a zero-timeout GPU fence.
+If that takes 100 ms or more, it draws the visible materials one program at a time on a separate target, yielding between draws.
+It also does this for programs still linking after 100 ms, including new night lighting.
+Faster visits skip those extra draws.
+An empty scissor on the main canvas cleared the previous picture in Chrome.
+The separate 4 × 4 target leaves that picture in place and never contributes pixels to the result.
+It matches the canvas sample count and uses RGBA8 for both the multisample buffer and the resolved texture.
+Three.js r188 uses the XR target flag to select the screen color space and tone mapping on this target.
+On a Three.js upgrade, check that flag, `currentProgram`, `isReady`, `getUniforms`, texture allocation and the offscreen passes.
+
+Large decoded bitmaps transfer in full-width bands before the first draw.
+An interrupted transfer starts over at the first row.
+The Lab keeps its busy state through the first complete frame, including the enamel request or its existing error fallback.
+The line under the opening message counts completed work and leaves room for that frame.
+A newer choice or lost context invalidates the pending work.
+The Lab prepares the current selection again on restoration.
+If WebGL fails while a flight is opening, the viewer returns to the map with a warning.
+
 ### When a frame can rest
 
 [ReplayFrames](../src/render-demand.js) checks both cameras, time, exterior state, asynchronous scenery, sky, water and lighting.
@@ -178,7 +216,11 @@ It batches arrivals and allows a final shadow or reflection pass before a paused
 A camera move, arrival or setting change can wake it.
 On a hidden tab the flight stops submitting frames, suspends requests and mutes sound.
 On WebGL loss, [graphics cleanup](../src/earth/graphics.js) releases GPU resources while the old context is still lost.
-Retained CPU data and the current selection rebuild the first restored frame.
+In an open flight, the camera and replay clock stay in place while the shared context recovers.
+The viewer prepares the selected aircraft again and uses retained CPU data to rebuild the scene.
+A playing replay resumes at the interrupted instant and a paused replay stays paused.
+Another loss or leaving the flight invalidates the pending restoration.
+If recovery fails or takes more than 15 seconds, the viewer returns to the map with the interruption warning.
 The renderer updates transforms for each new set of casters before drawing.
 
 ## Scenery, lighting and weather

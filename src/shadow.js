@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {clamp} from './motion.js'
+import {compileTarget,shadowPasses} from './aircraft-programs.js'
 
 // Reuse a sun-facing silhouette while the aircraft translates. Keep it
 // on the GPU and sample the same mip chain in the atmospheric pass.
@@ -11,6 +12,11 @@ export class AirframeShadow{
   this.target=new T.WebGLRenderTarget(size,size,{depthBuffer:true,stencilBuffer:false,
    generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
   this.coat=new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide,toneMapped:false})
+  const {silhouette,depth}=shadowPasses(this.coat)
+  this.prepare=({renderer,scene})=>{
+   compileTarget(renderer,this.target,silhouette,this.camera,scene,true)
+   compileTarget(renderer,this.target,depth,this.camera,scene)
+  }
   this.color=new T.Color()
   this.origin=new T.Vector3()
   this.x=new T.Vector3()

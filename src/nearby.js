@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {ecef,localFrame} from './earth/geodesy.js'
 import {Aircraft} from './aircraft.js'
+import {compileTarget} from './aircraft-programs.js'
 import {TerrainProbe,interpolateElevation} from './clearance.js'
 import {projectLabel} from './landmarks.js'
 import {NearbyTracks} from './traffic.js'
@@ -95,6 +96,16 @@ class TrafficSlot{
   if(this.shown&&now-this.last<(size*height>65?34:88))return
   const resolution=Math.min(1024,Math.max(128,2**Math.ceil(Math.log2(size*host.canvas.height*1.4))))
   if(this.n<resolution)this.resize(resolution)
+  // Only a visible contact needs a program. Wait before sampling its pose
+  // so a slow link cannot publish an old position or stall the main view.
+  if(this.prepared!==plane.serial){
+   if(plane.preparing)return
+   const serial=plane.serial
+   plane.prepare({compile:()=>compileTarget(host.renderer,this.target,plane.pivot,this.camera,host.scene,false)})
+    .then(ready=>{if(ready)this.prepared=serial})
+    .catch(()=>{if(plane.serial===serial)this.failed=true})
+   return
+  }
   this.probe.request(f,w.atmo.base*1000)
   const ground=interpolateElevation(this.probe.surface,f)
   const agl=Number.isFinite(ground)?p.height-ground:undefined

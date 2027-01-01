@@ -50,12 +50,7 @@ const doorMarks={
  'e75l/delta':[444,891,899,62,10,7],
  '3dair/crj900-dal-rb':[205,286,292,62,8,7]
 }
-export function deltaOperator(id){
- if(id.approx||id.recovered||id.brand!=='DAL'||id.paint!=='DAL')return ''
- const code=id.operating||((id.verified||id.viaPartner)?id.op:'')
- const fits=code==='SKW'||(id.key==='crj900'?code==='EDV':code==='RPA')
- return fits&&['e170','e175','e75l','crj900'].includes(id.key)?code:''
-}
+export {deltaOperator} from './catalog.js'
 function doorOperator(c,selector,code){
  const box=doorMarks[selector]
  if(!box||c.canvas.width!==2048)return

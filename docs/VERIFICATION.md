@@ -535,6 +535,15 @@ node tools/map-sources-qa.mjs
 RECOVER=1 node tools/urban-qa.mjs west bridge
 ```
 
+Run `node tools/ui-test.mjs --phone` against the local dev server to test phone selection, playback, rotation, recentering and the link to the matching 3D aircraft.
+It uses recorded fixes, checks that the tracker skips 3D downloads and saves screenshots in `.local/qa/test-phone`.
+A separate narrow touch viewport (`--narrow`) exercises tablet controls and requires the regional fixture used by the desktop suite.
+A small viewport alone should never select phone mode.
+
+Run `node tools/flight-recovery-qa.mjs` to force WebGL loss on the Newark replay.
+Check the paused camera, two losses during playback, leaving while programs compile, a loss during entry, a failed preparation and a late restoration after the timeout.
+The test uses recorded traffic and controls selected preparation results to exercise the failure paths.
+
 The following additional checks cover tracking, aircraft and other rendering scenarios.
 Some need the optional source inputs or a local archive of regional observations.
 The preview check needs a completed web build.

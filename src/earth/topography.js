@@ -1,9 +1,10 @@
 import {Vector3} from 'three'
 import {ecef,unproject,rad,radius} from './geodesy.js'
+import {terrarium} from './map-grid.js'
+export {terrarium}
 
 // Terrarium contains numeric samples. Decode before filtering, including
 // the carry between the low and high bytes. Pixel centres lie inside a tile.
-export const terrarium=(r,g,b)=>r*256+g+b/256-32768
 const sample=(data,i)=>terrarium(data[i],data[i+1],data[i+2])
 export function elevation({data,width},u,v){
  const x=Math.min(width-1,Math.max(0,u*width-.5)),y=Math.min(width-1,Math.max(0,v*width-.5))

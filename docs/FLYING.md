@@ -7,6 +7,14 @@ For this branch, use the local links below.
 
 For the complete set of test URLs, shareable parameters and same-origin API endpoints, see [Flight tests](EVALUATION.md). Open the [interactive directory](http://127.0.0.1:5183/evaluation.html) from Map options.
 
+## On a phone
+
+Tap an aircraft or search for a flight to follow it on the satellite map. Drag the map to look around. Tap the arrow under the zoom buttons to center the aircraft again. **Map** returns to the previous region and zoom.
+
+Open **Recorded flights** in map options or follow a shared replay link. Play, pause and drag the timeline to move through a recording. The trail stops at the current position. **Aircraft Lab** in the footer opens the selected exterior in 3D when available.
+
+The world around the aircraft streams in 3D on tablets and computers. Phones skip that download, including when a link specifies a 3D camera or globe test. The browser identifies the device when the page loads. A phone requesting a desktop site can appear to be a computer.
+
 ## Replay the New York view
 
 [Open the same camera on the production site](https://3dair.org/?replay=RPA5753&t=179&pause=1&sun=day&bearing=-42&elevation=14&zoom=0.735&focus=0,-1.6,1.3&power=1) or [replay it locally](http://127.0.0.1:5183/?replay=RPA5753&t=179&pause=1&sun=day&bearing=-42&elevation=14&zoom=0.735&focus=0,-1.6,1.3&power=1). The replay pauses at 2:59 as Republic Airways flight RPA5753 flies along the Hudson River. The Embraer 170 wears Delta Connection colors. Central Park is on the left and Lower Manhattan is in the distance.

@@ -5,12 +5,17 @@ import {flightBrowser,local,qaFolder} from './flight-browser.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 import path from 'node:path'
-const phone=process.argv.includes('--phone')
-const directory=qaFolder+'/'+(phone?'test-phone':'test-ui')
+if(process.argv.includes('--phone')){
+ await import('./phone-qa.mjs')
+ process.exit(0)
+}
+// A split-screen tablet still gets the complete touch controls in Air mode.
+const narrowTouch=process.argv.includes('--narrow')
+const directory=qaFolder+'/'+(narrowTouch?'test-narrow':'test-ui')
 await fs.mkdir(directory,{recursive:true})
 const browser=await flightBrowser()
-const view=phone?{width:390,height:844}:{width:1440,height:890}
-const page=await browser.newPage({viewport:view,isMobile:phone,hasTouch:phone,deviceScaleFactor:1})
+const view=narrowTouch?{width:390,height:844}:{width:1440,height:890}
+const page=await browser.newPage({viewport:view,isMobile:narrowTouch,hasTouch:narrowTouch,deviceScaleFactor:1})
 page.setDefaultTimeout(7500)
 const errors=[]
 const safe=x=>x.replace(/eyJ[\w.-]{30,}/g,'[token]').replace(/\?[^\s]+/g,'').slice(0,275)
@@ -18,7 +23,7 @@ page.on('pageerror',e=>errors.push(safe(e.message)))
 page.on('console',e=>{if(e.type()==='error'||/Regional night lighting unavailable|Overhead view unavailable|rendering interrupted|GL_INVALID|heading symbol/i.test(e.text()))errors.push(safe(e.text()))})
 const loc=s=>page.locator(s)
 const press=key=>page.keyboard.press(key)
-const click=selector=>phone?loc(selector).tap():loc(selector).click()
+const click=selector=>narrowTouch?loc(selector).tap():loc(selector).click()
 const shot=async label=>{await page.screenshot({path:path.join(directory,label+'.png')});console.log('PASS',label)}
 const wait=ms=>page.waitForTimeout(ms)
 const state=fn=>page.evaluate(fn)
@@ -65,7 +70,7 @@ try{
  assert.equal((await loc('footer #creator').innerText()).replace(/\s+/g,' '),'Created by Tokens4Humanity')
  await fit('#sources');await fit('#creator')
  await shot('start')
- if(!phone){
+ if(!narrowTouch){
   await press('/')
   assert(await state(()=>document.activeElement.id==='query'))
   await loc('#query').fill('N782YX')
@@ -117,8 +122,8 @@ try{
  }
  await click('#settings');await click('#replay')
  await visible('#matches');await fit('#matches');await shot('replays')
- const replay=phone?'United 1558':'Delta 1226'
- await loc('#matches button').filter({hasText:replay})[phone?'tap':'click']()
+ const replay=narrowTouch?'United 1558':'Delta 1226'
+ await loc('#matches button').filter({hasText:replay})[narrowTouch?'tap':'click']()
  await ready();await wait(1300)
  await fit('#card');await fit('#credits');await fit('#flightTools')
  await hidden('#sources')
@@ -126,9 +131,9 @@ try{
  const frozen=await state(()=>window.airQA.active.ms)
  await wait(500);assert.equal(await state(()=>window.airQA.active.ms),frozen)
  await click('#fold');await hidden('.readings');await visible('#scrub');await click('#fold');await visible('.readings')
- await loc('#scrub').fill(phone?'.74':'.97')
+ await loc('#scrub').fill(narrowTouch?'.74':'.97')
  await wait(1500)
- assert(Math.abs(await state(()=>window.airQA.active.ms/window.airQA.active.duration)-(phone?.74:.97))<.002)
+ assert(Math.abs(await state(()=>window.airQA.active.ms/window.airQA.active.duration)-(narrowTouch?.74:.97))<.002)
  await shot('seek')
  await click('#pause');await wait(500);await click('#pause')
  assert(await state(()=>window.airQA.active.paused))
@@ -136,7 +141,7 @@ try{
  await click('[data-camera=tail]');await wait(1200)
  assert(Math.abs(await state(()=>window.airQA.world.cam.a)+153)<1)
  await shot('chase')
- if(phone){
+ if(narrowTouch){
   const session=await page.context().newCDPSession(page)
   const event=(type,points)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:points.map(([x,y],id)=>({x,y,id}))})
   await event('touchStart',[[132,345],[230,345]])
@@ -167,7 +172,7 @@ try{
  await wait(950);await shot('bare')
  assert(await state(()=>!window.airQA.world.aircraft.painted&&!window.airQA.world.atmo.enabled&&window.airQA.world.aircraft.canvas.width===innerWidth))
  await loc('#paint').check();await loc('#quality').check()
- if(!phone){
+ if(!narrowTouch){
   await loc('#lighting').selectOption('night')
   await click('#layers')
   await page.waitForFunction(()=>{
@@ -196,9 +201,9 @@ try{
  await click('#close')
  await click('#view');await click('#clean')
  await hidden('#card');await visible('#credits')
- if(phone)await page.touchscreen.tap(188,309);else await press('h')
+ if(narrowTouch)await page.touchscreen.tap(188,309);else await press('h')
  await visible('#card')
- if(!phone){
+ if(!narrowTouch){
   await page.waitForFunction(()=>airQA.world.surface.covered&&airQA.world.overview.active&&airQA.world.overview.selected>0,null,{timeout:35000})
   await shot('terrain')
   assert.ok(await state(()=>airQA.world.surface.kind==='terrain'&&airQA.world.overview.terrain))
@@ -209,7 +214,7 @@ try{
  await click('#back');await checkReturned()
  await wait(750);await shot('return')
  assert.deepEqual(errors,[])
- console.log('ALL CHECKS PASSED',phone?'mobile':'desktop')
+ console.log('ALL CHECKS PASSED',narrowTouch?'narrow tablet':'desktop')
 }catch(e){
  console.error(safe(e.stack),errors)
  await shot('failed');process.exitCode=1

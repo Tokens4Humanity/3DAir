@@ -1,6 +1,5 @@
-import {ancestor,tileId,unproject} from './geodesy.js'
+import {ancestor,tileId,unproject,terrarium} from './map-grid.js'
 import {cityCoverage,cityImage,rasterBlob,surveyImage} from './municipal.js'
-import {terrarium} from './topography.js'
 
 const mapterhorn='https://tiles.mapterhorn.com/'
 const national='https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/'

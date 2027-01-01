@@ -1,4 +1,4 @@
-import {radius} from './geodesy.js'
+import {radius} from './map-grid.js'
 
 const rio='https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Imagens/Mosaico_2024/ImageServer/exportImage?'
 const base='https://raster.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wms?'

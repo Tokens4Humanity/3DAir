@@ -21,13 +21,17 @@ export function readView(q){
   globeScale:q.get('globeRadius')==='2'?2:defaultGlobeScale,
   lighting:oneOf(q.get('sun'),['day','golden','night'],'local'),scenery:oneOf(q.get('terrain'),['photo'],'terrain'),paused:q.get('pause')==='1'}
 }
-export function encodeView(a,w){
+export function flightParams(a){
  const q=new URLSearchParams()
  const f=a.track.current
  if(a.replay){
   q.set('replay',a.replay[0].call);q.set('t',String(Math.round(a.ms/100)/10))
   if(a.paused)q.set('pause','1')
  }else q.set('flight',f.id)
+ return q
+}
+export function encodeView(a,w){
+ const q=flightParams(a)
  if(w.atmo.lighting!=='local')q.set('sun',w.atmo.lighting)
  if(!a.replay&&w.nearby?.enabled===false)q.set('traffic','off')
  if(w.names?.enabled)q.set('names','1')

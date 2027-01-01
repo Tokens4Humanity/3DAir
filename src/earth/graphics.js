@@ -19,12 +19,7 @@ export function releaseGraphics({aircraft,atmo,nearby,overview,scene,surface}){
  scene.dispose()
  surface?.releaseGraphics()
  releaseMeshes(aircraft.scene)
- aircraft.env.dispose()
- if(aircraft.skyReflections){
-  releaseMeshes(aircraft.skyReflections.source)
-  aircraft.skyReflections.filter.dispose()
-  aircraft.skyReflections=null
- }
+ // Aircraft already released its environment in the canvas loss handler.
  atmo.shadow.target.dispose()
  atmo.shadow.coat.dispose()
  atmo.shadow.serial=null
@@ -35,6 +30,8 @@ export function releaseGraphics({aircraft,atmo,nearby,overview,scene,surface}){
  for(const slot of nearby.slots){
   slot.target.dispose()
   slot.shown=false
+  slot.plane.preparing=null
+  slot.prepared=null
  }
- overview?.marker.target.dispose()
+ overview?.marker.release()
 }

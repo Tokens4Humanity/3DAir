@@ -8,6 +8,8 @@ Pick a flight on the live satellite map and fly alongside it in 3D, from cruise 
 
 **[Production site](https://3dair.org/)** · [Replay New York](docs/FLYING.md#replay-the-new-york-view) · [Run locally](#run-locally) · **[Read AGENTS.md](AGENTS.md)** · [Flight tests](https://3dair.org/evaluation) · [Licenses](docs/AIRCRAFT-RIGHTS.md) · [Blender access](#request-private-files) · [Issues](https://github.com/Tokens4Humanity/3DAir/issues)
 
+On **phones**, follow live flights and play recordings on the satellite map. Open **Aircraft Lab** to explore the selected plane in 3D. Tablets and computers also have the full 3D flight view. [See the controls](docs/FLYING.md#on-a-phone).
+
 ## Contributing to 3DAir
 
 > **Every contributor must read [AGENTS.md](AGENTS.md) before starting.** It records the current engineering decisions, required checks and project history. If you change a strategy, update that handbook and its dated decision history in the same pull request.

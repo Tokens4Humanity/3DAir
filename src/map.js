@@ -26,7 +26,7 @@ function plane(ctx,x,y,f,focus,valid,scale){
  ctx.stroke(icon);ctx.shadowBlur=ctx.shadowOffsetY=0;ctx.fill(icon)
  ctx.restore()
 }
-export async function makeMap(start,library,choose,changed){
+export async function makeMap(start,library,choose,changed,phone=false){
  await new Promise((ok,fail)=>{const s=document.createElement('script');s.src='/vendor/geowatch-satellite.js';s.onload=ok;s.onerror=fail;document.head.appendChild(s)})
  const map=L.map('map',{attributionControl:false,zoomControl:false,zoomAnimation:false,fadeAnimation:false,zoomSnap:0,zoomDelta:1,minZoom:2,maxZoom:17,worldCopyJump:true,preferCanvas:true}).setView([start.lat,start.lon],start.zoom,{animate:false})
  const satellite=window.geowatchSatellite(mapImagery,readMapImage,mapCredits($('imageryCredit'))).addTo(map)
@@ -46,6 +46,12 @@ export async function makeMap(start,library,choose,changed){
  const hover=$('hover')
  let dpr,w,h,nearby=[],flights=new Map(),hit=[],focus,travel=null,paused=false,tagged=false,all=false,mouse=null,region
  let towns=[],spaced=true,trail=true,lastSelected,hoverKey
+ let mapFlight=null,following=false,position=null,offset=L.point(0,0),dirty=false
+ if(phone){
+  all=true
+  $('allTraffic').checked=true
+  $('allTraffic').closest('label').hidden=true
+ }
  const resize=()=>{
   dpr=Math.min(devicePixelRatio,2.25);w=map.getSize().x;h=map.getSize().y
   layer.width=Math.round(w*dpr);layer.height=Math.round(h*dpr)
@@ -67,12 +73,13 @@ export async function makeMap(start,library,choose,changed){
   }
  }
  const point=(f,mid=map.getCenter().lng)=>map.latLngToContainerPoint([f.lat,mid+diff(mid,f.lon)])
- function drawTrail(tr,mid){
-  if(!tr?.history?.length)return
+ function drawTrail(history,f,mid){
+  if(!history?.length)return
   let prev=null
   ctx.save()
   ctx.beginPath()
-  for(const sample of tr.history.concat(tr.sample())){
+  for(const sample of history.concat(f)){
+   if(mapFlight?.replay&&sample.at>f.at)continue
    const p=point(sample,mid)
    if(!prev||sample.at-prev.at>140000||Math.abs(p.x-prev.x)>w*.65)ctx.moveTo(p.x,p.y)
    else ctx.lineTo(p.x,p.y)
@@ -83,9 +90,19 @@ export async function makeMap(start,library,choose,changed){
   ctx.restore()
  }
  function redraw(time){
-  if(paused)return
+  if(paused||(mapFlight&&!dirty))return
   const z=map.getZoom(),mid=map.getCenter().lng
   ctx.clearRect(0,0,w,h)
+  if(mapFlight){
+   dirty=false
+   // The map stays interactive. Only the chosen track is drawn in this view.
+   const f=position
+   if(trail)drawTrail(mapFlight.replay||mapFlight.track.history,f,mid)
+   const {x,y}=point(f,mid)
+   plane(ctx,x,y,f,true,true,1.04)
+   if(tagged)text(ctx,displayCall(f),x,y-33)
+   return
+  }
   const isTravel=!!travel
   if(region&&!isTravel&&z<8){
    const p=point(region,mid)
@@ -100,7 +117,7 @@ export async function makeMap(start,library,choose,changed){
   const focused=flights.get(focus||lastSelected)
   if(!isTravel&&focused){
    sorted.splice(sorted.indexOf(focused),1);sorted.unshift(focused)
-   if(trail)drawTrail(focused,mid)
+   if(trail)drawTrail(focused.history,focused.sample(time),mid)
   }
   for(const tr of sorted){
    const f=tr.sample(time)
@@ -179,10 +196,10 @@ export async function makeMap(start,library,choose,changed){
   hover.style.left=clamp(obj.x,limit,w-limit)+'px';hover.style.top=obj.y+'px'
  }
  function clear(){focus=null;mouse=null;hover.hidden=true;$('map').style.cursor=''}
- map.on('mousemove',e=>{if(travel||e.originalEvent.buttons)return;mouse=e.containerPoint;hoverAt(mouse)})
+ map.on('mousemove',e=>{if(phone||travel||e.originalEvent.buttons)return;mouse=e.containerPoint;hoverAt(mouse)})
  map.on('mouseout dragstart zoomstart',clear)
- map.on('click',e=>{if(!travel){const o=pick(e.containerPoint);if(o)choose(o.report);else lastSelected=null}})
- map.on('moveend',()=>{if(!travel&&!paused){names();changed()}})
+ map.on('click',e=>{if(!travel&&!mapFlight){const o=pick(e.containerPoint);if(o)choose(o.report);else lastSelected=null}})
+ map.on('moveend',()=>{if(!mapFlight&&!travel&&!paused){names();changed()}})
  map.on('resize',()=>{resize();names()})
  $('plus').onclick=()=>map.zoomIn(1,{animate:false})
  $('minus').onclick=()=>map.zoomOut(1,{animate:false})
@@ -190,8 +207,50 @@ export async function makeMap(start,library,choose,changed){
  $('trails').onchange=e=>trail=e.target.checked
  $('labels').onchange=e=>tagged=e.target.checked
  $('allTraffic').onchange=e=>all=e.target.checked
+ function follow(enabled){
+  following=enabled
+  $('centerPlane').setAttribute('aria-pressed',String(enabled))
+ }
+ function centerFlight(zoom=map.getZoom()){
+  if(!mapFlight||!following)return
+  const {lat,lon}=position,mid=map.getCenter().lng
+  const target=map.project([lat,mid+diff(mid,lon)],zoom).add(offset)
+  if(zoom!==map.getZoom()||target.distanceTo(map.project(map.getCenter(),zoom))>=1){
+   map.setView(map.unproject(target,zoom),zoom,{animate:false})
+  }
+ }
+ function fitFlight(zoom){
+  if(!mapFlight)return
+  // Center the aircraft in the exposed map, including a short landscape phone.
+  const card=$('card').getBoundingClientRect()
+  const buttons=$('mapButtons').getBoundingClientRect()
+  const beside=h<510&&buttons.left-card.right>75
+  offset=beside?L.point((w-card.right-buttons.left)/2,20):L.point(0,(h-card.top-50)/2)
+  dirty=true
+  centerFlight(zoom)
+ }
+ if(phone){
+  new ResizeObserver(()=>fitFlight()).observe($('card'))
+  map.on('resize',()=>fitFlight())
+  map.on('move',()=>{dirty=true})
+  map.on('zoomend',()=>centerFlight())
+  map.on('dragstart',()=>{if(mapFlight)follow(false)})
+  $('centerPlane').onclick=()=>{follow(!following);centerFlight()}
+ }
  return {
   map,redraw,focusAt:point,setTowns(data){towns=data;names()},
+  showFlight(a,f){
+   clear();hit=[];mapFlight=a;position=f
+   $('centerPlane').hidden=false
+   follow(true)
+   fitFlight(Math.max(map.getZoom(),11))
+   redraw(Date.now())
+  },
+  moveFlight(f){
+   if(position.lat!==f.lat||position.lon!==f.lon||position.track!==f.track)dirty=true
+   position=f
+   centerFlight()
+  },
   region(){const {lat,lng}=map.getCenter();const r=clamp(Math.round(map.distance(map.getCenter(),map.getBounds().getNorthEast())/1852*1.14),32,250)
    return {lat:+lat.toFixed(2),lon:+wrap(lng).toFixed(2),r}},
   update(data,r){
@@ -258,7 +317,12 @@ export async function makeMap(start,library,choose,changed){
    if(map.distance([f.lat,lon],p)>.35)map.setView([f.lat,lon],map.getZoom(),{animate:false})
   },
   pause(){paused=true;satellite.suspend(true)},
-  restore(p,z){pin.hidden=true;map.setView(p,z,{animate:false});travel=null;paused=false;satellite.flying=false;satellite.suspend(false)
+  restore(p,z){
+   if(mapFlight){
+    mapFlight=null;position=null;offset=L.point(0,0)
+    $('centerPlane').hidden=true
+   }
+   pin.hidden=true;map.setView(p,z,{animate:false});travel=null;paused=false;satellite.flying=false;satellite.suspend(false)
    map.dragging.enable();map.scrollWheelZoom.enable();map.doubleClickZoom.enable();map.touchZoom.enable();map.keyboard.enable()
    names();clear()
   }

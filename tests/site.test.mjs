@@ -11,6 +11,13 @@ const origin='https://3dair.org'
 const secrets={ADSB_LOL_KEY:'private-flight-test',GOOGLE_MAPS_API_KEY:'official-view'}
 const visit=(env,path,init)=>site.fetch(new Request(origin+path,init),env)
 
+test('phone map config uses the usual traffic cadence without delivering a 3D key',async()=>{
+ for(const [env,refresh] of [[secrets,8000],[{},20000]]){
+  const response=await visit(env,'/api/config?map=1')
+  assert.deepEqual(await response.json(),{googleKey:'',refresh})
+ }
+})
+
 test('a keyless checkout obtains its configuration without an upstream request',async t=>{
  let requests=0
  t.mock.method(globalThis,'fetch',async()=>{requests++;throw Error('No configuration service')})

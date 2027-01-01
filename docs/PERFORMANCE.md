@@ -26,6 +26,37 @@ A low animation-frame interval does not establish that detail arrived quickly.
 - **Sustained load.** Compare a settled paused view, a continuous orbit and normal playback. Record frame intervals, fan noise, power or temperature if your tools provide them, and any visible throttling. Stop if your computer reports a thermal warning or becomes uncomfortable. A short frame-rate sample cannot establish a safe minimum.
 - **Actual renderer.** Note the browser graphics diagnostics, driver, integrated or discrete GPU and whether the browser used software rendering. Report CSS viewport, device pixel ratio and actual drawing buffer dimensions separately. A site cannot override the browser's hardware policy.
 
+## First aircraft frame
+
+Use the same GPU, browser, window size and server type for each revision.
+For a production comparison, build and serve each revision with `npm run build` and `npm run preview`.
+Pass the local origin to the [Lab probe](../tools/aircraft-startup.mjs).
+It opens the Delta A320 in a fresh Chrome process at 1536 × 864 CSS pixels and 2× device scale.
+
+```sh
+node tools/aircraft-startup.mjs http://127.0.0.1:5183 first
+node tools/aircraft-startup.mjs http://127.0.0.1:5183 repeat
+```
+
+Alternate revisions and collect three runs of each kind with the reported load averages.
+`first` adds a tiny, unique term to each shader in the probe only.
+`repeat` leaves the source unchanged so the driver can reuse its work.
+Neither mode controls driver cache eviction.
+Record the linked program count, time in program queries and the count and longest duration of main-thread tasks over 50 ms.
+A null duration means no such task was observed.
+`submitted` measures navigation to the first aircraft draw and `picture` samples a GPU fence on subsequent animation frames.
+The fence cannot tell when the display showed the pixels.
+`frameGap` is the longest gap between animation callbacks, measured from probe startup through that fence.
+A gap can mean the compositor is waiting even when JavaScript still handles input.
+Compare pictures with unmodified shaders at the same camera and lighting.
+
+Run `node tools/aircraft-ready-qa.mjs` against `npm run dev` in Chrome with parallel shader compilation.
+It delays a completion signal, the finish image and a GPU fence while checking selection, keyboard focus, paint, lighting and context recovery.
+Check the first night switch from above and below the aircraft.
+The view from below can skip the studio floor pass, so the sun shadow can need a different program.
+Check Air mode separately with the Newark replay, a visible globe and the paint switch.
+The aircraft and scenery share a canvas. Record the aircraft pass and the complete frame separately.
+
 ## Why the open renderer uses one context
 
 A prototype on 31 December 2026 drew the same aircraft and survey layers over Colorado at 86 seconds.

@@ -3,13 +3,13 @@
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>3DAir · Live flight tracker in 3D</title>
-<meta name="description" content="Pick a flight on the live map and fly alongside it in 3D. Orbit the aircraft, hear its engines and watch the landscape below.">
+<meta name="description" content="Track flights on a live satellite map. On tablets and computers, fly alongside the aircraft in 3D and hear its engines.">
 <link rel="canonical" href="https://3dair.org/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="3DAir">
 <meta property="og:url" content="https://3dair.org/">
 <meta property="og:title" content="3DAir · Live flight tracker in 3D">
-<meta property="og:description" content="Pick a flight on the live map and fly alongside it in 3D. Orbit the aircraft, hear its engines and watch the landscape below.">
+<meta property="og:description" content="Track flights on a live satellite map. On tablets and computers, fly alongside the aircraft in 3D and hear its engines.">
 <meta property="og:image" content="https://3dair.org/share/delta-manhattan.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@Tokens4H">
 <meta name="twitter:title" content="3DAir · Live flight tracker in 3D">
-<meta name="twitter:description" content="Pick a flight on the live map and fly alongside it in 3D. Orbit the aircraft, hear its engines and watch the landscape below.">
+<meta name="twitter:description" content="Track flights on a live satellite map. On tablets and computers, fly alongside the aircraft in 3D and hear its engines.">
 <meta name="twitter:image" content="https://3dair.org/share/delta-manhattan-x.jpg">
 <meta name="twitter:image:alt" content="A Delta Connection Embraer 170 flying over Central Park and Manhattan in 3DAir.">
 <link rel="icon" href="/mark.svg"/>
@@ -52,6 +52,7 @@
   <button class="icon" id="plus" aria-label="Zoom in" title="Zoom in"><i data-lucide="plus"></i></button>
   <button class="icon" id="minus" aria-label="Zoom out" title="Zoom out"><i data-lucide="minus"></i></button>
   <button class="icon" id="regions" aria-label="Choose a region" title="Choose a region"><i data-lucide="earth"></i></button>
+  <button class="icon" id="centerPlane" aria-label="Follow aircraft" title="Follow aircraft" aria-pressed="true" hidden><i data-lucide="navigation"></i></button>
  </div>
  <div id="hover" hidden></div>
  <button id="live" class="map-only glass hud about"><span class="dot"></span><span id="feed">Connecting</span><span id="area"></span></button>
@@ -133,6 +134,7 @@
   </div>
   <div class="readings"><div><span id="altLabel">Altitude</span><strong id="alt"></strong></div><div>Ground speed<strong id="speed"></strong></div><div>Track<strong id="track"></strong></div></div>
   <div id="flightNote"></div>
+  <p id="mapNotice" hidden>3D flight view is available on tablets and computers.</p>
   <div id="playback" hidden><button class="icon" title="Play or pause" aria-label="Play or pause" id="pause"><i data-lucide="pause"></i></button><input id="scrub" aria-label="Replay position" type="range" min="0" max="1" value="0" step=".001"/><span id="elapsed"></span></div>
  </section>
  <div class="hud glass" id="message" role="status" hidden></div>

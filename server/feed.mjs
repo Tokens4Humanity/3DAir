@@ -105,7 +105,7 @@ export function createFeed(env,{reconcile=flights=>flights,coalesce=true,redirec
    return send({now,flights,ground,remaining,dailyLimit})
   }
   try{
-   if(pathname==='/config')return send({googleKey:googleKey===apiKey?'':googleKey,refresh:apiKey?8000:20000})
+   if(pathname==='/config')return send({googleKey:q.get('map')==='1'||googleKey===apiKey?'':googleKey,refresh:apiKey?8000:20000})
    const follow=q.get('follow')
    if(follow!=null&&!ident(follow))return send({error:'Invalid tracked aircraft'},400)
    if(pathname==='/traffic'){

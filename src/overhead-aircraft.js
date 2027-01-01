@@ -15,7 +15,7 @@ export class OverheadAircraft{
   this.captures=0
  }
  update(air,now){
-  if(this.failed||!air.body||!this.ctx)return
+  if(this.failed||!air.body||air.preparing||!this.ctx)return
   const changed=air.serial!==this.serial
   if(changed)this.root.classList.remove('rendered')
   if(this.pending)return
@@ -26,15 +26,16 @@ export class OverheadAircraft{
      (now-this.last<400||Math.abs(this.bank-bank)<.07&&Math.abs(this.pitch-pitch)<.07))return
   Object.assign(this,{serial:air.serial,paint:air.painted,day:air.day,warm,bank,pitch,last:now})
   this.root.style.setProperty('--markerGain',String(1+1.25*(1-air.day)))
-  this.pending=true
-  this.capture(air).catch(()=>{
+  const job=this.pending={}
+  this.capture(air,job).catch(()=>{
+   if(this.pending!==job)return
    this.failed=true
    this.root.classList.remove('rendered')
    console.warn('Using the heading symbol for the overhead aircraft.')
-  }).finally(()=>{this.pending=false})
+  }).finally(()=>{if(this.pending===job)this.pending=null})
  }
- async capture(air){
-  const {scene,renderer,serial,span}=air
+ async capture(air,job=this.pending){
+  const {scene,renderer,serial,span,painted}=air
   const {camera,target,pixels}=this,r=span*.55
   Object.assign(camera,{left:-r,right:r,top:r,bottom:-r,near:.01,far:span*4})
   camera.position.set(0,span*2,0)
@@ -54,7 +55,7 @@ export class OverheadAircraft{
    renderer.shadowMap.autoUpdate=update
   }
   await read
-  if(this.disposed||air.serial!==serial)return
+  if(this.pending!==job||this.disposed||air.serial!==serial||air.painted!==painted)return
   const image=this.ctx.createImageData(side,side)
   // WebGL's origin is at the lower left. Canvas uses the upper left.
   for(let y=0;y<side;y++){
@@ -65,5 +66,10 @@ export class OverheadAircraft{
   this.root.classList.add('rendered')
   this.captures++
  }
- destroy(){this.disposed=true;this.target.dispose()}
+ release(){
+  this.pending=null
+  this.serial=undefined
+  this.target.dispose()
+ }
+ destroy(){this.disposed=true;this.release()}
 }
