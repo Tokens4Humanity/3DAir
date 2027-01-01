@@ -48,6 +48,8 @@ Results go to `.local/qa/scenery/` or the directory in `RUNS`.
 
 - Replace `manhattan` with `newark` or `colorado` and `1080p` with `4k` to match the other [reference cameras](PERFORMANCE.md).
 - Add `--hidden` for a fresh start with the globe closed, or `--entry` for startup only.
+- Set `--jobs=3`, `--jobs=6` or `--jobs=9` to change the number of simultaneous building cells in the temporary build.
+  Leave this out to measure the checked-out version.
 - Omit `--profile` for comparisons without worker and WebGL call instrumentation.
   Inspect screenshots and the counts of failed requests, missing sizes and selected items before accepting a result.
 

@@ -20,9 +20,11 @@ const args=process.argv.slice(2)
 const [city='manhattan',resolution='1080p',label='open']=args.filter(a=>!a.startsWith('--'))
 const profile=args.includes('--profile'),globe=!args.includes('--hidden')
 const repeat=Number(args.find(a=>a.startsWith('--repeat='))?.split('=')[1]??1)
+const jobs=args.find(a=>a.startsWith('--jobs='))?.slice(7)
+if(jobs!==undefined&&!['3','6','9'].includes(jobs))throw Error('Choose --jobs=3, --jobs=6 or --jobs=9')
 const viewport={width:1536,height:864}
 if(!Object.hasOwn(flights,city)||!['1080p','4k'].includes(resolution)||!/^[\w-]+$/.test(label)||![1,2,3].includes(repeat)){
- throw Error('Use node tools/scenery-bench.mjs manhattan|newark|colorado 1080p|4k label [--entry] [--hidden] [--profile] [--repeat=3]')
+ throw Error('Use node tools/scenery-bench.mjs manhattan|newark|colorado 1080p|4k label [--entry] [--hidden] [--profile] [--repeat=3] [--jobs=3|6|9]')
 }
 const out=process.env.RUNS||'.local/qa/scenery'
 const revision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()
@@ -40,6 +42,12 @@ const executablePath=process.env.BROWSER
 async function prepare(){
  await build({...common,define,build:{outDir,copyPublicDir:false},
   plugins:[{name:'air-qa',enforce:'pre',transform(source,id){
+   // Override one store in this temporary build for a matched comparison.
+   if(jobs&&id.endsWith('/src/earth/open.js')){
+    const current=source.match(/this\.city=makeStore\('buildings',\d+\)/)?.[0]
+    if(!current)throw Error('Check the building store limit')
+    return replaceOnce(source,current,"this.city=makeStore('buildings',"+jobs+")")
+   }
    if(id.endsWith('/src/main.js'))return replaceOnce(source,'if(import.meta.env.DEV)window.airQA','window.airQA')
   }}],
   worker:{plugins:()=>profile?[profileWorker()]:[]}
@@ -101,7 +109,7 @@ async function trace(page,entry,file){
 async function run(origin,index){
  const file=resolve(out,[label,city,resolution,globe?'on':'off',index].join('-'))
  if(existsSync(file+'.json'))throw Error('Choose a fresh label')
- const result={revision,city,query,profile,globe,viewport,dpr:1,platform:platform(),os:release(),
+ const result={revision,city,query,profile,buildingJobs:jobs?Number(jobs):undefined,globe,viewport,dpr:1,platform:platform(),os:release(),
   cpu:cpus()[0].model,memory:totalmem(),start:sample(),errors:0,unexpected:0,phases:{}}
  const browser=await chromium.launch({executablePath,headless:true,args:[
   '--enable-gpu','--mute-audio','--disable-background-networking',
