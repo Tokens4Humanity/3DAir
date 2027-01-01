@@ -79,7 +79,12 @@ export async function convertArchive(bytes) {
  const matrices=new Map()
  const nodes=table('nodes',(n,name)=>{
   const node=doc.createNode(name)
-  matrices.set(node,n.matrix)
+  if(n.matrix)matrices.set(node,n.matrix)
+  else{
+   if(n.translation)node.setTranslation(n.translation)
+   if(n.rotation)node.setRotation(n.rotation)
+   if(n.scale)node.setScale(n.scale)
+  }
   return node
  })
  for(const [key,n] of Object.entries(src.nodes)){

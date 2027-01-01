@@ -35,6 +35,18 @@ for(const binary of [false,true])test('convert a static '+(binary?'binary':'JSON
  assert.ok(Math.abs(root.listMaterials()[0].getBaseColorFactor()[0]-.214041)<.00001)
  assert.equal(root.listMaterials()[0].getDoubleSided(),true)
 })
+test('both meshes inherit the translated parent and the scaled, rotated wing',async()=>{
+ const src=JSON.parse(model(false))
+ src.scenes.root.nodes=['plane']
+ src.nodes.plane={translation:[3,-4,2],children:['wing']}
+ src.nodes.wing={meshes:['flap','slat'],rotation:[0,0,1,0],scale:[2,3,1]}
+ const bytes=await convertArchive(Buffer.from(JSON.stringify(src)))
+ const doc=await new NodeIO().readBinary(bytes)
+ const meshes=doc.getRoot().listNodes().filter(node=>node.getMesh())
+ assert.equal(meshes.length,2)
+ // Scale the unit triangle, turn it 180 degrees about Z, then translate.
+ for(const node of meshes)assert.deepEqual(getBounds(node),{min:[1,-10,2],max:[3,-4,2]})
+})
 test('report an unsupported container instead of silently losing a model',async()=>{
  await assert.rejects(convertArchive(model(true).subarray(0,27)))
  await assert.rejects(convertArchive(Buffer.from('{"asset":{"version":"2.0"}}')))
