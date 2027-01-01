@@ -13,6 +13,13 @@ const preview='eyJpreview.test.example'
 const secrets={ADSB_LOL_KEY:'private-flight-test',CESIUM_ION_TOKEN:'official-view',CESIUM_PREVIEW_TOKEN:preview}
 const visit=(env,path,init)=>site.fetch(new Request(origin+path,init),env)
 
+test('phone map config uses the usual traffic cadence without delivering a 3D token',async()=>{
+ for(const [env,refresh] of [[secrets,8000],[{},20000]]){
+  const response=await visit(env,'/api/config?map=1')
+  assert.deepEqual(await response.json(),{ion:'',refresh})
+ }
+})
+
 test('a fresh clone resolves only the loopback preview once, even with concurrent requests',async t=>{
  let requests=0
  t.mock.method(globalThis,'fetch',async(url,init)=>{

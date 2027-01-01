@@ -6,7 +6,7 @@ Open **[Flight tests online](https://3dair.org/evaluation)** or **[locally](http
 | --- | --- |
 | [`/evaluation.html`](http://127.0.0.1:5183/evaluation.html) | Public code only. The directory makes no scenery or flight calls until a view opens. Share a section using `#render`, `#globe`, `#turn`, `#replay`, `#layers`, `#lab` or `#live`. |
 | [`/`](http://127.0.0.1:5183/) | The satellite map uses the local API and internet access. Anonymous traffic works without a key. |
-| `/?replay=…` or `/?flight=…` | Air mode needs WebGL 2. The public site and the standard local URLs supply separate, read-only Cesium browser tokens. Recorded flights do not need a live ADS-B key. |
+| `/?replay=…` or `/?flight=…` | [Phones](FLYING.md#on-a-phone) follow the aircraft on the satellite map, including for globe tests. Use a tablet or computer with WebGL 2 for Air mode. Production and local previews use separate read-only Cesium browser tokens. Recorded flights do not need a live ADS-B key. |
 | [`/fleet.html`](http://127.0.0.1:5183/fleet.html) | Aircraft Lab uses the full fleet included on GitHub. No Blender session, private login or Cesium key is needed. |
 | [`/license.html`](http://127.0.0.1:5183/license.html) | Look up a model and its artwork. Use [`?model=a320%2FDAL`](http://127.0.0.1:5183/license.html?model=a320%2FDAL) for an exact configuration, `?q=United` to search or `?filter=brand` for project marks. Filters include `v2`, `v3`, `photo`, `brand`, `editable` and `review`. |
 | [`/requests.html`](http://127.0.0.1:5183/requests.html) | Local model and paint gap history, including CSV export. A fresh checkout starts empty. |
@@ -174,7 +174,7 @@ These are same-origin requests made by the viewer, not a hosted third-party API.
 
 | Method and example | Purpose and constraints |
 | --- | --- |
-| `GET /api/config` | Browser Cesium setting and regional refresh interval in milliseconds. The traffic key stays server-side. |
+| `GET /api/config` | Browser Cesium setting and regional refresh interval in milliseconds. With `?map=1`, the interval stays the same and the Cesium setting is empty. The traffic key stays server-side. |
 | `GET /api/cesium-preview` | The local server requests a dedicated localhost browser token from 3dair.org if no personal Cesium token is set. This endpoint provides no flight credentials. |
 | `GET /api/traffic?lat=40.71&lon=-74.01&r=24` | Latitude −90…90, longitude −180…180, radius 1…250 nautical miles. Optional `follow=A9178D` requires `r=24`. |
 | `GET /api/find?by=call&q=UAL441` | `by=call`, `by=reg` or `by=hex`. For a tracked aircraft use `by=hex&q=A9178D&follow=A9178D`. A transponder address is six hexadecimal characters, optionally prefixed with `~` for a non-ICAO identifier in traffic and lookup. |

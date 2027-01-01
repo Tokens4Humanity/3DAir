@@ -22,7 +22,7 @@ export function trafficPlugin(env){
    if(req.method!=='GET')return send({error:'Local browser only'},403)
    try{
     if(pathname==='/config'){
-     const ion=await browserToken(req.headers.host)
+     const ion=q.get('map')==='1'?'':await browserToken(req.headers.host)
      return handle(pathname,q,data=>send({...data,ion}))
     }
     if(pathname==='/roads'){
