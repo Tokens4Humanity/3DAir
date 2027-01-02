@@ -29,6 +29,16 @@ export function splitTime(spans,start,end){
  return {active,wall}
 }
 
+// A read can overlap both its neighbours and the generation of the same
+// kind of scenery. Keep the source name separate from the compute lanes.
+export function networkBySource(spans,start,end){
+ const reads=[]
+ for(const [kind,a,b,source] of spans){
+  if(kind==='network')reads.push([source,a,b])
+ }
+ return splitTime(reads,start,end).active
+}
+
 // Run only inside the diagnostic build of the Earth worker. Keep network
 // names and bodies in the browser. Resource Timing ends when bytes arrive,
 // even when the worker is busy with another job at that instant.

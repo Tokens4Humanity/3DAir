@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {splitTime} from '../tools/scenery-profile.mjs'
+import {networkBySource,splitTime} from '../tools/scenery-profile.mjs'
 
 test('parallel reads and building work share the same second only once',()=>{
  const spans=[
@@ -30,4 +30,15 @@ test('crop spans to the measured phase, including simultaneous endpoints',()=>{
  assert.equal(wall.delivery,15)
  assert.equal(wall.compute,25)
  assert.equal(splitTime([],0,15).wall.other,15)
+})
+
+test('time by source counts parallel archive reads once and clips them to the measurement window',()=>{
+ const spans=[
+  ['network',-20,90,'buildings'],['network',50,250,'buildings'],
+  ['network',200,320,'imagery'],['buildings',175,300],['queue',0,300,'city'],
+  ['network',350,450,'canopy']
+ ]
+ assert.deepEqual(networkBySource(spans,0,300),{buildings:250,imagery:100})
+ assert.equal(splitTime(spans,0,300).active.network,300)
+ assert.deepEqual(networkBySource(spans,500,700),{})
 })

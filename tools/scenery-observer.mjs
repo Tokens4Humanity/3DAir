@@ -37,6 +37,9 @@ export function observe({profile,globe}){
   const start=store.start
   store.start=function(tile,job){
    const at=now(),queued=started.get(tile)??at
+   const load=q.loads[kind]??={starts:0,peak:0}
+   load.starts++
+   load.peak=Math.max(load.peak,this.active.size)
    stores.push([kind,queued,at])
    started.delete(tile)
    return start.call(this,tile,job)
@@ -86,6 +89,7 @@ export function observe({profile,globe}){
   start=q.started=now()
   last=q.quiet=q.ready=null
   peak=heap=0
+  q.loads={}
   seen=new WeakMap()
   frames=[]
   baseDraws=window.airQA?.world?.scene?.draws??0
@@ -147,7 +151,7 @@ export function observe({profile,globe}){
    return times.length===tiles.length?pct(times,.95):null
   }
   const near=s.selection.filter(t=>t.boundingSphere.center.distanceTo(s.frame.center)<=5.125*w.last.agl)
-  return {start,end:now(),aircraft:q.aircraft,ground:q.ground,arrival:q.arrival,descent:!!q.descent,
+  return {start,end:now(),loads:profile?q.loads:undefined,aircraft:q.aircraft,ground:q.ground,arrival:q.arrival,descent:!!q.descent,
    settled:q.ready===null?null:q.ready-start,
    detail95:detail(s.selection),near95:detail(near),near:near.length,
    renderer:debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):null,

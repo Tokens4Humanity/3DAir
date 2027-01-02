@@ -46,10 +46,24 @@ Keep the power setting and network fixed, and compare runs with similar load.
 Use a new label for each series.
 Results go to `.local/qa/scenery/` or the directory in `RUNS`.
 
+To compare the original and revised archive readers in one command, run
+
+```sh
+node tools/scenery-bench.mjs manhattan 1080p readers --compare --repeat=3
+```
+
+This runs three pairs, reversing the middle pair.
+Each version gets its own build, server and browser.
+The original uses three active cells and the default HTTP cache.
+The revision uses six active cells and skips the HTTP cache for building ranges.
+The comparison works with either reader checked out.
+Use the same label only once in a results directory.
+
 - Replace `manhattan` with `newark` or `colorado` and `1080p` with `4k` to match the other [reference cameras](PERFORMANCE.md).
 - Add `--hidden` for a fresh start with the globe closed, or `--entry` for startup only.
 - Set `--jobs=3`, `--jobs=6` or `--jobs=9` to change the number of simultaneous building cells in the temporary build.
-  Leave this out to measure the checked-out version.
+  Set `--range-cache=default` or `--range-cache=no-store` to control the HTTP cache for its archive ranges.
+  Omit both and `--compare` to measure the checked-out version.
 - Omit `--profile` for comparisons without worker and WebGL call instrumentation.
   Inspect screenshots and the counts of failed requests, missing sizes and selected items before accepting a result.
 
@@ -103,3 +117,13 @@ Playback MB per minute extrapolates the measured window.
 Completed scenery responses include encoded bodies and response headers in decimal bytes.
 They exclude the satellite map, application and aircraft.
 Aborted responses can also transfer bytes.
+A missing size field makes the byte count a lower bound for completed responses.
+`readsAfterDescent` groups the active time after arrival by source.
+The `buildings` value covers Overture ranges.
+Different sources can overlap.
+`lastWorkerJob` names the last successful job before both views settled.
+When a scenery response fails, `net.firstError` records the type and HTTP status without a URL.
+`maxBuildingWait` measures the longest wait for a visible building job to start.
+Each profiled phase reports `loads` by store.
+For example, `loads.city` counts building starts and records how many slots were in use at the busiest start.
+An absent store started no new work in that phase.
