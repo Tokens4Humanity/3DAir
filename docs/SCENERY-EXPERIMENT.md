@@ -8,8 +8,9 @@ That leaves 8.70 s after the descent on the reference Mac.
 On the M5 Max the [first turn](#let-independent-reads-overlap) needed about 14 MB of new scenery over Manhattan.
 The return reused all 180 original items with no new scenery requests.
 Changing how the browser read the building archive cut the median startup at 1080p from 17.08 s to 10.72 s.
-[Rust made building generation faster](#rust-in-the-same-worker) but missed the target for the complete view.
-I recommend stopping before building a third renderer.
+[Rust made building generation faster](#rust-in-the-same-worker).
+These runs did not show a startup gain or establish that Rust made startup slower.
+The effect of a different renderer on pauses and turns remains open.
 
 Jump to [the runs](#manhattan-at-212), [the measurement commands](#repeat-a-measurement) or [the comparison on another GPU](#run-on-another-gpu).
 
@@ -30,9 +31,10 @@ Keep a Wasm path only if all of these hold.
   The comparison must preserve the exterior, paint, camera, detail, heights and credits.
   Check the 180° turn, return, memory and playback for regressions.
 
-A faster loop alone does not warrant a third engine.
-If waiting for sources dominates, the existing renderer returns to a sharp view from memory and the trial misses these thresholds, keep the WebGL path.
-An inconclusive measurement on one machine cannot rule out a different result on another GPU.
+I originally planned to use this test to decide whether to build a third engine.
+That went beyond what a change to one worker calculation could tell us.
+The [original criteria](https://github.com/tupizz/3DAir/blob/71233ad3c65cce6778e70e25a6c6de928f45cb18/docs/SCENERY-EXPERIMENT.md#decision-before-the-rust-trial) predate the runs.
+They apply here to the building calculation only.
 
 ## Manhattan at 2:12
 
@@ -274,24 +276,32 @@ Including setup, building generation took 49.2% less time on this set.
 The longest playback intervals were 109.8 ms with JavaScript and 83.4 ms with Rust.
 A short test cannot establish stutter-free playback.
 
-### Recommendation
+### What the worker trial showed
 
 Across the original three pairs, building time fell by 44.5% including setup and copies.
-Time to both views rose by 14.4% (1.35 s).
+The observed median time to both views was 14.4% higher (1.35 s).
 Rust finished first in two of the original three pairs.
 In that first set, the two fastest JavaScript starts took 9.210 s and 9.407 s.
 The fastest Rust start took 9.303 s.
 Even a faster third Rust run could have cut the median by at most 104 ms.
 That falls short of the [startup target recorded before testing](https://github.com/tupizz/3DAir/blob/71233ad3c65cce6778e70e25a6c6de928f45cb18/docs/SCENERY-EXPERIMENT.md#decision-before-the-rust-trial).
 
-Keep the archive change and stop this experiment before adding a third engine.
+The median saving in building work was 0.78 s.
+After descent the wait ranged from 4.17 to 11.93 s with JavaScript and from 3.34 to 7.66 s with Rust.
+The descent itself varied from 4.88 to 6.59 s.
+These differences are larger than the saving.
+Three pairs on live sources could not resolve its effect on startup.
+
+The reads explain why changing one calculation had little room to help on this Mac and network.
 At Manhattan the current renderer already reused every original item on return.
 In the six starts with the revised reader, at least one worker read was open for 97.9% to 99.8% of the time after descent.
 The last job to finish was a ground tile in three flights and a building cell in three.
 On the slowest JavaScript start, imagery reads covered 11.91 of the 11.93 s after descent.
-The spread in arrival times makes it hard to attribute the change in total time to Rust alone.
-Next I would check when the camera first needs the ground requests that arrive last.
-I did not build or measure a WebGPU renderer.
+
+Both versions used the same WebGL renderer, tile selection and upload path.
+Reusing all the tiles on return does not tell us which frames stalled.
+Next I will compare the same responses at fixed delays and trace long frames on turns, returns and playback.
+A separate WebGPU view will test what changes when Rust controls tile selection, uploads and drawing.
 A second GPU family and a slower laptop remain untested.
 
 ### Run on another GPU
