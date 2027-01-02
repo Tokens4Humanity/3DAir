@@ -4,6 +4,10 @@ We want to know when the ground becomes useful, how much arrives over the networ
 
 Start with the [matched Manhattan replays](EVALUATION.md#compare-flight-engines). Record engine, ground surface, resolution, viewport, globe state and **Rendering and signal** dimensions. The 1080p default draws one quarter of the pixels of a 16:9 4K view. Tile selection, elevation queries and network costs can scale differently. For a cold load, open one link per fresh browser context. Switching mid-flight measures a different case.
 
+For a [timed Open Scenery flight](SCENERY-EXPERIMENT.md#repeat-a-measurement), use the local replay tool.
+It records the first aircraft draw, ground selection, worker activity, transfer sizes and frame intervals.
+The [building comparison](SCENERY-EXPERIMENT.md#rust-in-the-same-worker) shows what changed when one worker calculation moved to Rust.
+
 ## Start with one turn
 
 1. Use the [online flight tests](https://3dair.org/evaluation#render) or follow the [GitHub setup](../README.md#run-locally) for the local links below. Both include Cesium access for testing. Use a current hardware-accelerated WebGL 2 browser. Start at 1920 × 1080 or the display's normal resolution. Increase to 4K only if comfortable. Keep the computer on its usual power setting.
