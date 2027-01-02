@@ -17,6 +17,11 @@ Open Scenery used about 90% fewer bytes for the initial Manhattan scene. Its wor
 
 ### Open Scenery archive ranges
 
+These are observations from a busy Mac with live sources.
+I did not check CPU headroom, heat, swap activity or drawing speed before and after each flight.
+The tests cannot separate a change in flight time from a change in machine load or network speed.
+The independent range test checks whether requests overlap.
+
 I compared the [building reader](EARTH.md#how-much-work-fits-in-a-frame) on an Apple M5 Max with 128 GiB, Brave 159.0.8154.113 and Metal.
 I used the [Manhattan and Newark replays](PERFORMANCE.md#start-with-one-turn), daylight, weather off, a 1536 × 864 CSS viewport, 1920 × 1080 buffers and the 1× globe.
 Each row gives medians from three fresh browser sessions.
@@ -34,10 +39,9 @@ Live sources and the camera descent varied between visits.
 Each return reused all 180 original Manhattan items or all 212 original Newark items, with no new scenery requests.
 Both versions stopped drawing during the four-second pause.
 The playback columns measure frame intervals over eight seconds.
-The new reader reduced the Manhattan wait in all three pairs.
+The wait in Manhattan was shorter with the new reader in all three pairs.
 One of the three Newark visits was slower, 11.25 s against 8.45 s.
 Playback p95 rose by 1.2 ms in Manhattan and 2.1 ms in Newark.
-These runs show a startup improvement in Manhattan but do not establish smoother playback.
 Three other visits had a failed request and missing trees.
 I kept those attempts out of the medians and repeated them.
 Playwright lacked some size information for up to five responses per visit.
